@@ -1,0 +1,33 @@
+{
+  "model": "gpt-6.3-astra",
+  "source": "OpenAI Platform Playground",
+  "date": "2026-12-14",
+  "videoReads": 1,
+  "durationSeconds": 26,
+  "framesReturned": 26,
+  "audioReturned": true,
+  "sha256": "75e280d7467dffaf6f91dc004fc724992c71c7b4c8ceda2bdd45bb14c5923d0a",
+  "cards": [
+    {
+      "at": 3.4,
+      "label": "Delivery dates",
+      "title": "Show estimated arrival dates for both shipping options",
+      "detail": "Replace “3–5 business days” under “Standard” with “Est. arrival 17–19 Mar” and “1–2 business days” under “Express” with “Est. arrival 15–16 Mar” so shoppers can compare arrival dates.",
+      "quote": "Show me when they’ll arrive."
+    },
+    {
+      "at": 10.7,
+      "label": "Order total",
+      "title": "Update the total immediately when Express is selected",
+      "detail": "In the “Order summary”, replace “At payment” beside “Total” with “$261.00” when “Express” is selected. Include the “$12.00” Express shipping charge in the “$249.00” subtotal so shoppers can see the full amount before entering card details.",
+      "quote": "When I pick Express, add the twelve dollars to my total right here."
+    },
+    {
+      "at": 19.8,
+      "label": "Button copy",
+      "title": "Rename the button to “Continue to payment”",
+      "detail": "Change the “Continue” button below the shipping options to “Continue to payment” so shoppers know the next step is payment, not placing the order.",
+      "quote": "Change this button to continue to payment."
+    }
+  ]
+}

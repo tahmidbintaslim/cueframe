@@ -255,6 +255,9 @@ li.active { background: #f5f2ff }
 li.finished h3 { color: var(--muted); text-decoration: line-through }
 h3 { font-size: 1rem; font-weight: 700; line-height: 1.36; letter-spacing: -.014em; overflow-wrap: anywhere }
 li p, #empty { margin-top: 5px; color: var(--muted); font-size: .9375rem; line-height: 1.48; overflow-wrap: anywhere }
+li summary { cursor: pointer; color: var(--accent-ink); font-size: .8125rem; font-weight: 650; padding: 7px 0 2px }
+li summary:hover { text-decoration: underline }
+li details[open] p { margin: 6px 0; border-left: 2px solid var(--cue); padding-left: 10px }
 #empty { padding: 12px 18px 20px }
 
 #toast {

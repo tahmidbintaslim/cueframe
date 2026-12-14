@@ -15,23 +15,28 @@ const { chromium } = require('playwright');
     await page.goto(url);
     await page.getByRole('heading',{name:'Checkout walkthrough',level:1}).waitFor();
     await page.waitForFunction(() => document.querySelector('video').readyState >= 1);
+    await page.getByText('Astra sample',{exact:true}).waitFor();
     assert.equal(await page.locator('#cards li').count(),3);
+    const price = page.locator('#cards li').nth(1);
+    await price.locator('summary').click();
+    assert.match(await price.innerText(), /At payment.*261[.]00/);
+    await price.locator('summary').click();
     await page.screenshot({path:'/tmp/cueframe-review-desktop.png',fullPage:true});
     assert.equal(await page.locator('#duration').textContent(),'00:26');
     for (const [type, at, phrase] of [
-      ['delivery',3.25,'when they’ll arrive'],
-      ['pricing',10.25,'add the $12'],
-      ['copy',19.25,'Continue to payment']
+      ['delivery dates',3.4,'when they’ll arrive'],
+      ['order total',10.7,'add the $12'],
+      ['button copy',19.8,'Continue to payment']
     ]) {
       await page.getByRole('button',{name:new RegExp('Play '+type+' feedback at')}).click();
       const current = await page.locator('video').evaluate(v => {v.pause();return v.currentTime;});
       assert.ok(Math.abs(current-at)<0.6, type+' did not seek to '+at+': '+current);
       await page.locator('#captions').filter({hasText:phrase}).waitFor({timeout:3000});
     }
-    await page.getByRole('button',{name:'Complete Update the total when shipping changes'}).click();
+    await page.getByRole('button',{name:'Complete Update the total immediately when Express is selected'}).click();
     await page.getByRole('button',{name:'Done',exact:true}).click();
     assert.equal(await page.locator('#cards li').count(),1);
-    await page.getByRole('button',{name:'Edit Update the total when shipping changes'}).click();
+    await page.getByRole('button',{name:'Edit Update the total immediately when Express is selected'}).click();
     await page.getByLabel('Title',{exact:true}).fill('Include Express shipping in the total');
     await page.getByLabel(/Details/).fill('Show the full amount before the payment step.');
     await page.getByRole('button',{name:'Save',exact:true}).click();
@@ -44,7 +49,7 @@ const { chromium } = require('playwright');
     assert.equal(file.suggestedFilename(),'cueframe-revisions.md');
     const md = await readFile(await file.path(),'utf8');
     assert.match(md, /\[x\] 00:10 Include Express shipping in the total/);
-    assert.match(md, /\[ \] 00:19 Name the next step on the button/);
+    assert.match(md, /\[ \] 00:19 Rename the button to “Continue to payment”/);
     await page.getByRole('button',{name:'Edit Include Express shipping in the total'}).click();
     page.once('dialog',d=>d.accept());
     await page.getByRole('button',{name:'Delete revision'}).click();
