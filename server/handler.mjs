@@ -68,7 +68,13 @@ export async function handle(req,res,{env=process.env,quota=reserve,run=analyzeR
     }
     const result=await run({key:env.OPENAI_API_KEY,recording,duration});
     return reply(res,200,result);
-  } catch {
+  } catch (error) {
+    // Keep diagnostics to a fixed vocabulary. No prompts, filenames, or provider messages.
+    const code=/^OpenAI (\/files|\/responses) returned HTTP (\d{3}) \(([a-z_ ]+)\)/.exec(error.message);
+    const step=code ? code.slice(1).join(' ') : error.message.includes('audio and frames') ? 'modalities' :
+      error.message.includes('video read') ? 'video read' : error.message.includes('cards') ? 'cards' :
+      error.message.includes('incomplete') ? 'incomplete' : 'transport or format';
+    console.warn('Analysis failure',step);
     return fail(502,'Astra could not verify this review. Check the recording and try again.');
   } finally {busy=false;}
 }
