@@ -97,15 +97,7 @@ h1 {
   letter-spacing: -.04em;
   overflow-wrap: anywhere;
 }
-#sample {
-  padding: 3px 9px;
-  border: 1px solid #e0d8fc;
-  border-radius: 6px;
-  color: var(--accent-ink);
-  background: var(--accent-soft);
-  font-size: .8125rem;
-  font-weight: 650;
-}
+#sample {color:var(--muted);font-size:.875rem;font-weight:500;white-space:nowrap}
 .review-heading p { margin-top: 7px; color: var(--muted) }
 .workspace {
   display: grid;

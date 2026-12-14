@@ -69,3 +69,5 @@ blockquote {margin:14px 0 22px;font-weight:600;font-size:1.18rem;line-height:1.4
 #prHelp {margin-top:13px;font-size:.86rem;color:var(--accent-ink)}
 #prHelp summary {cursor:pointer;font-weight:650}
 #prHelp > code {display:block;margin-top:8px;font-size:.85rem;color:var(--ink);background:var(--canvas);padding:8px;overflow-wrap:anywhere}
+#jump {color:var(--accent-ink);font-size:inherit;font-weight:600;min-height:26px;padding:0 1px;text-decoration:underline;text-underline-offset:3px}
+#jump:hover {background:transparent;color:var(--accent)}

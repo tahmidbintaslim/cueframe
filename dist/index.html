@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Turn a narrated screen recording into highlighted edits. Check the evidence, preview the fix and download a Git patch.">
-  <title>Cueframe · From screen recording to code review</title>
+  <meta name="description" content="Replay the moment a reviewer asked for a change. See what they pointed to and check the edit against your code.">
+  <title>Cueframe · Design review</title>
   <link rel="canonical" href="https://cueframe.tahmid.space/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Cueframe">
@@ -40,12 +40,12 @@
     <div class="review-heading">
       <div class="title-line">
         <h1 id="title">Checkout walkthrough</h1>
-        <span id="sample">Sample</span>
+        <span id="sample">Sample · 26s</span>
       </div>
-      <p id="intro">Turn a narrated screen recording into highlighted edits and a Git patch.</p>
+      <p id="intro">The shipping fee is missing from the total. <button id="jump">Play from 00:10</button></p>
     </div>
     <div class="next">
-      <a href="/?sample=ceramics" id="switch">Try another review</a>
+      <a href="/?sample=ceramics" id="switch">Next sample</a>
       <button id="preview" class="primary" disabled>Preview fixes <span aria-hidden="true">→</span></button>
     </div>
     <button id="reset" class="outlined" hidden><svg><use href="/icons.svg#rotate-ccw"/></svg>Back to sample</button>
@@ -53,9 +53,9 @@
   <div class="workspace">
     <section aria-label="Recording">
       <section id="uploadInfo" hidden>
-        <div><strong id="uploadTitle">Analyze with GPT-6.3 Astra</strong>
+        <div><strong id="uploadTitle">Find requested changes</strong>
         <p id="analysisInfo"></p></div>
-        <button class="primary" id="analyze">Analyze with Astra</button>
+        <button class="primary" id="analyze">Analyze recording</button>
       </section>
       <div class="player" id="player">
         <div class="screen">
@@ -84,7 +84,7 @@
         <input id="note" aria-label="New revision" placeholder="Add a revision at this time…" required maxlength="300" autocomplete="off">
         <button class="primary" type="submit" aria-label="Add revision"><svg><use href="/icons.svg#plus"/></svg><span>Add revision</span></button>
       </form>
-      <p id="source">Opening a recording keeps it in this browser.</p>
+      <p id="source">Opening a recording keeps it on this device.</p>
       <div id="progress" role="status"></div>
     </section>
     <section class="list" aria-label="Revision checklist">
@@ -135,7 +135,7 @@
       </div>
       <div id="match" hidden>
         <h3>Find the code</h3>
-        <p>Choose source files to search for the visible text. Files stay in this tab.</p>
+        <p>Search your files for the label on screen. Your code stays on this device.</p>
         <input type="file" multiple id="files" hidden accept=".js,.jsx,.ts,.tsx,.vue,.html,.svelte,.json,.astro">
         <button id="choose" class="outlined">Choose source files</button>
         <label>Text on screen<input id="target" maxlength="200"></label>
@@ -167,8 +167,8 @@
 </dialog>
 <dialog id="consent" aria-labelledby="consentTitle">
   <h2 id="consentTitle">Send this clip for analysis?</h2>
-  <p>Cueframe sends this video and audio through its server to OpenAI. Only send material you have permission to share. Remove secrets and private data first.</p>
-  <p>We request file deletion after analysis and disable response storage. OpenAI’s data retention policies still apply. Cueframe saves daily usage counts under a temporary, hashed network identifier.</p>
+  <p>Cueframe sends the video and audio to OpenAI for analysis. Check that you have permission to share the clip and that no sensitive details are visible or audible.</p>
+  <p>We request deletion of the file after analysis and turn off response storage. OpenAI’s retention policies still apply. To limit usage, we count requests using a temporary hash of your network address.</p>
   <div class="editor-actions"><button id="keepLocal">Keep local</button><button class="primary" id="sendClip">Send and analyze</button></div>
 </dialog>
 <dialog id="film" aria-labelledby="filmTitle">
@@ -178,10 +178,10 @@
 <dialog id="guide" aria-labelledby="guideTitle">
   <button id="close" aria-label="Close"><svg><use href="/icons.svg#x"/></svg></button>
   <h2 id="guideTitle">How Cueframe works</h2>
-  <p>Astra listens to the spoken request and looks for the control on screen. Select a timestamp to replay the request. Choose View frame to check the highlighted area. Verify suggested changes before applying them.</p>
+  <p>Choose a timestamp to hear the original request. Use View frame to see the part of the screen the reviewer meant. Check the highlight before you make a change.</p>
   <p><a href="/cueframe-demo.mp4">Watch the 47-second demo</a></p>
   <p>Pause and type a note below the player to capture another change. Check off finished work, then copy the list to share it.</p>
-  <p>Open a narrated MP4 up to 4 MB and 60 seconds. It stays local unless you choose Send and analyze. You can match exact labels in local source files and download a Git patch for a text change. Review the diff, then run <code>git apply --check cueframe.patch</code> from the repository root. The interactive checkout is a sample with its own predefined rules.</p>
+  <p>Open a narrated MP4 up to 4 MB and 60 seconds. It stays local unless you choose Send and analyze. For a text change, select source files to find the original label. Check the proposed edit and download a Git patch. You can also try the interactive checkout in the first sample.</p>
 </dialog>
 <dialog id="editor" aria-labelledby="editor-title">
   <form id="edit-form">

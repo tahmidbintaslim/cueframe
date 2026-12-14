@@ -75,7 +75,7 @@ function checkout(){
   $('checkout').dataset.focus=current.target==='At payment'?'total':current.target==='Continue'?'button':'dates';
   const updated=JSON.stringify(proposed,null,2)+'\n';
   displayPatch(updated===base?'':patch('dist/checkout.json',base,updated),
-    chosen.length?chosen.length+' selected · dist/checkout.json · Sample checkout rules':'Include a fix to download a patch.');
+    chosen.length?chosen.length+' selected · dist/checkout.json · Sample checkout':'Include a fix to download a patch.');
 }
 $('include').onchange=()=>{
   if ($('include').checked) excluded.delete(current);
@@ -98,7 +98,7 @@ function match(reset=false) {
     !matches.length?'No exact match in these files.':matches.length>1?'Multiple files match. Choose just one.':
     selectedFile.text.split(old).length!==2?'Multiple matches. Use a more specific phrase.':
     'One match in '+selectedFile.name+' · line '+(selectedFile.text.split(old)[0].split('\n').length);
-  displayPatch('','A patch needs a unique match and new text.');
+  displayPatch('','Enter the new text and match the label in one place.');
   if (matches.length!==1 || selectedFile.text.split(old).length!==2 || !next.trim() || next===old) return;
   if (/[<>{}`$\\]/.test(next)) return displayPatch('','Use plain text for this replacement.');
   try {
@@ -162,7 +162,7 @@ function show(){
   $('diffPane').open=$('prHelp').open=false;
   $('checkout').hidden=!wavefold;
   $('match').hidden=wavefold;
-  $('studioTitle').textContent=wavefold?'Preview fixes':'Frame to patch';
+  $('studioTitle').textContent=wavefold?'Preview fixes':'Review the change';
   frame(current);
   if(wavefold) checkout();
   else {

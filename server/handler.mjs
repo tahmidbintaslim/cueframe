@@ -38,7 +38,7 @@ export async function handle(req,res,{env=process.env,quota=reserve,run=analyzeR
   if (req.headers.origin !== origin || req.headers['sec-fetch-site'] !== 'same-origin' || req.headers['x-cueframe']!=='analyze') {
     return fail(403,'Start analysis from the Cueframe review page.');
   }
-  if (!configured(env)) return fail(503,'Live analysis is offline. You can still import Astra results or add notes.');
+  if (!configured(env)) return fail(503,'Analysis is offline. You can still add notes.');
   if (busy) return fail(429,'Another clip is being reviewed. Try again shortly.');
   if (req.headers['content-type']!=='video/mp4') return fail(415,'Choose an MP4 with audio.');
   const size = Number(req.headers['content-length']);
@@ -75,6 +75,6 @@ export async function handle(req,res,{env=process.env,quota=reserve,run=analyzeR
       error.message.includes('video read') ? 'video read' : error.message.includes('cards') ? 'cards' :
       error.message.includes('incomplete') ? 'incomplete' : 'transport or format';
     console.warn('Analysis failure',step);
-    return fail(502,'Astra could not verify this review. Check the recording and try again.');
+    return fail(502,'We couldn’t match the audio to the screen. Check that the clip has sound and try again.');
   } finally {busy=false;}
 }
