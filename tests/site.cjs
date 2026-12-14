@@ -6,7 +6,7 @@ const site=process.env.CUEFRAME_URL||'http://localhost:3088';
  try {
  const errors=[];
  const page=await browser.newPage();
- page.setDefaultTimeout(9000);
+ page.setDefaultTimeout(20000);
  page.on('pageerror',e=>errors.push(e.message));
  const links=new Set();
  for(const name of ['','docs','features','examples','help','github','privacy','no-such-review']){

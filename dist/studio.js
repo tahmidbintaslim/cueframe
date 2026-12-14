@@ -3,6 +3,7 @@ import {patch} from './patch.mjs';
 
 const $ = id => document.getElementById(id);
 let cards=[], position=0, current, wavefold, settings, proposed, base, replay;
+let fileSelection=0;
 let sourceFiles=[], selectedFile, diff, priceMode, express, excluded, view, frameVersion=0;
 const player=document.createElement('video');
 player.muted=true;
@@ -11,6 +12,8 @@ const money = cents=>'$'+(cents/100).toFixed(2);
 const active = (btn,on)=>$(btn).setAttribute('aria-pressed',String(on));
 
 export function clearFiles() {
+  fileSelection++;
+  view=null;
   sourceFiles=[];
   selectedFile=null;
   $('files').value='';
@@ -112,15 +115,24 @@ $('files').onchange=async()=>{
   const files=Array.from($('files').files);
   $('files').value='';
   if(!files.length) return;
+  // Invalidate the previous match before validation or any asynchronous read.
+  const selection=++fileSelection;
+  sourceFiles=[];
+  match(true);
   if(files.length>30 || files.some(f=>f.size>500000 || !/\.(jsx?|tsx?|vue|html|svelte|json|astro)$/i.test(f.name))) {
     $('found').textContent='Choose up to 30 text source files, each under 500 KB.';
     return;
   }
   const version=view;
-  const loaded=await Promise.all(files.map(async f=>({name:f.name,text:await f.text()})));
-  if (version!==view) return;
-  sourceFiles=loaded;
-  match(true);
+  $('found').textContent='Reading source files…';
+  try {
+    const loaded=await Promise.all(files.map(async f=>({name:f.name,text:await f.text()})));
+    if (version!==view || selection!==fileSelection) return;
+    sourceFiles=loaded;
+    match(true);
+  } catch {
+    if (version===view && selection===fileSelection) $('found').textContent='Could not read these files. Choose them again.';
+  }
 };
 for(const id of ['target','replacement','path']) $(id).oninput=()=>match();
 $('savePatch').onclick=()=>{
@@ -191,7 +203,11 @@ export async function studio(list,chosen,isDemo,play,ceramics=false) {
     base=await fetch('/checkout.json').then(r=>r.text());
     settings=JSON.parse(base);
   } else if(ceramics && !sourceFiles.length) {
-    sourceFiles=[{name:'dist/ceramics.html',text:await fetch('/ceramics').then(r=>r.text())}];
+    const sample=await fetch('/ceramics');
+    if (!sample.ok) throw Error('Sample unavailable');
+    const text=await sample.text();
+    if (version!==view) return;
+    sourceFiles=[{name:'dist/ceramics.html',text}];
   }
   if(version!==view) return;
   show();

@@ -30,3 +30,12 @@ Vercel serves dist and api/astra. The configured production origin is https://cu
 ## Optional pull requests
 
 Download the patch. From a compatible Git checkout, run `node dist/cueframe-pr.mjs /path/to/cueframe.patch` to validate and print the diff locally. The optional `--publish` mode checks the synced GitHub origin and asks you to type the target repository before committing the reviewed diff on a separate branch, pushing it, and opening a pull request through your local GitHub CLI. It never merges. Only use this in trusted repositories. The browser has no GitHub credentials.
+
+## Repeatable QA
+
+Use Node 22+ with `npm ci`. Run `PORT=3088 npm start` in one shell and `npm run qa` in another. Install Chromium or set `CHROMIUM_PATH` to its executable. `CUEFRAME_URL` overrides the local test origin. Use a dedicated test instance. `QA_DIR` sets the output directory for journey screenshots and axe results. The default is `/tmp/cueframe-ui`.
+
+- `npm test` runs Node tests and verifies a saved analysis. HTTP tests use loopback sockets, real MP4s and a simulated provider. Failure-path tests intentionally log a sanitized error.
+- `npm run test:e2e` checks the workspace, both examples, navigation, mobile layouts, consent and recovery. The retry test intercepts its own analysis request.
+- `npm run test:ui` scans 25 states with axe and checks for overflow. After `npx playwright install firefox`, run `QA_BROWSER=firefox node tests/journeys.cjs` and `QA_BROWSER=firefox npm run test:ui` for the second engine.
+- Only run `LIVE=1 CUEFRAME_URL=https://cueframe.tahmid.space node tests/flow.cjs` when a real, billable upload of the public ceramics clip is intended. It verifies consent, the response, the visible target and a downloaded patch. No issue or pull request is posted.

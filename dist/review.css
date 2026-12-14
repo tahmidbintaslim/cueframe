@@ -4,7 +4,9 @@
 .next span {font-size:1.16rem}
 #uploadInfo {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line-strong);padding:16px;border-radius:14px;margin-bottom:14px}
 #analysisInfo,#analyze {margin:0}
-#progress {font-size:.92rem;color:var(--accent-ink);margin-top:6px}
+#progress {flex-basis:100%;font-size:.92rem;color:var(--accent-ink)}
+#progress:empty {display:none}
+#progress[data-error] {color:#982d35;font-weight:600}
 li details:has(+.viewFrame) {display:inline}
 li:has(.viewFrame) {position:relative;padding-bottom:14px}
 li:has(.viewFrame) summary {padding-right:105px}

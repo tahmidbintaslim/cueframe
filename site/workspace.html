@@ -19,7 +19,8 @@
       <section id="uploadInfo" hidden>
         <div><strong id="uploadTitle">Find requested changes</strong>
         <p id="analysisInfo"></p></div>
-        <button class="primary" id="analyze">Analyze recording</button>
+        <button class="primary" id="analyze" aria-describedby="analysisInfo">Analyze recording</button>
+        <div id="progress" role="status"></div>
       </section>
       <div class="player" id="player">
         <div class="screen">
@@ -36,7 +37,7 @@
           <div class="controls">
             <button id="play" aria-label="Play"><svg><use href="/icons.svg#play"/></svg></button>
             <span class="time"><span id="elapsed">00:00</span> / <span id="duration">00:26</span></span>
-            <button id="speed" aria-label="Playback speed">1×</button>
+            <button id="speed" aria-label="Playback speed 1×">1×</button>
             <button id="sound" aria-label="Mute"><svg><use href="/icons.svg#volume-2"/></svg></button>
             <button id="full" aria-label="Full screen"><svg><use href="/icons.svg#expand"/></svg></button>
           </div>
@@ -45,11 +46,10 @@
       </div>
       <form id="add">
         <span id="stamp">00:00</span>
-        <input id="note" aria-label="New revision" placeholder="Add a revision at this time…" required maxlength="300" autocomplete="off">
-        <button class="primary" type="submit" aria-label="Add revision"><svg><use href="/icons.svg#plus"/></svg><span>Add revision</span></button>
+        <input disabled id="note" aria-label="New revision" placeholder="Add a revision at this time…" required maxlength="300" autocomplete="off">
+        <button disabled class="primary" type="submit" aria-label="Add revision"><svg><use href="/icons.svg#plus"/></svg><span>Add revision</span></button>
       </form>
       <p id="source">Opening a recording keeps it on this device.</p>
-      <div id="progress" role="status"></div>
     </section>
     <section class="list" aria-label="Revision checklist">
       <div class="list-head">

@@ -268,6 +268,8 @@ li details[open] p { margin: 6px 0; border-left: 2px solid var(--cue); padding-l
   font-size: .9375rem;
 }
 #toast:empty { display: none }
+#toast { pointer-events:none }
+#toast.above { top:16px; bottom:auto }
 dialog { width: min(480px, calc(100% - 32px)); padding: 26px; border: 1px solid var(--line); border-radius: 16px; color: inherit; background: var(--paper) }
 dialog::backdrop { background: #1514219b }
 dialog p { margin-top: 14px }
