@@ -468,3 +468,12 @@ async function initialize() {
   updateAnalysis();
 }
 initialize();
+
+$('watch').onclick=()=>{
+  video.pause();
+  $('film').showModal();
+  $('movie').play().catch(()=>{});
+};
+$('stop').onclick=()=>$('film').close();
+$('film').onclose=()=>$('movie').pause();
+if(location.hash==='#demo') $('watch').click();

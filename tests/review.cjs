@@ -14,7 +14,7 @@ const { chromium } = require('playwright');
     page.on('request', request => {if (request.method() === 'POST') uploads.push(request.url());});
     await page.goto(url);
     await page.getByRole('heading',{name:'Checkout walkthrough',level:1}).waitFor();
-    await page.waitForFunction(() => document.querySelector('video').readyState >= 1);
+    await page.waitForFunction(() => document.querySelector('#video').readyState >= 1);
     await page.getByText('Astra sample',{exact:true}).waitFor();
     assert.equal(await page.locator('#cards li').count(),3);
     const price = page.locator('#cards li').nth(1);
@@ -29,7 +29,7 @@ const { chromium } = require('playwright');
       ['button copy',19.8,'Continue to payment']
     ]) {
       await page.getByRole('button',{name:new RegExp('Play '+type+' feedback at')}).click();
-      const current = await page.locator('video').evaluate(v => {v.pause();return v.currentTime;});
+      const current = await page.locator('#video').evaluate(v => {v.pause();return v.currentTime;});
       assert.ok(Math.abs(current-at)<0.6, type+' did not seek to '+at+': '+current);
       await page.locator('#captions').filter({hasText:phrase}).waitFor({timeout:3000});
     }
@@ -60,7 +60,7 @@ const { chromium } = require('playwright');
     assert.equal(await page.locator('#cards h3').filter({hasText:'Check mobile spacing'}).count(),1);
     page.once('dialog',d=>d.accept());
     await page.locator('#file').setInputFiles('dist/checkout-review.mp4');
-    await page.waitForFunction(() => !document.querySelector('#note').disabled && document.querySelector('video').src.startsWith('blob:'));
+    await page.waitForFunction(() => !document.querySelector('#note').disabled && document.querySelector('#video').src.startsWith('blob:'));
     assert.equal(await page.locator('#cards li').count(),0);
     await page.getByRole('textbox',{name:'New revision'}).fill('Local recording note');
     await page.getByRole('button',{name:'Add revision'}).click();

@@ -28,6 +28,7 @@
 <header>
   <nav class="wrap">
     <a href="/" class="brand"><img src="/mark.svg" width="34" height="34" alt="">Cueframe</a>
+    <button id="watch"><svg><use href="/icons.svg#play"/></svg>Watch demo · 47s</button>
     <button id="help"><svg><use href="/icons.svg#circle-help"/></svg><span>How it works</span></button>
     <button id="open" class="primary"><svg><use href="/icons.svg#file-video"/></svg>Open recording</button>
     <input type="file" hidden id="file" accept="video/mp4,video/webm,video/quicktime">
@@ -164,10 +165,15 @@
   <p>We request file deletion after analysis and disable response storage. OpenAI’s data retention policies still apply. Cueframe saves daily usage counts under a temporary, hashed network identifier.</p>
   <div class="editor-actions"><button id="keepLocal">Keep local</button><button class="primary" id="sendClip">Send and analyze</button></div>
 </dialog>
+<dialog id="film" aria-labelledby="filmTitle">
+  <div class="bar"><h2 id="filmTitle">Cueframe in 47 seconds</h2><button id="stop" aria-label="Close demo"><svg><use href="/icons.svg#x"/></svg></button></div>
+  <video id="movie" controls playsinline preload="none" src="/cueframe-demo.mp4"><track kind="captions" src="/demo.vtt" srclang="en" label="English"></video>
+</dialog>
 <dialog id="guide" aria-labelledby="guideTitle">
   <button id="close" aria-label="Close"><svg><use href="/icons.svg#x"/></svg></button>
   <h2 id="guideTitle">How Cueframe works</h2>
   <p>Astra listens to the spoken request and looks for the control on screen. Select a timestamp to replay the request. Choose View frame to check the highlighted area. Verify suggested changes before applying them.</p>
+  <p><a href="/cueframe-demo.mp4">Watch the 47-second demo</a></p>
   <p>Pause and type a note below the player to capture another change. Check off finished work, then copy the list to share it.</p>
   <p>Open a narrated MP4 up to 4 MB and 60 seconds. It stays local unless you choose Send and analyze. You can match exact labels in local source files and download a Git patch for a text change. Review the diff, then run <code>git apply --check cueframe.patch</code> from the repository root. The interactive checkout is a sample with its own predefined rules.</p>
 </dialog>
