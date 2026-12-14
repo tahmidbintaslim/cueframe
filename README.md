@@ -1,17 +1,22 @@
 # Cueframe
 
-[Open the review workspace](https://cueframe.tahmid.space/)
+[Live review](https://cueframe.tahmid.space/) · [Test the total](https://cueframe.tahmid.space/#preview) · [Find a button in source](https://cueframe.tahmid.space/?sample=ceramics#preview)
 
-Play the narrated checkout sample, replay a revision, or open a local recording and write your own timestamped notes. Copy the checklist or export Markdown before closing the page.
+Open a narrated MP4 with audio up to 60 seconds and 4 MB. Only **Send and analyze** uploads the clip. Astra reads audio and video together, then returns timestamped revisions, visible targets and suggested edits. Review the highlight and the wording before applying changes. Download the notes before leaving the page.
 
-## Run locally
+## How it works
 
-Use Node.js 22 or later. Run `node server/preview.mjs` and open http://localhost:3000. The saved Astra sample and manual review work without credentials.
+- The checkout demo groups four targets into three spoken requests. It combines the saved Playground review with control coordinates and replacements from a second run through the deployed API. The before/after checkout is a working example wired to explicit settings in dist/checkout.json. The price fix calculates the total from the subtotal and shipping fee.
+- The ceramics example uses a separate API run. Its sample HTML is a small source excerpt for text matching. Choose source files on your computer to match other labels. Only a unique literal match with a replacement can become a patch. Layout changes need developer review.
+- Source matching and patch generation happen in the browser. Text replacement does not parse code. Read the diff and run your tests. The GitHub issue composer opens an editable draft after review. It never posts on its own.
+- To try a downloaded patch on a clean checkout, use a new branch. Check the paths and run `git apply --check cueframe.patch`, then `git apply cueframe.patch` and `git diff`. Review, test and commit before opening a pull request.
 
-## Verify
+## Development
 
-With Playwright and Chromium installed, run `CUEFRAME_URL=http://localhost:3000 node tests/review.cjs`. Set `CHROMIUM_PATH` if the browser lives outside /usr/bin/chromium.
+Use Node 22+ and run `npm ci` then `npm start`. Open http://localhost:3000. For optional local analysis, set OPENAI_API_KEY in the server environment only. Keep credentials out of Git and dist. The development server binds to loopback.
 
-## Publish
+Run `npm test`. With Playwright and Chromium installed, start the server with `PORT=3088 npm start`, then run `node tests/review.cjs` and `node tests/flow.cjs`. The usual tests use fixtures. Setting LIVE=1 for the flow test uploads the public ceramics sample and consumes one real analysis request.
 
-Vercel serves only `dist/` with the headers in `vercel.json`. Cloudflare manages DNS. The local Astra adapter and verification script live under `server/`. The public sample replays three saved revisions returned in the OpenAI Platform Playground on December 14, 2026. The completed video read returned 26 frames and audio. New recordings use manual notes on the public site. Run `node server/verify-astra.mjs --saved` to check the saved result against the recording without making an API call. Keep keys, private recordings and local environment files out of the public directory and Git.
+## Production
+
+Vercel serves dist and api/astra. The configured production origin is https://cueframe.tahmid.space with Cloudflare DNS. Production requires OPENAI_API_KEY and a private Vercel Blob store with BLOB_READ_WRITE_TOKEN. Server checks cover media type, tracks, size, duration and origin. The demo limits usage to three requests per network address and 24 total each UTC day. This is an application limit, not a billing guarantee. The private counter contains daily HMAC identifiers and counts, with a two-day TTL. Clips are forwarded to OpenAI with one-hour file expiry, deletion requested at the end and response storage off. OpenAI retention policies still apply. The app never saves recordings to Blob. Keep private recordings out of the public examples.

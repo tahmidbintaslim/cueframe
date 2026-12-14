@@ -1,6 +1,26 @@
-'use strict';
+import {studio,clearFiles} from './studio.js';
+const ceramics=new URLSearchParams(location.search).get('sample')==='ceramics';
 const $ = id => document.getElementById(id);
 const video = $('video');
+if(ceramics) {
+  video.dataset.sample='/ceramics.mp4';
+  video.querySelector('track').src='/ceramics.vtt';
+  video.removeAttribute('poster');
+  video.setAttribute('aria-label','Ceramics walkthrough');
+  $('title').textContent='Ceramics walkthrough';
+  $('intro').textContent='Follow “change this” to the exact button and update its label.';
+  $('switch').textContent='Try the headphones review';
+  $('switch').href='/';
+  $('preview').textContent='Preview patch →';
+  $('duration').textContent='00:20';
+}
+function inspect(card) {
+  const demo=!currentFile && !ceramics;
+  const list=demo ? revisions.filter(c=>c.target && !c.manual) : revisions;
+  studio(list,card || list.find(c=>c.target==='At payment') || list.find(c=>c.replacement) || list[0],demo,play,!currentFile && ceramics)
+    .catch(()=>message('Preview could not load. Try again.'));
+}
+$('preview').onclick=()=>inspect();
 let revisions = [];
 let currentFile;
 let localUrl;
@@ -75,6 +95,7 @@ function updateTime() {
 function updateCount() {
   const done = revisions.filter(card=>card.done).length;
   $('count').textContent = done + ' of ' + revisions.length + ' done';
+  $('preview').disabled=!revisions.some(c=>c.target) || $('seek').disabled || !!video.error;
   $('copy').disabled = !revisions.length;
   $('download').disabled = !revisions.length;
   $('empty').hidden = revisions.some(visible);
@@ -148,6 +169,12 @@ function render() {
       evidence.append(node('summary','Screen details'),node('p',card.detail));
       row.append(evidence);
     } else if (card.detail) row.append(node('p',card.detail));
+    if (!card.manual) {
+      const view=node('button','View frame','viewFrame');
+      view.disabled=seek.disabled;
+      view.onclick=()=>inspect(card);
+      row.append(view);
+    }
     $('cards').append(row);
   }
   updateCount();
@@ -189,16 +216,21 @@ $('remove-card').onclick = () => {
   message('Revision deleted.');
 };
 function updateAnalysis() {
-  const supported = !currentFile || (currentFile.type === 'video/mp4' && currentFile.size <= 20*1024*1024 && video.duration <= 60);
-  $('analyze').hidden = !available || !supported || !!video.error;
-  $('analysisInfo').hidden = !available;
-  $('analyze').disabled = analyzing;
-  $('analyze').textContent = analyzing ? 'Analyzing recording…' : 'Analyze with Astra';
+  $('uploadInfo').hidden=!currentFile;
+  if (!currentFile) return;
+  const supported=currentFile.type==='video/mp4' && currentFile.size<=4000000 && video.duration<=60 && !video.error;
+  $('analyze').disabled=analyzing || !available || !supported;
+  $('analyze').textContent=analyzing?'Analyzing…':'Analyze with Astra';
+  $('uploadTitle').textContent=analyzing?'Matching speech to screen controls…':'Analyze this recording';
+  $('analysisInfo').textContent=!available?'Live analysis unavailable. You can still add manual notes.':
+    !supported?'Use an MP4 with audio, up to 4 MB and 60 seconds.':
+    analyzing?'Keep this tab open. Your manual notes will be preserved.':
+    'MP4 with audio · Up to 4 MB and 60 seconds · 3 requests per network per day';
 }
 function showWave() {
   const wave = $('wave');
   wave.replaceChildren();
-  if (currentFile) {
+  if (currentFile || ceramics) {
     const line = node('i');
     line.style.height = '4px';
     wave.append(line);
@@ -214,7 +246,8 @@ function noteChangeAllowed() {
   return !(changed || $('note').value.trim()) || confirm('Switch recordings and discard your changes? Copy the list first if you want to keep it.');
 }
 function openFile(file) {
-  if (!noteChangeAllowed()) return;
+  if (analyzing || !noteChangeAllowed()) return;
+  clearFiles();
   sampleRequest.abort();
   video.pause();
   if (localUrl) URL.revokeObjectURL(localUrl);
@@ -229,9 +262,12 @@ function openFile(file) {
   video.setAttribute('aria-label', file.name);
   $('title').textContent = file.name;
   $('reset').hidden = false;
+  $('progress').textContent='';
+  $('preview').parentElement.hidden=true;
+  $('intro').textContent='Review privately, or send this clip to Astra to identify changes.';
   $('sample').hidden = $('captions').hidden = true;
   $('player').removeAttribute('aria-busy');
-  $('source').textContent = 'Local recording. Notes stay in this tab until you copy them.';
+  $('source').textContent = 'Local recording. Nothing is sent until you confirm analysis.';
   $('duration').textContent = '–:––';
   $('seek').disabled = true;
   $('note').disabled = true;
@@ -353,22 +389,30 @@ $('copy').onclick = async () => {
     message('Clipboard unavailable. Downloaded the checklist as Markdown.');
   }
 };
-$('analyze').onclick = async () => {
+$('analyze').onclick = () => {
+  video.pause();
+  $('consent').showModal();
+};
+$('keepLocal').onclick=()=>$('consent').close();
+$('sendClip').onclick = async () => {
+  $('consent').close();
   if (analyzing) return;
   if (changed && revisions.some(card=>!card.manual) && !confirm('Replace the current generated or sample revisions? Your manual notes will be kept.')) return;
   analyzing = true;
+  $('progress').textContent='Astra is reviewing the video and audio together…';
   $('open').disabled = $('reset').disabled = true;
   updateAnalysis();
   try {
-    const response = await fetch('/api/astra/analyze',{method:'POST',body:currentFile});
-    const result = await response.json();
+    const response = await fetch('/api/astra/analyze',{method:'POST',headers:{'X-Cueframe':'analyze'},body:currentFile});
+    const result = await response.json().catch(()=>({error:'Could not read the response. Try a shorter clip.'}));
     if (!response.ok) throw new Error(result.error);
     revisions = [...result.cards,...revisions.filter(card => card.manual)];
     changed = true;
-    render();
+    selectFilter('all');
+    $('progress').textContent=result.cards.length+' requests found · '+result.videoReads+' video read'+(result.videoReads===1?'':'s');
     $('source').textContent = result.cards.length ? 'Generated by GPT-6.3 Astra. Select a timestamp to check the source.' : 'Astra found no clear requests. Add notes manually below the recording.';
   } catch (error) {
-    message(error.message || 'Analysis failed. Please try again.');
+    $('progress').textContent=error.message || 'Analysis failed. Please try again.';
   } finally {
     analyzing = false;
     $('open').disabled = $('reset').disabled = false;
@@ -402,16 +446,25 @@ async function initialize() {
       if (response.ok) return await response.json();
     } catch {return null;}
   };
-  const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
-  const [saved,status] = await Promise.all([get('/astra-result.json'),local ? get('/api/astra/status') : null]);
-  if (saved?.cards?.length && !currentFile && !changed) {
-    revisions = saved.cards;
+  const [saved,raw,status] = await Promise.all([get('/astra-result.json'),get(ceramics?'/ceramics-analysis.json':'/checkout-analysis.json'),get('/api/astra/status')]);
+  if (raw?.cards?.length && !currentFile && !changed) {
+    // Preserve the three spoken requests while linking all four verified visual targets.
+    if (ceramics) revisions=raw.cards;
+    else revisions=saved.cards.map((card,i)=>({
+      ...raw.cards[[0,2,3][i]],...card,
+      related:i===0?[raw.cards[1]]:[]
+    }));
     $('sample').textContent = 'Astra sample';
-    $('source').textContent = 'Saved GPT-6.3 Astra analysis · 26 frames and audio. Your own recordings stay in this tab.';
+    $('source').textContent = 'Saved GPT-6.3 Astra analysis · '+(ceramics?'3 controls · Example HTML included.':'4 controls in 3 requests · Open your own narrated MP4 to analyze it.');
     render();
-  }
-  if (!saved?.cards?.length && !currentFile) $('source').textContent = 'The sample revisions could not load. Reload to try again.';
+    if(location.hash==='#preview') {
+      const openPreview=()=>{ if (!currentFile) inspect(); };
+      if(video.readyState>=1) openPreview();
+      else video.addEventListener('loadedmetadata',openPreview,{once:true});
+    }
+  } else if (!currentFile && !changed) $('source').textContent = 'The sample revisions could not load. Reload to try again.';
   available = !!status?.available;
+  if (!currentFile && !available) $('source').textContent='Saved GPT-6.3 Astra results · Live analysis is currently unavailable.';
   updateAnalysis();
 }
 initialize();

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Play a narrated screen review, jump to requested edits, and copy a timestamped checklist for your team.">
-  <title>Cueframe · Timestamped design reviews</title>
+  <meta name="description" content="Turn a narrated screen recording into highlighted edits. Check the evidence, preview the fix and download a Git patch.">
+  <title>Cueframe · From screen recording to code review</title>
   <link rel="canonical" href="https://cueframe.tahmid.space/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Cueframe">
@@ -20,7 +20,8 @@
   <link rel="icon" href="/mark.svg">
   <link rel="stylesheet" href="/style.css">
   <script defer src="/wave.js"></script>
-  <script defer src="/app.js"></script>
+  <link rel="stylesheet" href="/review.css">
+  <script type="module" src="/app.js"></script>
 </head>
 <body>
 <a class="skip" href="#review">Skip to the review</a>
@@ -40,12 +41,21 @@
         <h1 id="title">Checkout walkthrough</h1>
         <span id="sample">Sample</span>
       </div>
-      <p>Play the review, capture a moment, and share a checklist.</p>
+      <p id="intro">Turn a narrated screen recording into highlighted edits and a Git patch.</p>
+    </div>
+    <div class="next">
+      <a href="/?sample=ceramics" id="switch">Try another review</a>
+      <button id="preview" class="primary" disabled>Preview fixes <span aria-hidden="true">→</span></button>
     </div>
     <button id="reset" class="outlined" hidden><svg><use href="/icons.svg#rotate-ccw"/></svg>Back to sample</button>
   </div>
   <div class="workspace">
     <section aria-label="Recording">
+      <section id="uploadInfo" hidden>
+        <div><strong id="uploadTitle">Analyze with GPT-6.3 Astra</strong>
+        <p id="analysisInfo"></p></div>
+        <button class="primary" id="analyze">Analyze with Astra</button>
+      </section>
       <div class="player" id="player">
         <div class="screen">
           <video id="video" playsinline preload="auto" poster="/poster.webp" data-sample="/checkout-review.mp4" aria-label="Checkout walkthrough">
@@ -74,8 +84,7 @@
         <button class="primary" type="submit" aria-label="Add revision"><svg><use href="/icons.svg#plus"/></svg><span>Add revision</span></button>
       </form>
       <p id="source">Opening a recording keeps it in this browser.</p>
-      <button hidden class="primary" id="analyze">Analyze with Astra</button>
-      <p hidden id="analysisInfo">Analysis sends this MP4 to OpenAI. Up to 60 seconds and 20 MB.</p>
+      <div id="progress" role="status"></div>
     </section>
     <section class="list" aria-label="Revision checklist">
       <div class="list-head">
@@ -96,12 +105,71 @@
   </div>
   </section>
 </main>
+<dialog id="studio" aria-labelledby="studioTitle">
+  <div class="bar"><h2 id="studioTitle">Preview fixes</h2><button id="exit" aria-label="Close preview"><svg><use href="/icons.svg#x"/></svg></button></div>
+  <div class="studioGrid">
+    <div class="evidence">
+      <div class="bar"><strong id="moment"></strong><div><button id="prev" aria-label="Previous revision">←</button><button id="next" aria-label="Next revision">→</button></div></div>
+      <div class="still"><canvas id="shot" width="800" height="480" aria-label="Frame from recording with the requested control highlighted"></canvas><div id="mark" hidden></div></div>
+      <blockquote id="heard"></blockquote>
+      <h3 id="change"></h3>
+      <p id="why"></p>
+      <button id="listen" class="outlined">Replay request</button>
+    </div>
+    <div class="implementation">
+      <div id="checkout">
+        <div class="bar">
+          <strong>Wavefold</strong>
+          <div id="mode"><button id="before">Before</button><button id="after" aria-pressed="true">After</button></div>
+        </div>
+        <div class="product"><img src="/arc.webp" height="64" width="64" alt=""><div><strong>Arc Headphones</strong><p>Silver · Qty 1</p></div><b>$249.00</b></div>
+        <div id="delivery">
+          <button id="standard"><span>Standard<small></small></span>Free</button>
+          <button id="express"><span>Express<small></small></span>$12.00</button>
+        </div>
+        <div class="bar" id="totalRow">Total <strong id="total" aria-live="polite"></strong></div>
+        <button class="primary" id="pay"></button>
+        <p id="payNote" role="status">Try both shipping options to check the total.</p>
+        <label id="includeLine"><input id="include" type="checkbox" checked> Include this fix in the patch</label>
+      </div>
+      <div id="match" hidden>
+        <h3>Find the code</h3>
+        <p>Choose source files to search for the visible text. Files stay in this tab.</p>
+        <input type="file" multiple id="files" hidden accept=".js,.jsx,.ts,.tsx,.vue,.html,.svelte,.json,.astro">
+        <button id="choose" class="outlined">Choose source files</button>
+        <label>Text on screen<input id="target" maxlength="200"></label>
+        <label>Replacement text<input id="replacement" maxlength="200"></label>
+        <p id="found" role="status"></p>
+        <label>File path in Git<input id="path" placeholder="src/Checkout.tsx"></label>
+      </div>
+      <details id="diffPane"><summary>View patch</summary><pre id="diff"></pre></details>
+      <div class="bar actions"><button id="issue" class="outlined">GitHub issue</button><button id="savePatch" class="primary">Download patch</button></div>
+      <p id="patchNote"></p>
+    </div>
+  </div>
+</dialog>
+<dialog id="github" aria-labelledby="githubTitle">
+  <h2 id="githubTitle">Draft GitHub issue</h2>
+  <p>Review the text below. Opening GitHub sends this draft to GitHub. You decide whether to post it there.</p>
+  <form id="issueForm">
+    <label>Repository<input id="repo" required placeholder="owner/repository" pattern="[a-zA-Z0-9_\-]+/[a-zA-Z0-9_.\-]+"></label>
+    <label>Issue title<input id="issueTitle" required maxlength="200"></label>
+    <label>Description<textarea id="issueBody" rows="6" maxlength="1200"></textarea></label>
+    <div class="editor-actions"><button id="dismiss" type="button">Cancel</button><button class="primary">Open GitHub</button></div>
+  </form>
+</dialog>
+<dialog id="consent" aria-labelledby="consentTitle">
+  <h2 id="consentTitle">Send this clip for analysis?</h2>
+  <p>Cueframe sends this video and audio through its server to OpenAI. Only send material you have permission to share. Remove secrets and private data first.</p>
+  <p>We request file deletion after analysis and disable response storage. OpenAI’s data retention policies still apply. Cueframe saves daily usage counts under a temporary, hashed network identifier.</p>
+  <div class="editor-actions"><button id="keepLocal">Keep local</button><button class="primary" id="sendClip">Send and analyze</button></div>
+</dialog>
 <dialog id="guide" aria-labelledby="guideTitle">
   <button id="close" aria-label="Close"><svg><use href="/icons.svg#x"/></svg></button>
   <h2 id="guideTitle">How Cueframe works</h2>
-  <p>GPT-6.3 Astra analyzed the sample’s video and audio together. The three saved revisions link to the moments they describe. Select a timestamp to replay the request or open Screen details to see what Astra identified.</p>
+  <p>Astra listens to the spoken request and looks for the control on screen. Select a timestamp to replay the request. Choose View frame to check the highlighted area. Verify suggested changes before applying them.</p>
   <p>Pause and type a note below the player to capture another change. Check off finished work, then copy the list to share it.</p>
-  <p>For your own recording, add notes manually. Opening a file keeps it in your browser. Copy your notes before leaving this page or switching recordings.</p>
+  <p>Open a narrated MP4 up to 4 MB and 60 seconds. It stays local unless you choose Send and analyze. You can match exact labels in local source files and download a Git patch for a text change. Review the diff, then run <code>git apply --check cueframe.patch</code> from the repository root. The interactive checkout is a sample with its own predefined rules.</p>
 </dialog>
 <dialog id="editor" aria-labelledby="editor-title">
   <form id="edit-form">

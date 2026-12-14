@@ -1,0 +1,198 @@
+import {delivery,propose} from './checkout.mjs';
+import {patch} from './patch.mjs';
+
+const $ = id => document.getElementById(id);
+let cards=[], position=0, current, wavefold, settings, proposed, base, replay;
+let sourceFiles=[], selectedFile, diff, priceMode, express, excluded, view, frameVersion=0;
+const player=document.createElement('video');
+player.muted=true;
+player.playsInline=true;
+const money = cents=>'$'+(cents/100).toFixed(2);
+const active = (btn,on)=>$(btn).setAttribute('aria-pressed',String(on));
+
+export function clearFiles() {
+  sourceFiles=[];
+  selectedFile=null;
+  $('files').value='';
+  $('path').value='';
+  $('repo').value='';
+  player.removeAttribute('src');
+  player.load();
+}
+
+async function frame(card) {
+  const version=++frameVersion;
+  const canvas=$('shot');
+  canvas.width=800;
+  const marker=$('mark');
+  marker.hidden=true;
+  const clip=$('video');
+  if (!clip.videoWidth) return;
+  canvas.height=Math.round(800*clip.videoHeight/clip.videoWidth);
+  const at=Math.min(clip.duration-0.05,card.frameAt??card.at);
+  const draw=()=>{
+    if(version!==frameVersion) return;
+    canvas.getContext('2d').drawImage(player,0,0,canvas.width,canvas.height);
+    if ([card.x,card.y,card.w,card.h].every(Number.isFinite) && card.x>=0 && card.y>=0 &&
+        card.w>0 && card.h>0 && card.x+card.w<=101 && card.y+card.h<=101) {
+      Object.assign(marker.style,{left:card.x+'%',top:card.y+'%',width:card.w+'%',height:card.h+'%'});
+      marker.hidden=false;
+    }
+  };
+  if(player.src!==clip.src) player.src=clip.src;
+  player.onseeked=draw;
+  player.currentTime=Math.max(0,at);
+}
+
+function displayPatch(value,note) {
+  diff=value;
+  $('diffPane').hidden=!value;
+  $('savePatch').disabled=!value;
+  $('patchNote').textContent=note;
+  $('diff').replaceChildren();
+  for (const text of value.split('\n')) {
+    const el=document.createElement('span');
+    el.textContent=text+'\n';
+    if(text.startsWith('+')) el.className='plus';
+    if(text.startsWith('-')) el.className='minus';
+    $('diff').append(el);
+  }
+}
+function checkout(){
+  const chosen=cards.filter(card=>!excluded.has(card));
+  proposed=propose(settings,chosen.flatMap(c=>[c,...(c.related||[])]));
+  const cart=delivery(priceMode ? proposed : settings,express);
+  active('after',priceMode);
+  active('before',!priceMode);
+  active('standard',!express);
+  active('express',express);
+  for (const id of ['standard','express']) $(id).querySelector('small').textContent=cart[id];
+  $('total').textContent=cart.total===null?'At payment':money(cart.total);
+  $('pay').textContent=cart.button;
+  $('payNote').textContent='Try both shipping options to check the total.';
+  $('include').checked=!excluded.has(current);
+  $('checkout').dataset.focus=current.target==='At payment'?'total':current.target==='Continue'?'button':'dates';
+  const updated=JSON.stringify(proposed,null,2)+'\n';
+  displayPatch(updated===base?'':patch('dist/checkout.json',base,updated),
+    chosen.length?chosen.length+' selected · dist/checkout.json · Sample checkout rules':'Include a fix to download a patch.');
+}
+$('include').onchange=()=>{
+  if ($('include').checked) excluded.delete(current);
+  else excluded.add(current);
+  priceMode=true;
+  checkout();
+};
+$('before').onclick=()=>{priceMode=false;checkout();};
+$('after').onclick=()=>{priceMode=true;checkout();};
+$('standard').onclick=()=>{express=false;checkout();};
+$('express').onclick=()=>{express=true;checkout();};
+$('pay').onclick=()=>{$('payNote').textContent='Payment step reached. This demo never charges a card.';};
+
+function match(reset=false) {
+  const old=$('target').value, next=$('replacement').value;
+  const matches=sourceFiles.filter(f=>old && f.text.includes(old));
+  if(reset || selectedFile!==matches[0]) $('path').value=matches.length===1?matches[0].name:'';
+  selectedFile=matches[0];
+  $('found').textContent=!sourceFiles.length?'No source files selected.':!old?'Enter the control’s original label.':
+    !matches.length?'No exact match in these files.':matches.length>1?'Multiple files match. Choose just one.':
+    selectedFile.text.split(old).length!==2?'Multiple matches. Use a more specific phrase.':
+    'One match in '+selectedFile.name+' · line '+(selectedFile.text.split(old)[0].split('\n').length);
+  displayPatch('','A patch needs a unique match and new text.');
+  if (matches.length!==1 || selectedFile.text.split(old).length!==2 || !next.trim() || next===old) return;
+  if (/[<>{}`$\\]/.test(next)) return displayPatch('','Use plain text for this replacement.');
+  try {
+    const after=selectedFile.text.replace(old,()=>next);
+    displayPatch(patch($('path').value,selectedFile.text,after),'Review the diff before running git apply --check cueframe.patch.');
+  } catch(e) {displayPatch('',e.message);}
+}
+
+$('choose').onclick=()=>$('files').click();
+$('files').onchange=async()=>{
+  const files=Array.from($('files').files);
+  $('files').value='';
+  if(!files.length) return;
+  if(files.length>30 || files.some(f=>f.size>500000 || !/\.(jsx?|tsx?|vue|html|svelte|json|astro)$/i.test(f.name))) {
+    $('found').textContent='Choose up to 30 text source files, each under 500 KB.';
+    return;
+  }
+  const version=view;
+  const loaded=await Promise.all(files.map(async f=>({name:f.name,text:await f.text()})));
+  if (version!==view) return;
+  sourceFiles=loaded;
+  match(true);
+};
+for(const id of ['target','replacement','path']) $(id).oninput=()=>match();
+$('savePatch').onclick=()=>{
+  if(!diff) return;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([diff],{type:'text/plain'}));
+  a.download='cueframe.patch';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$('issue').onclick=()=>{
+  $('issueTitle').value=current.title.slice(0,200);
+  $('issueBody').value=[
+    'Recording '+$('moment').textContent.split(' · ')[0],
+    current.quote?'“'+current.quote+'”':'',current.detail,
+    current.target?'Visible text — '+current.target:'',
+    diff?'File — '+(wavefold?'dist/checkout.json':$('path').value):''
+  ].filter(Boolean).join('\n\n').slice(0,1200);
+  $('github').showModal();
+};
+$('dismiss').onclick=()=>$('github').close();
+$('issueForm').onsubmit=e=>{
+  e.preventDefault();
+  const repo=$('repo').value;
+  if(!/^[\w-]+\/[\w-][\w.-]*$/.test(repo)) return $('repo').focus();
+  const params=new URLSearchParams({title:$('issueTitle').value,body:$('issueBody').value});
+  window.open('https://github.com/'+repo+'/issues/new?'+params,'_blank','noopener,noreferrer');
+  $('github').close();
+};
+
+function show(){
+  current=cards[position];
+  $('moment').textContent=new Date(current.at*1000).toISOString().slice(14,19)+' · '+(position+1)+' of '+cards.length;
+  $('prev').disabled=position===0;
+  $('next').disabled=position===cards.length-1;
+  $('heard').textContent=current.quote?'“'+current.quote+'”':'';
+  $('change').textContent=current.title;
+  $('why').textContent=current.detail || '';
+  $('diffPane').open=false;
+  $('checkout').hidden=!wavefold;
+  $('match').hidden=wavefold;
+  $('studioTitle').textContent=wavefold?'Preview fixes':'Frame to patch';
+  frame(current);
+  if(wavefold) checkout();
+  else {
+    $('target').value=current.target||'';
+    $('replacement').value=current.replacement||'';
+    match(true);
+  }
+}
+$('prev').onclick=()=>{if(position>0){position--;show();}};
+$('next').onclick=()=>{if(position<cards.length-1){position++;show();}};
+$('exit').onclick=()=>$('studio').close();
+$('listen').onclick=()=>{$('studio').close();replay(current.at);};
+$('studio').onclose=()=>{view=null; frameVersion++;};
+export async function studio(list,chosen,isDemo,play,ceramics=false) {
+  $('video').pause();
+  view=Symbol();
+  const version=view;
+  replay=play;
+  cards=list;
+  wavefold=isDemo;
+  position=Math.max(0,cards.indexOf(chosen));
+  priceMode=true;
+  express=true;
+  excluded=new Set();
+  if (wavefold) {
+    base=await fetch('/checkout.json').then(r=>r.text());
+    settings=JSON.parse(base);
+  } else if(ceramics && !sourceFiles.length) {
+    sourceFiles=[{name:'dist/ceramics.html',text:await fetch('/ceramics.html').then(r=>r.text())}];
+  }
+  if(version!==view) return;
+  show();
+  $('studio').showModal();
+}
