@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Readable} from 'node:stream';
+import {readFileSync} from 'node:fs';
+import {handle} from '../server/handler.mjs';
+import {reserve} from '../server/limits.mjs';
+import {analyzeRecording} from '../server/astra.mjs';
+
+const clip=readFileSync('dist/checkout-review.mp4');
+const env={VERCEL:'1',OPENAI_API_KEY:'test-only',BLOB_READ_WRITE_TOKEN:'test-only'};
+async function send({body=clip,headers={},options={}}={}) {
+  const req=Readable.from([body]);
+  req.method='POST';
+  req.headers={'content-type':'video/mp4','content-length':String(body.length),origin:'https://cueframe.tahmid.space',
+    'x-cueframe':'analyze','sec-fetch-site':'same-origin','x-vercel-forwarded-for':'192.0.2.1',...headers};
+  const res={writeHead(code){this.code=code;},end(text){this.payload=JSON.parse(text);}};
+  await handle(req,res,{env,quota:async()=>true,run:async({duration})=>({duration}),...options});
+  return res;
+}
+test('reject cross-origin, oversized, malformed, unsupported and unconfigured requests',async()=>{
+  assert.equal((await send({headers:{origin:'https://example.org'}})).code,403);
+  assert.equal((await send({headers:{'content-length':'4000001'}})).code,413);
+  assert.equal((await send({body:Buffer.from('not a movie')})).code,422);
+  assert.equal((await send({headers:{'content-type':'video/webm'}})).code,415);
+  assert.equal((await send({options:{env:{VERCEL:'1'}}})).code,503);
+});
+test('inspect MP4 tracks, block quota outages and sanitize errors',async()=>{
+  assert.equal((await send()).payload.duration,26);
+  assert.equal((await send({options:{quota:async()=>false}})).code,429);
+  assert.equal((await send({options:{quota:async()=>{throw Error()}}})).code,503);
+  const failure=await send({options:{run:async()=>{throw Error('private')}}});
+  assert.equal(failure.code,502);
+  assert(!failure.payload.error.includes('private'));
+});
+test('three per visitor and 24 total with conditional writes, no raw address',async()=>{
+  let value;
+  const store={get:async()=>value?{stream:value,blob:{etag:'test'}}:null,
+    put:async(p,v,o)=>{assert.equal(o.access,'private');assert.equal(o.ifMatch,value?'test':undefined);value=v;}};
+  for(let i=0;i<8;i++){
+    const ip='192.0.2.'+i;
+    for(let j=0;j<4;j++) assert.equal(await reserve(ip,'secret',store),j<3);
+  }
+  assert.equal(await reserve('a','secret',store),false);
+  assert(!value.includes('192.0.2.'));
+});
+test('video call must cover both modalities, always delete file, reject invalid times', async()=>{
+  let deletes=0;
+  async function run(modalities,at=1) {
+    return analyzeRecording({key:'test',recording:clip,duration:26,fetcher:async(url,opts)=>{
+      if (opts.method==='DELETE') { deletes++;return Response.json({deleted:true}); }
+      if(url.endsWith('/files'))return Response.json({id:'file-test'});
+      assert.equal(JSON.parse(opts.body).store,false);
+      const cards=[{at,frameAt:1,title:'Move',label:'Layout',detail:'Move this row',quote:'Move here'}];
+      return Response.json({status:'completed',model:'gpt-6.3-astra',output:[
+        {type:'video_read_call',status:'completed',modalities},
+        {content:[{type:'output_text',text:JSON.stringify({cards})}]}]});
+    }});
+  }
+  await assert.rejects(run(['frames']),/both/);
+  await assert.rejects(run([],1),/both/);
+  await assert.rejects(run(['frames','audio'],52),/invalid/);
+  assert.equal((await run(['frames','audio'])).cards.length,1);
+  assert.equal(deletes,4);
+});
