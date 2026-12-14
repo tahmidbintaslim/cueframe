@@ -37,5 +37,5 @@ Use Node 22+ with `npm ci`. Run `PORT=3088 npm start` in one shell and `npm run 
 
 - `npm test` runs Node tests and verifies a saved analysis. HTTP tests use loopback sockets, real MP4s and a simulated provider. Failure-path tests intentionally log a sanitized error.
 - `npm run test:e2e` checks the workspace, both examples, navigation, mobile layouts, consent and recovery. The retry test intercepts its own analysis request.
-- `npm run test:ui` scans 25 states with axe and checks for overflow. After `npx playwright install firefox`, run `QA_BROWSER=firefox node tests/journeys.cjs` and `QA_BROWSER=firefox npm run test:ui` for the second engine.
+- `npm run test:ui` scans 25 states with axe and checks for overflow. After `npx playwright install firefox`, run `QA_BROWSER=firefox node tests/journeys.cjs` and `QA_BROWSER=firefox npm run test:ui` for the second engine. Use the same commands with `webkit` in place of `firefox` to test WebKit.
 - Only run `LIVE=1 CUEFRAME_URL=https://cueframe.tahmid.space node tests/flow.cjs` when a real, billable upload of the public ceramics clip is intended. It verifies consent, the response, the visible target and a downloaded patch. No issue or pull request is posted.

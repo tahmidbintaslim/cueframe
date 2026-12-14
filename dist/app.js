@@ -303,6 +303,13 @@ function playbackReady(ready) {
   }
 }
 video.onerror = () => {
+  // Some media engines reject a sample Blob but can play the same MP4 over HTTP.
+  if (!currentFile && localUrl && video.src === localUrl) {
+    URL.revokeObjectURL(localUrl);
+    localUrl = null;
+    video.src = video.dataset.sample;
+    return;
+  }
   $('player').removeAttribute('aria-busy');
   $('captions').hidden = true;
   $('source').textContent = 'This recording could not be played. Open an H.264 MP4 or a supported WebM.';

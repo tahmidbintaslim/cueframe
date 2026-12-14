@@ -44,6 +44,20 @@ const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
   assert.equal(await p.locator('#cards li').count(),3,'saved summary missing should recover from the raw review');
   await p.tap('#preview');await p.waitForSelector('#mark');assert.equal(await p.innerText('#total'),'$261.00');
  });
+ await journey('sample-decoder-retry',async p=>{
+  let corrupted=0;
+  await p.route('**/checkout-review.mp4',r=>{
+   if(r.request().resourceType()==='fetch'){
+    corrupted++;
+    return r.fulfill({contentType:'video/mp4',body:'invalid media'});
+   }
+   return r.continue();
+  });
+  await p.goto(url);await p.waitForSelector('#preview:enabled');
+  assert.equal(corrupted,1);
+  assert.equal(await p.locator('#video').evaluate(v=>new URL(v.src).pathname),'/checkout-review.mp4');
+  await p.tap('#play');await p.waitForFunction(()=>document.querySelector('#video').currentTime>0.1);
+ });
  await journey('keyboard',async p=>{
   await p.goto(url);await p.waitForSelector('#preview:enabled');
   await p.keyboard.press('Tab');assert.equal(await p.evaluate(()=>document.activeElement.className),'skip');
@@ -86,8 +100,11 @@ const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
  });
  await journey('bad-media',async(p,shot)=>{
   await p.goto(url);await p.waitForSelector('#preview:enabled');
+  const transfers=[];
+  p.on('request',r=>{if(r.method()==='POST'||r.url().endsWith('/checkout-review.mp4'))transfers.push(r.url())});
   await p.setInputFiles('#file',{name:'broken.mp4',mimeType:'video/mp4',buffer:Buffer.from('not playable')});
   await p.waitForSelector('#source:text("could not be played")');
+  assert.deepEqual(transfers,[]);
   await shot('bad-media');assert(await p.isDisabled('#play'),'play active on broken video');
   assert(await p.isDisabled('#analyze'));assert(await p.isDisabled('#add button'));
   await p.setInputFiles('#file','dist/ceramics.mp4');await p.waitForSelector('#play:enabled');
