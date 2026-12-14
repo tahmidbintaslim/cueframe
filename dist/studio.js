@@ -48,6 +48,7 @@ function displayPatch(value,note) {
   diff=value;
   $('diffPane').hidden=!value;
   $('savePatch').disabled=!value;
+  $('prHelp').hidden=!value;
   $('patchNote').textContent=note;
   $('diff').replaceChildren();
   for (const text of value.split('\n')) {
@@ -158,7 +159,7 @@ function show(){
   $('heard').textContent=current.quote?'“'+current.quote+'”':'';
   $('change').textContent=current.title;
   $('why').textContent=current.detail || '';
-  $('diffPane').open=false;
+  $('diffPane').open=$('prHelp').open=false;
   $('checkout').hidden=!wavefold;
   $('match').hidden=wavefold;
   $('studioTitle').textContent=wavefold?'Preview fixes':'Frame to patch';

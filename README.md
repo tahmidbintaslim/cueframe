@@ -20,3 +20,7 @@ Run `npm test`. With Playwright and Chromium installed, start the server with `P
 ## Production
 
 Vercel serves dist and api/astra. The configured production origin is https://cueframe.tahmid.space with Cloudflare DNS. Production requires OPENAI_API_KEY and a private Vercel Blob store with BLOB_READ_WRITE_TOKEN. Server checks cover media type, tracks, size, duration and origin. The demo limits usage to three requests per network address and 24 total each UTC day. This is an application limit, not a billing guarantee. The private counter contains daily HMAC identifiers and counts, with a two-day TTL. Clips are forwarded to OpenAI with one-hour file expiry, deletion requested at the end and response storage off. OpenAI retention policies still apply. The app never saves recordings to Blob. Keep private recordings out of the public examples.
+
+## Optional pull requests
+
+Download the patch. From a compatible Git checkout, run `node dist/cueframe-pr.mjs /path/to/cueframe.patch` to validate and print the diff locally. The optional `--publish` mode checks the synced GitHub origin and asks you to type the target repository before committing the reviewed diff on a separate branch, pushing it, and opening a pull request through your local GitHub CLI. It never merges. Only use this in trusted repositories. The browser has no GitHub credentials.

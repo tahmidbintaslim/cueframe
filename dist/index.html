@@ -146,6 +146,12 @@
       <details id="diffPane"><summary>View patch</summary><pre id="diff"></pre></details>
       <div class="bar actions"><button id="issue" class="outlined">GitHub issue</button><button id="savePatch" class="primary">Download patch</button></div>
       <p id="patchNote"></p>
+      <details id="prHelp" hidden>
+        <summary>Open a pull request with GitHub CLI</summary>
+        <p>Download the patch and <a href="/cueframe-pr.mjs" download>the review script</a>. Inspect both files. Run this from the root of your checkout with Node.js, Git and GitHub CLI installed.</p>
+        <code>node ~/Downloads/cueframe-pr.mjs ~/Downloads/cueframe.patch</code>
+        <p>This checks the diff locally. To create a branch and open a pull request, rerun with <code>--publish</code> and confirm the destination in your terminal. Adapt the paths to your downloads folder.</p>
+      </details>
     </div>
   </div>
 </dialog>

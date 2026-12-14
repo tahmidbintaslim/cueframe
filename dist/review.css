@@ -66,3 +66,6 @@ blockquote {margin:14px 0 22px;font-weight:600;font-size:1.18rem;line-height:1.4
 #watch {color:var(--accent-ink)}
 #watch svg {fill:currentColor;width:14px}
 @media(max-width:740px){ #watch {display:none} }
+#prHelp {margin-top:13px;font-size:.86rem;color:var(--accent-ink)}
+#prHelp summary {cursor:pointer;font-weight:650}
+#prHelp > code {display:block;margin-top:8px;font-size:.85rem;color:var(--ink);background:var(--canvas);padding:8px;overflow-wrap:anywhere}
