@@ -1,0 +1,22 @@
+<main id="content" class="article-page" tabindex="-1">
+  <h1>Help &amp; FAQ</h1>
+  <p class="lede">New here? <a href="/docs#start">Walk through a sample review</a> or find an answer below.</p>
+  <label class="search-box" for="query">Search help
+    <input type="search" id="query" placeholder="Try “upload” or “patch”" autocomplete="off">
+  </label>
+  <div id="results" aria-live="polite"></div>
+  <div class="answers">
+    <details><summary>Can I try Cueframe without an account?</summary><p>Yes. Both <a href="/examples">sample reviews</a>, local notes and the limited free analysis are available without signing in. Publishing an issue or a pull request requires a GitHub account.</p></details>
+    <details id="size"><summary>Why is Analyze recording unavailable?</summary>
+      <p>Check that the file is an MP4 with sound, at most 60 seconds long and no larger than 4 MB. Wait until the player loads. If analysis is temporarily offline, you can still add notes.</p>
+      <p>Trim your recording to a single request first. With <a href="https://ffmpeg.org/">FFmpeg</a> installed, this example makes a smaller copy of the first 45 seconds. Check its size before uploading.</p>
+      <div class="command"><pre><code>ffmpeg -i input.mp4 -t 45 -vf "scale=-2:720" -c:v libx264 -b:v 540k -maxrate 550k -bufsize 550k -c:a aac -b:a 64k -movflags +faststart review.mp4</code></pre><button class="copy-code">Copy</button></div>
+    </details>
+    <details><summary>Why did I hit a limit on my first upload?</summary><p>People on the same office or home network can share an address. Analysis is limited to 3 requests per address and 24 total per UTC day. These limits reset at 00:00 UTC. Try a <a href="/examples">sample</a> or keep reviewing locally while you wait.</p></details>
+    <details><summary>Why is the recording silent or blank?</summary><p>Check the player’s volume and try the original file in another player. Some browsers cannot decode a particular video or audio track. Export a standard MP4 with H.264 video and AAC audio. A recording without a voice track can still be reviewed manually.</p></details>
+    <details><summary>What if the highlighted frame is wrong?</summary><p>Replay the timestamp and check the pointer. Use the pencil to correct the description. To change the timestamp, remove that revision and add a manual note at the right moment. Check every proposed edit before using it.</p></details>
+    <details id="patch"><summary>Why can’t I download a patch?</summary><p>The original label must occur exactly once across your selected source files. Check capitalization, punctuation, spacing and the repository path. Dynamically assembled labels and translations may not match. Enter a plain-text replacement or <a href="/github#issues">draft an issue</a>.</p></details>
+    <details><summary>Can I recover a review after closing the tab?</summary><p>Cueframe has no cloud history. Copy or download the checklist before leaving, and keep the original recording. The export preserves notes and timestamps, not the playable video.</p></details>
+    <details><summary>Who can see my recording or source code?</summary><p>Opening a file is local. Only confirmed analysis sends the clip to the server. Source matching stays in the browser. <a href="/privacy">Read the privacy guide</a> for upload and GitHub details.</p></details>
+  </div>
+</main>

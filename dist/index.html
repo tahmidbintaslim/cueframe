@@ -3,35 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design review · Cueframe</title>
   <meta name="description" content="Replay the moment a reviewer asked for a change. See what they pointed to and check the edit against your code.">
-  <title>Cueframe · Design review</title>
   <link rel="canonical" href="https://cueframe.tahmid.space/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Cueframe">
-  <meta property="og:url" content="https://cueframe.tahmid.space/">
   <meta property="og:title" content="Cueframe · Every edit has a timestamp.">
-  <meta property="og:description" content="Turn a narrated design review into a checklist your team can replay. Try the 26-second checkout sample.">
+  <meta property="og:description" content="Replay the moment a reviewer asked for a change. See what they pointed to and check the edit against your code.">
   <meta property="og:image" content="https://cueframe.tahmid.space/social-preview.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Cueframe waveform with a timestamp at 00:10. Every edit has a timestamp.">
+  <meta property="og:image:alt" content="Every edit has a timestamp. Cueframe.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#f6f6fa">
   <link rel="icon" href="/mark.svg">
   <link rel="stylesheet" href="/style.css">
-  <script defer src="/wave.js"></script>
-  <link rel="stylesheet" href="/review.css">
-  <script type="module" src="/app.js"></script>
+  <link rel="stylesheet" href="/review.css"><script defer src="/wave.js"></script><script type="module" src="/app.js"></script>
+  <link rel="stylesheet" href="/site.css">
+  <script defer src="/site.js"></script>
 </head>
-<body>
-<a class="skip" href="#review">Skip to the review</a>
-<header>
-  <nav class="wrap">
+<body class="workspace-page">
+<a class="skip" href="#review">Skip to content</a>
+<header class="site-header">
+  <nav class="wrap" aria-label="Main navigation">
     <a href="/" class="brand"><img src="/mark.svg" width="34" height="34" alt="">Cueframe</a>
-    <button id="watch"><svg><use href="/icons.svg#play"/></svg>Watch demo · 47s</button>
-    <button id="help"><svg><use href="/icons.svg#circle-help"/></svg><span>How it works</span></button>
+    <div class="site-pages" id="pages"><a href="/" aria-current="page">Workspace</a><a href="/features">Features</a><a href="/examples">Examples</a><a href="/docs">Docs</a><a href="/help">Help</a><a class="mobile-only" href="/#demo">Watch demo · 47s</a><a class="mobile-only" href="/github">GitHub guide</a><a class="mobile-only" href="/privacy">Privacy</a></div>
+    <button id="watch"><svg aria-hidden="true"><use href="/icons.svg#play"/></svg>Watch demo · 47s</button>
+    <button id="help" title="How it works" aria-label="How it works"><svg><use href="/icons.svg#circle-help"/></svg></button>
     <button id="open" class="primary"><svg><use href="/icons.svg#file-video"/></svg>Open recording</button>
     <input type="file" hidden id="file" accept="video/mp4,video/webm,video/quicktime">
+    <button id="nav-toggle" aria-controls="pages" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
   </nav>
 </header>
 <main class="wrap">
@@ -168,7 +169,7 @@
 <dialog id="consent" aria-labelledby="consentTitle">
   <h2 id="consentTitle">Send this clip for analysis?</h2>
   <p>Cueframe sends the video and audio to OpenAI for analysis. Check that you have permission to share the clip and that no sensitive details are visible or audible.</p>
-  <p>We request deletion of the file after analysis and turn off response storage. OpenAI’s retention policies still apply. To limit usage, we count requests using a temporary hash of your network address.</p>
+  <p>We request deletion of the file after analysis and turn off response storage. OpenAI’s retention policies still apply. To limit usage, we count requests using a temporary hash of your network address. <a href="/privacy" target="_blank" rel="noopener">Privacy details</a></p>
   <div class="editor-actions"><button id="keepLocal">Keep local</button><button class="primary" id="sendClip">Send and analyze</button></div>
 </dialog>
 <dialog id="film" aria-labelledby="filmTitle">
@@ -179,7 +180,7 @@
   <button id="close" aria-label="Close"><svg><use href="/icons.svg#x"/></svg></button>
   <h2 id="guideTitle">How Cueframe works</h2>
   <p>Choose a timestamp to hear the original request. Use View frame to see the part of the screen the reviewer meant. Check the highlight before you make a change.</p>
-  <p><a href="/cueframe-demo.mp4">Watch the 47-second demo</a></p>
+  <p><a href="/cueframe-demo.mp4">Watch the 47-second demo</a> · <a href="/docs" target="_blank" rel="noopener">Read the docs</a></p>
   <p>Pause and type a note below the player to capture another change. Check off finished work, then copy the list to share it.</p>
   <p>Open a narrated MP4 up to 4 MB and 60 seconds. It stays local unless you choose Send and analyze. For a text change, select source files to find the original label. Check the proposed edit and download a Git patch. You can also try the interactive checkout in the first sample.</p>
 </dialog>
@@ -198,5 +199,14 @@
   </form>
 </dialog>
 <div role="status" id="toast"></div>
+
+<footer class="end">
+  <div class="wrap footer-grid">
+    <div><a href="/" class="brand"><img src="/mark.svg" width="34" height="34" alt="">Cueframe</a><p>Every edit has a timestamp.</p></div>
+    <div><h2>Product</h2><a href="/">Workspace</a><a href="/features">Features</a><a href="/examples">Examples</a></div>
+    <div><h2>Guides</h2><a href="/docs">Documentation</a><a href="/github">GitHub guide</a><a href="/#demo">Watch demo</a></div>
+    <div><h2>Support</h2><a href="/help">Help &amp; FAQ</a><a href="/privacy">Privacy</a><a href="/docs#limits">Usage limits</a></div>
+  </div>
+</footer>
 </body>
 </html>

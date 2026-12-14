@@ -1,0 +1,11 @@
+<main id="content" class="article-page" tabindex="-1">
+  <h1>Privacy</h1>
+  <p class="lede">Opening a recording lets you review it on this device. Sending it for analysis is a separate choice.</p>
+  <section><h2>Local review</h2><p>Cueframe plays your file in this tab. Adding notes, editing a checklist and searching your selected source files happen in the browser. The app does not upload those files for source matching. Notes are not saved to an account. Downloads stay wherever your browser saves them.</p></section>
+  <section><h2>When you send a clip</h2><p>Choosing <b>Send and analyze</b> sends the recording, including audio and visible screen content, through Cueframe’s server to OpenAI. Only send clips you have permission to share. Remove credentials, customer information and private conversations first.</p>
+    <p>Cueframe processes the clip in memory and returns proposed revisions to your browser. It requests deletion of the uploaded file after processing, sets a one-hour expiry on the provider file and turns off response storage. Provider retention and abuse monitoring may still apply. See <a href="https://platform.openai.com/docs/guides/your-data">OpenAI’s data controls</a>.</p>
+  </section>
+  <section><h2>Usage counters and hosting</h2><p>The service tracks daily analysis counts with a keyed hash of your network address that changes each UTC day. The private counter has a two-day expiry and contains no recording, transcript or code. Vercel hosts the service and may process network addresses and request metadata for delivery and security. See <a href="https://vercel.com/legal/privacy-policy">Vercel’s privacy policy</a>.</p></section>
+  <section><h2>GitHub and sharing</h2><p>Downloading a patch does not publish it. Opening a GitHub issue draft sends the text you approve to GitHub in the URL. The optional pull request script runs locally and uses your GitHub CLI credentials. It only pushes after you confirm the repository in your terminal. Review copied notes and patches before sharing them, especially context lines in a diff.</p>
+    <a class="next-guide" href="/github">How the GitHub handoff works →</a></section>
+</main>

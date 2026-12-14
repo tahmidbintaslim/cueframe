@@ -4,6 +4,12 @@
 
 Open a narrated MP4 with audio up to 60 seconds and 4 MB. Only **Send and analyze** uploads the clip. Astra reads audio and video together, then returns timestamped revisions, visible targets and suggested edits. Review the highlight and the wording before applying changes. Download the notes before leaving the page.
 
+## Public guides
+
+[Features](https://cueframe.tahmid.space/features) · [Examples](https://cueframe.tahmid.space/examples) · [Docs](https://cueframe.tahmid.space/docs) · [GitHub](https://cueframe.tahmid.space/github) · [Help](https://cueframe.tahmid.space/help) · [Privacy](https://cueframe.tahmid.space/privacy)
+
+Edit page content in `site/*.html` and shared navigation, metadata and footer in `site/build.mjs`. Run `npm run build` and commit the generated pages and sitemap in `dist/`. Other assets live directly in `dist/`.
+
 ## How it works
 
 - The checkout demo groups four targets into three spoken requests. It combines the saved Playground review with control coordinates and replacements from a second run through the deployed API. The before/after checkout is a working example wired to explicit settings in dist/checkout.json. The price fix calculates the total from the subtotal and shipping fee.
@@ -15,7 +21,7 @@ Open a narrated MP4 with audio up to 60 seconds and 4 MB. Only **Send and analyz
 
 Use Node 22+ and run `npm ci` then `npm start`. Open http://localhost:3000. For optional local analysis, set OPENAI_API_KEY in the server environment only. Keep credentials out of Git and dist. The development server binds to loopback.
 
-Run `npm test`. With Playwright and Chromium installed, start the server with `PORT=3088 npm start`, then run `node tests/review.cjs` and `node tests/flow.cjs`. The usual tests use fixtures. Setting LIVE=1 for the flow test uploads the public ceramics sample and consumes one real analysis request.
+Run `npm test`. With Playwright and Chromium installed, start the server with `PORT=3088 npm start`, then run `node tests/review.cjs`, `node tests/flow.cjs` and `node tests/site.cjs`. The usual tests use fixtures. Setting LIVE=1 for the flow test uploads the public ceramics sample and consumes one real analysis request.
 
 ## Production
 

@@ -1,0 +1,65 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const site=process.env.CUEFRAME_URL||'http://localhost:3088';
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
+ try {
+ const errors=[];
+ const page=await browser.newPage();
+ page.setDefaultTimeout(9000);
+ page.on('pageerror',e=>errors.push(e.message));
+ const links=new Set();
+ for(const name of ['','docs','features','examples','help','github','privacy','no-such-review']){
+  const route=site+'/'+name;
+  await page.setViewportSize({width:1440,height:960});
+  const r=await page.goto(route,{waitUntil:'domcontentloaded'});
+  assert.equal(r.status(), name==='no-such-review'?404:200,route);
+  assert.equal(await page.locator('h1').count(),1);
+  assert.equal(await page.locator('footer').count(),1);
+  assert.doesNotMatch(await page.locator('body').innerText(),/gpt-6|astra/i);
+  for(const url of await page.locator('a[href]').evaluateAll(list=>list.map(a=>a.href))) if(url.startsWith(site))links.add(url);
+  for(const width of [1440,1120,910,768,390,320]){
+   await page.setViewportSize({width,height:width>900?960:844});
+   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+   assert(overflow<=0,name+' '+width+' scrolls '+overflow);
+   if(width===1440 || width===390) await page.screenshot({path:'/tmp/cs-'+(name||'app')+'-'+width+'.png',fullPage:true});
+  }
+  await page.locator('#nav-toggle').click();
+  assert(await page.locator('#pages').isVisible());
+  await page.keyboard.press('Escape');
+  assert(await page.locator('#pages').isHidden());
+ }
+ await page.goto(site+'/examples');
+ const file=page.waitForEvent('download');
+ await page.getByText('Download HTML').click();
+ const download=await file;
+ assert.equal(download.suggestedFilename(),'ceramics.html');
+ assert.match(await require('node:fs/promises').readFile(await download.path(),'utf8'),/<button>Continue to payment<\/button>/);
+ await page.goto(site+'/help#size');
+ assert(await page.locator('#size').evaluate(el=>el.open));
+ await page.fill('#query','unique nonsense');
+ assert.equal(await page.locator('.answers details:visible').count(),0);
+ await page.fill('#query','patch');
+ assert(await page.locator('#patch').isVisible());
+ await page.setViewportSize({width:1440,height:940});
+ await page.goto(site+'/docs');
+ await page.getByRole('link',{name:'File and usage limits'}).click();
+ assert(page.url().endsWith('#limits'));
+ await page.goto(site+'/');
+ await page.fill('#note','Check text');
+ const popup=page.waitForEvent('popup');
+ await page.locator('#pages a[href="/docs"]').click();
+ const tab=await popup;
+ await tab.close();
+ assert.equal(await page.inputValue('#note'),'Check text');
+ for(const url of links){
+  const u=new URL(url);
+  if(u.hash && !['#demo','#preview'].includes(u.hash)){
+    await page.goto(url,{waitUntil:'domcontentloaded'});
+    assert.equal(await page.locator(u.hash).count(),1,url);
+  }
+ }
+ assert.deepEqual(errors,[]);
+ console.log('Passed route status, responsive layout, menu, help search, notes, anchors and page errors.',links.size,'internal URLs');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1;});

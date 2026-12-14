@@ -1,0 +1,164 @@
+<main class="wrap">
+  <section id="review" tabindex="-1" aria-labelledby="title">
+  <div class="heading">
+    <div class="review-heading">
+      <div class="title-line">
+        <h1 id="title">Checkout walkthrough</h1>
+        <span id="sample">Sample · 26s</span>
+      </div>
+      <p id="intro">The shipping fee is missing from the total. <button id="jump">Play from 00:10</button></p>
+    </div>
+    <div class="next">
+      <a href="/?sample=ceramics" id="switch">Next sample</a>
+      <button id="preview" class="primary" disabled>Preview fixes <span aria-hidden="true">→</span></button>
+    </div>
+    <button id="reset" class="outlined" hidden><svg><use href="/icons.svg#rotate-ccw"/></svg>Back to sample</button>
+  </div>
+  <div class="workspace">
+    <section aria-label="Recording">
+      <section id="uploadInfo" hidden>
+        <div><strong id="uploadTitle">Find requested changes</strong>
+        <p id="analysisInfo"></p></div>
+        <button class="primary" id="analyze">Analyze recording</button>
+      </section>
+      <div class="player" id="player">
+        <div class="screen">
+          <video id="video" playsinline preload="auto" poster="/poster.webp" data-sample="/checkout-review.mp4" aria-label="Checkout walkthrough">
+            <track src="/checkout-review.vtt" kind="captions" srclang="en" label="English">
+          </video>
+        </div>
+        <div class="deck">
+          <div id="timeline">
+            <div id="wave" aria-hidden="true"></div>
+            <input id="seek" aria-label="Seek recording" type="range" min="0" max="26" step="0.05" value="0">
+            <div id="markers"></div>
+          </div>
+          <div class="controls">
+            <button id="play" aria-label="Play"><svg><use href="/icons.svg#play"/></svg></button>
+            <span class="time"><span id="elapsed">00:00</span> / <span id="duration">00:26</span></span>
+            <button id="speed" aria-label="Playback speed">1×</button>
+            <button id="sound" aria-label="Mute"><svg><use href="/icons.svg#volume-2"/></svg></button>
+            <button id="full" aria-label="Full screen"><svg><use href="/icons.svg#expand"/></svg></button>
+          </div>
+        </div>
+        <div id="captions" aria-live="off"></div>
+      </div>
+      <form id="add">
+        <span id="stamp">00:00</span>
+        <input id="note" aria-label="New revision" placeholder="Add a revision at this time…" required maxlength="300" autocomplete="off">
+        <button class="primary" type="submit" aria-label="Add revision"><svg><use href="/icons.svg#plus"/></svg><span>Add revision</span></button>
+      </form>
+      <p id="source">Opening a recording keeps it on this device.</p>
+      <div id="progress" role="status"></div>
+    </section>
+    <section class="list" aria-label="Revision checklist">
+      <div class="list-head">
+        <div><h2>Revisions</h2><p id="count" aria-live="polite"></p></div>
+        <button id="copy" class="outlined"><svg><use href="/icons.svg#copy"/></svg>Copy list</button>
+      </div>
+      <div class="list-tools">
+        <div id="filters" role="group" aria-label="Filter revisions">
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-filter="open" aria-pressed="false">To do</button>
+          <button type="button" data-filter="done" aria-pressed="false">Done</button>
+        </div>
+        <button id="download" type="button" aria-label="Download full checklist as Markdown" title="Download full checklist as Markdown"><svg><use href="/icons.svg#download"/></svg>Markdown</button>
+      </div>
+      <ol id="cards"></ol>
+      <p id="empty" hidden>Pause the recording and add your first revision below the player.</p>
+    </section>
+  </div>
+  </section>
+</main>
+<dialog id="studio" aria-labelledby="studioTitle">
+  <div class="bar"><h2 id="studioTitle">Preview fixes</h2><button id="exit" aria-label="Close preview"><svg><use href="/icons.svg#x"/></svg></button></div>
+  <div class="studioGrid">
+    <div class="evidence">
+      <div class="bar"><strong id="moment"></strong><div><button id="prev" aria-label="Previous revision">←</button><button id="next" aria-label="Next revision">→</button></div></div>
+      <div class="still"><canvas id="shot" width="800" height="480" aria-label="Frame from recording with the requested control highlighted"></canvas><div id="mark" hidden></div></div>
+      <blockquote id="heard"></blockquote>
+      <h3 id="change"></h3>
+      <p id="why"></p>
+      <button id="listen" class="outlined">Replay request</button>
+    </div>
+    <div class="implementation">
+      <div id="checkout">
+        <div class="bar">
+          <strong>Wavefold</strong>
+          <div id="mode"><button id="before">Before</button><button id="after" aria-pressed="true">After</button></div>
+        </div>
+        <div class="product"><img src="/arc.webp" height="64" width="64" alt=""><div><strong>Arc Headphones</strong><p>Silver · Qty 1</p></div><b>$249.00</b></div>
+        <div id="delivery">
+          <button id="standard"><span>Standard<small></small></span>Free</button>
+          <button id="express"><span>Express<small></small></span>$12.00</button>
+        </div>
+        <div class="bar" id="totalRow">Total <strong id="total" aria-live="polite"></strong></div>
+        <button class="primary" id="pay"></button>
+        <p id="payNote" role="status">Try both shipping options to check the total.</p>
+        <label id="includeLine"><input id="include" type="checkbox" checked> Include this fix in the patch</label>
+      </div>
+      <div id="match" hidden>
+        <h3>Find the code</h3>
+        <p>Search your files for the label on screen. Your code stays on this device.</p>
+        <input type="file" multiple id="files" hidden accept=".js,.jsx,.ts,.tsx,.vue,.html,.svelte,.json,.astro">
+        <button id="choose" class="outlined">Choose source files</button>
+        <label>Text on screen<input id="target" maxlength="200"></label>
+        <label>Replacement text<input id="replacement" maxlength="200"></label>
+        <p id="found" role="status"></p>
+        <label>File path in Git<input id="path" placeholder="src/Checkout.tsx"></label>
+      </div>
+      <details id="diffPane"><summary>View patch</summary><pre id="diff"></pre></details>
+      <div class="bar actions"><button id="issue" class="outlined">GitHub issue</button><button id="savePatch" class="primary">Download patch</button></div>
+      <p id="patchNote"></p>
+      <details id="prHelp" hidden>
+        <summary>Open a pull request with GitHub CLI</summary>
+        <p>Download the patch and <a href="/cueframe-pr.mjs" download>the review script</a>. Inspect both files. Run this from the root of your checkout with Node.js, Git and GitHub CLI installed.</p>
+        <code>node ~/Downloads/cueframe-pr.mjs ~/Downloads/cueframe.patch</code>
+        <p>This checks the diff locally. To create a branch and open a pull request, rerun with <code>--publish</code> and confirm the destination in your terminal. Adapt the paths to your downloads folder.</p>
+      </details>
+    </div>
+  </div>
+</dialog>
+<dialog id="github" aria-labelledby="githubTitle">
+  <h2 id="githubTitle">Draft GitHub issue</h2>
+  <p>Review the text below. Opening GitHub sends this draft to GitHub. You decide whether to post it there.</p>
+  <form id="issueForm">
+    <label>Repository<input id="repo" required placeholder="owner/repository" pattern="[a-zA-Z0-9_\-]+/[a-zA-Z0-9_.\-]+"></label>
+    <label>Issue title<input id="issueTitle" required maxlength="200"></label>
+    <label>Description<textarea id="issueBody" rows="6" maxlength="1200"></textarea></label>
+    <div class="editor-actions"><button id="dismiss" type="button">Cancel</button><button class="primary">Open GitHub</button></div>
+  </form>
+</dialog>
+<dialog id="consent" aria-labelledby="consentTitle">
+  <h2 id="consentTitle">Send this clip for analysis?</h2>
+  <p>Cueframe sends the video and audio to OpenAI for analysis. Check that you have permission to share the clip and that no sensitive details are visible or audible.</p>
+  <p>We request deletion of the file after analysis and turn off response storage. OpenAI’s retention policies still apply. To limit usage, we count requests using a temporary hash of your network address. <a href="/privacy" target="_blank" rel="noopener">Privacy details</a></p>
+  <div class="editor-actions"><button id="keepLocal">Keep local</button><button class="primary" id="sendClip">Send and analyze</button></div>
+</dialog>
+<dialog id="film" aria-labelledby="filmTitle">
+  <div class="bar"><h2 id="filmTitle">Cueframe in 47 seconds</h2><button id="stop" aria-label="Close demo"><svg><use href="/icons.svg#x"/></svg></button></div>
+  <video id="movie" controls playsinline preload="none" src="/cueframe-demo.mp4"><track kind="captions" src="/demo.vtt" srclang="en" label="English"></video>
+</dialog>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <button id="close" aria-label="Close"><svg><use href="/icons.svg#x"/></svg></button>
+  <h2 id="guideTitle">How Cueframe works</h2>
+  <p>Choose a timestamp to hear the original request. Use View frame to see the part of the screen the reviewer meant. Check the highlight before you make a change.</p>
+  <p><a href="/cueframe-demo.mp4">Watch the 47-second demo</a> · <a href="/docs" target="_blank" rel="noopener">Read the docs</a></p>
+  <p>Pause and type a note below the player to capture another change. Check off finished work, then copy the list to share it.</p>
+  <p>Open a narrated MP4 up to 4 MB and 60 seconds. It stays local unless you choose Send and analyze. For a text change, select source files to find the original label. Check the proposed edit and download a Git patch. You can also try the interactive checkout in the first sample.</p>
+</dialog>
+<dialog id="editor" aria-labelledby="editor-title">
+  <form id="edit-form">
+    <h2 id="editor-title">Edit revision</h2>
+    <label for="edit-title">Title</label>
+    <input id="edit-title" required maxlength="300">
+    <label for="edit-details">Details <span>(optional)</span></label>
+    <textarea id="edit-details" maxlength="1000" rows="4"></textarea>
+    <div class="editor-actions">
+      <button id="remove-card" type="button">Delete revision</button>
+      <button id="cancel-edit" type="button">Cancel</button>
+      <button class="primary" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+<div role="status" id="toast"></div>

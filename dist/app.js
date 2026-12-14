@@ -478,3 +478,16 @@ $('watch').onclick=()=>{
 $('stop').onclick=()=>$('film').close();
 $('film').onclose=()=>$('movie').pause();
 if(location.hash==='#demo') $('watch').click();
+
+// Preserve the recording and unsaved notes while consulting another page.
+document.addEventListener('click',event=>{
+  const link=event.target.closest('a[href]');
+  if (!link || link.hasAttribute('download') || link.origin!==location.origin || link.getAttribute('href').startsWith('#')) return;
+  if(link.getAttribute('href')==='/#demo'){
+    event.preventDefault();
+    $('watch').click();
+  } else if(currentFile || changed || $('note').value.trim()){
+    link.target='_blank';
+    link.rel='noopener';
+  }
+});

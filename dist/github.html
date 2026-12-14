@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GitHub guide · Cueframe</title>
+  <meta name="description" content="Review a proposed change in your code and open an issue or a pull request.">
+  <link rel="canonical" href="https://cueframe.tahmid.space/github">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Cueframe">
+  <meta property="og:title" content="GitHub guide · Cueframe">
+  <meta property="og:description" content="Review a proposed change in your code and open an issue or a pull request.">
+  <meta property="og:image" content="https://cueframe.tahmid.space/social-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Every edit has a timestamp. Cueframe.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f6f6fa">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+
+  <link rel="stylesheet" href="/site.css">
+  <script defer src="/site.js"></script>
+</head>
+<body class="reading-page">
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+  <nav class="wrap" aria-label="Main navigation">
+    <a href="/" class="brand"><img src="/mark.svg" width="34" height="34" alt="">Cueframe</a>
+    <div class="site-pages" id="pages"><a href="/">Workspace</a><a href="/features">Features</a><a href="/examples">Examples</a><a href="/docs">Docs</a><a href="/help">Help</a><a class="mobile-only" href="/#demo">Watch demo · 47s</a><a class="mobile-only" href="/github">GitHub guide</a><a class="mobile-only" href="/privacy">Privacy</a></div>
+    <a class="film-link" href="/#demo"><svg aria-hidden="true"><use href="/icons.svg#play"/></svg>Watch demo · 47s</a><a class="cta" href="/">Open workspace</a>
+    <button id="nav-toggle" aria-controls="pages" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  </nav>
+</header>
+<main id="content" class="manual" tabindex="-1">
+  <aside aria-label="GitHub guide sections"><strong>GitHub guide</strong><a href="#match-label">Match a label</a><a href="#validate">Validate the patch</a><a href="#pull">Pull requests</a><a href="#issues">Issue drafts</a><a href="/docs">All documentation →</a></aside>
+  <article>
+    <h1>Review a Git patch</h1>
+    <p class="lede">A reviewer says “change this.” Find the exact text in your source and inspect the edit before it touches your repository.</p>
+    <section id="match-label"><h2>Match a label</h2>
+      <ol>
+        <li>Open a revision with <b>View frame</b> or <a href="/?sample=ceramics#preview">try the ceramics example</a> with HTML already selected.</li>
+        <li>Choose the source files most likely to contain that label. Cueframe searches them in your browser. Avoid files containing credentials.</li>
+        <li>Check <b>Text on screen</b> and <b>Replacement text</b>. A patch needs exactly one occurrence in one file. For repeated labels, narrow the file selection or enter a more specific phrase.</li>
+        <li>Set the path relative to the repository root, such as <code>src/Checkout.tsx</code>. The browser usually supplies only the filename. Expand <b>View patch</b> and read every changed line before downloading.</li>
+      </ol>
+      <p>A literal match can occur inside a comment or an unrelated string. The preview does not parse your code. For behavior changes or ambiguous edits, <a href="#issues">draft an issue</a> instead.</p>
+    </section>
+    <section id="validate"><h2>Validate without changing files</h2>
+      <p>With Git installed, run this from the root of a clean checkout. Adjust the download path for your computer.</p>
+      <div class="command"><pre><code>git apply --check ~/Downloads/cueframe.patch</code></pre><button class="copy-code">Copy</button></div>
+      <p>No output and a successful exit mean Git can apply the patch. That check does not test the behavior. Review the patch, then choose either a manual workflow or the optional CLI below.</p>
+      <details><summary>Apply manually on a new branch</summary><p>These commands create a branch, change files and show the diff. Run your project’s tests before committing.</p>
+        <div class="command"><pre><code>git switch -c review/button-label
+git apply ~/Downloads/cueframe.patch
+git diff</code></pre><button class="copy-code">Copy</button></div>
+      </details>
+    </section>
+    <section id="pull"><h2>Open a pull request</h2>
+      <p>For an optional guided workflow, install <a href="https://nodejs.org/">Node.js</a> 22 or later, Git and <a href="https://cli.github.com/">GitHub CLI</a>. Download the <a href="/cueframe-pr.mjs" download>review script</a> and inspect it before running it. Use a trusted repository.</p>
+      <div class="command"><pre><code>node ~/Downloads/cueframe-pr.mjs ~/Downloads/cueframe.patch</code></pre><button class="copy-code">Copy</button></div>
+      <p>This dry run checks a single tracked source file and prints the proposed change. To publish, start on a clean branch synced with the GitHub <code>origin</code>, sign in with <code>gh auth login</code> and repeat the command with <code>--publish</code> at the end.</p>
+      <p>The script asks you to type the repository name. Confirming creates a branch, commits the patch, pushes it and opens a pull request. Checks and notifications may run. Nothing merges automatically.</p>
+    </section>
+    <section id="issues"><h2>Draft an issue</h2>
+      <p>Choose <b>GitHub issue</b> in the revision preview. Enter the repository and edit the title and description. Remove sensitive information before opening GitHub. Draft text travels in the URL and may appear in browser history. You decide whether to post it on GitHub.</p>
+      <a class="next-guide" href="/help#patch">Troubleshoot matching and patches →</a>
+    </section>
+  </article>
+</main>
+
+<footer class="end">
+  <div class="wrap footer-grid">
+    <div><a href="/" class="brand"><img src="/mark.svg" width="34" height="34" alt="">Cueframe</a><p>Every edit has a timestamp.</p></div>
+    <div><h2>Product</h2><a href="/">Workspace</a><a href="/features">Features</a><a href="/examples">Examples</a></div>
+    <div><h2>Guides</h2><a href="/docs">Documentation</a><a href="/github">GitHub guide</a><a href="/#demo">Watch demo</a></div>
+    <div><h2>Support</h2><a href="/help">Help &amp; FAQ</a><a href="/privacy">Privacy</a><a href="/docs#limits">Usage limits</a></div>
+  </div>
+</footer>
+</body>
+</html>

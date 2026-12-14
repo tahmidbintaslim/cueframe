@@ -1,0 +1,74 @@
+import {readFile,writeFile} from 'node:fs/promises';
+
+const files=['features','examples','docs','github','help','privacy','404'];
+const titles={
+ workspace:['Design review','Replay the moment a reviewer asked for a change. See what they pointed to and check the edit against your code.'],
+ features:['Features','See how Cueframe links spoken feedback to screen controls, checklists and Git patches.'],
+ examples:['Examples','Try two narrated checkout reviews. Test a shipping total or locate a button in HTML.'],
+ docs:['Documentation','Record a useful clip, analyze feedback, edit a revision and export your checklist.'],
+ github:['GitHub guide','Review a proposed change in your code and open an issue or a pull request.'],
+ help:['Help','Troubleshoot uploads, playback, matching source files and exporting a review.'],
+ privacy:['Privacy','What stays in your browser and what happens when you send a recording for analysis.'],
+ '404':['Page not found','Find your way back to the review workspace.']
+};
+const link=(url,title,key)=>'<a href="'+url+'"'+(url===(key==='workspace'?'/':'/'+key)?' aria-current="page"':'')+'>'+title+'</a>';
+const brand='<a href="/" class="brand"><img src="/mark.svg" width="34" height="34" alt="">Cueframe</a>';
+const film='<svg aria-hidden="true"><use href="/icons.svg#play"/></svg>Watch demo · 47s';
+for(const key of ['workspace',...files]){
+ const app=key==='workspace';
+ const [title,description]=titles[key];
+ const nav=[['/','Workspace'],['/features','Features'],['/examples','Examples'],['/docs','Docs'],['/help','Help']];
+ const body=await readFile(new URL(key+'.html',import.meta.url),'utf8');
+ const html=`<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${title} · Cueframe</title>
+  <meta name="description" content="${description}">
+  ${key==='404'?'<meta name="robots" content="noindex">':'<link rel="canonical" href="https://cueframe.tahmid.space/'+(app?'':key)+'">'}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Cueframe">
+  <meta property="og:title" content="${app?'Cueframe · Every edit has a timestamp.':title+' · Cueframe'}">
+  <meta property="og:description" content="${description}">
+  <meta property="og:image" content="https://cueframe.tahmid.space/social-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Every edit has a timestamp. Cueframe.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f6f6fa">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  ${app?'<link rel="stylesheet" href="/review.css"><script defer src="/wave.js"></script><script type="module" src="/app.js"></script>':''}
+  <link rel="stylesheet" href="/site.css">
+  <script defer src="/site.js"></script>
+</head>
+<body class="${app?'workspace-page':'reading-page'}">
+<a class="skip" href="#${app?'review':'content'}">Skip to content</a>
+<header class="site-header">
+  <nav class="wrap" aria-label="Main navigation">
+    ${brand}
+    <div class="site-pages" id="pages">${nav.map(([u,t])=>link(u,t,key)).join('')}<a class="mobile-only" href="/#demo">Watch demo · 47s</a><a class="mobile-only" href="/github">GitHub guide</a><a class="mobile-only" href="/privacy">Privacy</a></div>
+    ${app?`<button id="watch">${film}</button>
+    <button id="help" title="How it works" aria-label="How it works"><svg><use href="/icons.svg#circle-help"/></svg></button>
+    <button id="open" class="primary"><svg><use href="/icons.svg#file-video"/></svg>Open recording</button>
+    <input type="file" hidden id="file" accept="video/mp4,video/webm,video/quicktime">`:
+    `<a class="film-link" href="/#demo">${film}</a><a class="cta" href="/">Open workspace</a>`}
+    <button id="nav-toggle" aria-controls="pages" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  </nav>
+</header>
+${body}
+<footer class="end">
+  <div class="wrap footer-grid">
+    <div>${brand}<p>Every edit has a timestamp.</p></div>
+    <div><h2>Product</h2><a href="/">Workspace</a><a href="/features">Features</a><a href="/examples">Examples</a></div>
+    <div><h2>Guides</h2><a href="/docs">Documentation</a><a href="/github">GitHub guide</a><a href="/#demo">Watch demo</a></div>
+    <div><h2>Support</h2><a href="/help">Help &amp; FAQ</a><a href="/privacy">Privacy</a><a href="/docs#limits">Usage limits</a></div>
+  </div>
+</footer>
+</body>
+</html>
+`;
+ await writeFile(new URL('../dist/'+(app?'index':key)+'.html',import.meta.url),html.replace(/^ +$/gm,''));
+}
+await writeFile(new URL('../dist/sitemap.xml',import.meta.url),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['',...files.filter(x=>x!=='404')].map(x=>'<url><loc>https://cueframe.tahmid.space/'+x+'</loc></url>').join('')+'</urlset>\n');

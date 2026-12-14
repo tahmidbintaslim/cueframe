@@ -1,0 +1,36 @@
+<main id="content" class="manual" tabindex="-1">
+  <aside aria-label="GitHub guide sections"><strong>GitHub guide</strong><a href="#match-label">Match a label</a><a href="#validate">Validate the patch</a><a href="#pull">Pull requests</a><a href="#issues">Issue drafts</a><a href="/docs">All documentation →</a></aside>
+  <article>
+    <h1>Review a Git patch</h1>
+    <p class="lede">A reviewer says “change this.” Find the exact text in your source and inspect the edit before it touches your repository.</p>
+    <section id="match-label"><h2>Match a label</h2>
+      <ol>
+        <li>Open a revision with <b>View frame</b> or <a href="/?sample=ceramics#preview">try the ceramics example</a> with HTML already selected.</li>
+        <li>Choose the source files most likely to contain that label. Cueframe searches them in your browser. Avoid files containing credentials.</li>
+        <li>Check <b>Text on screen</b> and <b>Replacement text</b>. A patch needs exactly one occurrence in one file. For repeated labels, narrow the file selection or enter a more specific phrase.</li>
+        <li>Set the path relative to the repository root, such as <code>src/Checkout.tsx</code>. The browser usually supplies only the filename. Expand <b>View patch</b> and read every changed line before downloading.</li>
+      </ol>
+      <p>A literal match can occur inside a comment or an unrelated string. The preview does not parse your code. For behavior changes or ambiguous edits, <a href="#issues">draft an issue</a> instead.</p>
+    </section>
+    <section id="validate"><h2>Validate without changing files</h2>
+      <p>With Git installed, run this from the root of a clean checkout. Adjust the download path for your computer.</p>
+      <div class="command"><pre><code>git apply --check ~/Downloads/cueframe.patch</code></pre><button class="copy-code">Copy</button></div>
+      <p>No output and a successful exit mean Git can apply the patch. That check does not test the behavior. Review the patch, then choose either a manual workflow or the optional CLI below.</p>
+      <details><summary>Apply manually on a new branch</summary><p>These commands create a branch, change files and show the diff. Run your project’s tests before committing.</p>
+        <div class="command"><pre><code>git switch -c review/button-label
+git apply ~/Downloads/cueframe.patch
+git diff</code></pre><button class="copy-code">Copy</button></div>
+      </details>
+    </section>
+    <section id="pull"><h2>Open a pull request</h2>
+      <p>For an optional guided workflow, install <a href="https://nodejs.org/">Node.js</a> 22 or later, Git and <a href="https://cli.github.com/">GitHub CLI</a>. Download the <a href="/cueframe-pr.mjs" download>review script</a> and inspect it before running it. Use a trusted repository.</p>
+      <div class="command"><pre><code>node ~/Downloads/cueframe-pr.mjs ~/Downloads/cueframe.patch</code></pre><button class="copy-code">Copy</button></div>
+      <p>This dry run checks a single tracked source file and prints the proposed change. To publish, start on a clean branch synced with the GitHub <code>origin</code>, sign in with <code>gh auth login</code> and repeat the command with <code>--publish</code> at the end.</p>
+      <p>The script asks you to type the repository name. Confirming creates a branch, commits the patch, pushes it and opens a pull request. Checks and notifications may run. Nothing merges automatically.</p>
+    </section>
+    <section id="issues"><h2>Draft an issue</h2>
+      <p>Choose <b>GitHub issue</b> in the revision preview. Enter the repository and edit the title and description. Remove sensitive information before opening GitHub. Draft text travels in the URL and may appear in browser history. You decide whether to post it on GitHub.</p>
+      <a class="next-guide" href="/help#patch">Troubleshoot matching and patches →</a>
+    </section>
+  </article>
+</main>

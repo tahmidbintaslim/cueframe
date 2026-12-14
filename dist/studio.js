@@ -191,7 +191,7 @@ export async function studio(list,chosen,isDemo,play,ceramics=false) {
     base=await fetch('/checkout.json').then(r=>r.text());
     settings=JSON.parse(base);
   } else if(ceramics && !sourceFiles.length) {
-    sourceFiles=[{name:'dist/ceramics.html',text:await fetch('/ceramics.html').then(r=>r.text())}];
+    sourceFiles=[{name:'dist/ceramics.html',text:await fetch('/ceramics').then(r=>r.text())}];
   }
   if(version!==view) return;
   show();

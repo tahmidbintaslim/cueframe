@@ -29,5 +29,6 @@
     "api/astra/analyze.mjs": {
       "maxDuration": 180
     }
-  }
+  },
+  "cleanUrls": true
 }
