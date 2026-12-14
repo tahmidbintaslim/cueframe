@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Play a narrated screen review, jump to requested edits, and copy a timestamped checklist for your team.">
+  <title>Cueframe · Timestamped design reviews</title>
+  <link rel="canonical" href="https://cueframe.tahmid.space/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Cueframe">
+  <meta property="og:url" content="https://cueframe.tahmid.space/">
+  <meta property="og:title" content="Cueframe · Every edit has a timestamp.">
+  <meta property="og:description" content="Turn a narrated design review into a checklist your team can replay. Try the 26-second checkout sample.">
+  <meta property="og:image" content="https://cueframe.tahmid.space/social-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Cueframe waveform with a timestamp at 00:10. Every edit has a timestamp.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f6f6fa">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/wave.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#review">Skip to the review</a>
+<header>
+  <nav class="wrap">
+    <a href="/" class="brand"><img src="/mark.svg" width="34" height="34" alt="">Cueframe</a>
+    <button id="help"><svg><use href="/icons.svg#circle-help"/></svg><span>How it works</span></button>
+    <button id="open" class="primary"><svg><use href="/icons.svg#file-video"/></svg>Open recording</button>
+    <input type="file" hidden id="file" accept="video/mp4,video/webm,video/quicktime">
+  </nav>
+</header>
+<main class="wrap">
+  <section id="review" tabindex="-1" aria-labelledby="title">
+  <div class="heading">
+    <div class="review-heading">
+      <div class="title-line">
+        <h1 id="title">Checkout walkthrough</h1>
+        <span id="sample">Sample</span>
+      </div>
+      <p>Play the review, capture a moment, and share a checklist.</p>
+    </div>
+    <button id="reset" class="outlined" hidden><svg><use href="/icons.svg#rotate-ccw"/></svg>Back to sample</button>
+  </div>
+  <div class="workspace">
+    <section aria-label="Recording">
+      <div class="player" id="player">
+        <div class="screen">
+          <video id="video" playsinline preload="auto" poster="/poster.webp" data-sample="/checkout-review.mp4" aria-label="Checkout walkthrough">
+            <track src="/checkout-review.vtt" kind="captions" srclang="en" label="English">
+          </video>
+        </div>
+        <div class="deck">
+          <div id="timeline">
+            <div id="wave" aria-hidden="true"></div>
+            <input id="seek" aria-label="Seek recording" type="range" min="0" max="26" step="0.05" value="0">
+            <div id="markers"></div>
+          </div>
+          <div class="controls">
+            <button id="play" aria-label="Play"><svg><use href="/icons.svg#play"/></svg></button>
+            <span class="time"><span id="elapsed">00:00</span> / <span id="duration">00:26</span></span>
+            <button id="speed" aria-label="Playback speed">1×</button>
+            <button id="sound" aria-label="Mute"><svg><use href="/icons.svg#volume-2"/></svg></button>
+            <button id="full" aria-label="Full screen"><svg><use href="/icons.svg#expand"/></svg></button>
+          </div>
+        </div>
+        <div id="captions" aria-live="off"></div>
+      </div>
+      <form id="add">
+        <span id="stamp">00:00</span>
+        <input id="note" aria-label="New revision" placeholder="Add a revision at this time…" required maxlength="300" autocomplete="off">
+        <button class="primary" type="submit" aria-label="Add revision"><svg><use href="/icons.svg#plus"/></svg><span>Add revision</span></button>
+      </form>
+      <p id="source">Opening a recording keeps it in this browser.</p>
+      <button hidden class="primary" id="analyze">Analyze with Astra</button>
+      <p hidden id="analysisInfo">Analysis sends this MP4 to OpenAI. Up to 60 seconds and 20 MB.</p>
+    </section>
+    <section class="list" aria-label="Revision checklist">
+      <div class="list-head">
+        <div><h2>Revisions</h2><p id="count" aria-live="polite"></p></div>
+        <button id="copy" class="outlined"><svg><use href="/icons.svg#copy"/></svg>Copy list</button>
+      </div>
+      <div class="list-tools">
+        <div id="filters" role="group" aria-label="Filter revisions">
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-filter="open" aria-pressed="false">To do</button>
+          <button type="button" data-filter="done" aria-pressed="false">Done</button>
+        </div>
+        <button id="download" type="button" aria-label="Download full checklist as Markdown" title="Download full checklist as Markdown"><svg><use href="/icons.svg#download"/></svg>Markdown</button>
+      </div>
+      <ol id="cards"></ol>
+      <p id="empty" hidden>Pause the recording and add your first revision below the player.</p>
+    </section>
+  </div>
+  </section>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <button id="close" aria-label="Close"><svg><use href="/icons.svg#x"/></svg></button>
+  <h2 id="guideTitle">How Cueframe works</h2>
+  <p>Play the sample or open a screen recording from your device. Choose a timestamp to replay the moment behind a revision.</p>
+  <p>Pause and type a note below the player to capture another change. Check off finished work, then copy the list to share it.</p>
+  <p>Opening a file keeps it in your browser. Copy your notes before leaving this page or switching recordings.</p>
+</dialog>
+<dialog id="editor" aria-labelledby="editor-title">
+  <form id="edit-form">
+    <h2 id="editor-title">Edit revision</h2>
+    <label for="edit-title">Title</label>
+    <input id="edit-title" required maxlength="300">
+    <label for="edit-details">Details <span>(optional)</span></label>
+    <textarea id="edit-details" maxlength="1000" rows="4"></textarea>
+    <div class="editor-actions">
+      <button id="remove-card" type="button">Delete revision</button>
+      <button id="cancel-edit" type="button">Cancel</button>
+      <button class="primary" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+<div role="status" id="toast"></div>
+</body>
+</html>

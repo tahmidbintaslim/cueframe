@@ -1,0 +1,424 @@
+'use strict';
+const $ = id => document.getElementById(id);
+const video = $('video');
+const sample = [
+  {
+    at: 3.25, label: 'Delivery', title: 'Show arrival dates for each option',
+    detail: 'Replace transit times with estimated dates so shoppers can compare Standard (17–19 Mar) and Express (15–16 Mar).'
+  },
+  {
+    at: 10.25, label: 'Pricing', title: 'Update the total when shipping changes',
+    detail: 'Selecting Express should add $12 to the $249 subtotal and show $261 before payment.'
+  },
+  {
+    at: 19.25, label: 'Copy', title: 'Name the next step on the button',
+    detail: 'Change “Continue” to “Continue to payment” so shoppers know they can still review the cost before paying.'
+  }
+];
+let revisions = sample;
+let currentFile;
+let localUrl;
+let available = false;
+let analyzing = false;
+let changed = false;
+let toastTimer;
+let selected;
+let filter = 'all';
+let editingCard;
+let editTrigger;
+const editor = $('editor');
+const visible = card => filter === 'all' || (filter === 'done' ? !!card.done : !card.done);
+const cardRows = new Map();
+const cardMarkers = new Map();
+
+function time(value) {
+  const seconds = Math.floor(value || 0);
+  return [Math.floor(seconds / 60),seconds % 60].map(n => String(n).padStart(2,'0')).join(':');
+}
+function message(text) {
+  $('toast').textContent = text;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').textContent = '', 4200);
+}
+function node(tag, text, className) {
+  const el = document.createElement(tag);
+  if (text) el.textContent = text;
+  if (className) el.className = className;
+  return el;
+}
+function icon(button, name, label) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  const use = document.createElementNS(svg.namespaceURI,'use');
+  use.setAttribute('href','/icons.svg#'+name);
+  svg.append(use);
+  button.replaceChildren(svg);
+  button.setAttribute('aria-label',label);
+  button.title = label;
+}
+async function play(at) {
+  if (!video.src) return;
+  if (video.error) return message('This video cannot play here. Try an MP4 with H.264 video.');
+  if (typeof at === 'number') video.currentTime = at;
+  try { await video.play(); }
+  catch (error) {
+    if (error.name !== 'AbortError') message('Press play to resume the recording.');
+  }
+}
+function toggle() {
+  if (video.paused) play();
+  else video.pause();
+}
+function updateTime() {
+  const t = video.currentTime;
+  $('elapsed').textContent = $('stamp').textContent = time(t);
+  $('seek').value = t;
+  $('seek').setAttribute('aria-valuetext',time(t));
+  const bars = $('wave').children;
+  const progress = t / (video.duration || Number($('seek').max));
+  for (let i=0; i<bars.length; i++) bars[i].classList.toggle('played',i < bars.length * progress);
+  const index = revisions.findLastIndex(card => card.at <= t + 0.03);
+  const current = revisions[index];
+  if (current !== selected) {
+    cardRows.get(selected)?.classList.remove('active');
+    cardMarkers.get(selected)?.removeAttribute('aria-current');
+    selected = current;
+    cardRows.get(current)?.classList.add('active');
+    cardMarkers.get(current)?.setAttribute('aria-current','true');
+  }
+}
+function updateCount() {
+  const done = revisions.filter(card=>card.done).length;
+  $('count').textContent = done + ' of ' + revisions.length + ' done';
+  $('copy').disabled = !revisions.length;
+  $('download').disabled = !revisions.length;
+  $('empty').hidden = revisions.some(visible);
+  $('empty').textContent = !revisions.length ? 'Pause the recording and add your first revision below the player.' :
+    filter === 'done' ? 'No completed revisions yet.' : 'All revisions are done.';
+}
+function render() {
+  selected = undefined;
+  cardRows.clear();
+  cardMarkers.clear();
+  revisions.sort((a,b) => a.at-b.at);
+  $('cards').replaceChildren();
+  $('markers').replaceChildren();
+  for (const card of revisions) {
+    const row = node('li');
+    const meta = node('div','','meta');
+    const seek = node('button','','seek');
+    seek.disabled = $('seek').disabled;
+    icon(seek,'play','Play ' + card.label.toLowerCase() + ' feedback at ' + time(card.at));
+    seek.append(time(card.at));
+    seek.onclick = () => {
+      play(card.at);
+      if (window.matchMedia('(max-width: 920px)').matches) {
+        $('player').scrollIntoView({block:'nearest'});
+      }
+    };
+    const marker = node('button');
+    marker.disabled = seek.disabled;
+    marker.style.left = 100 * card.at / (video.duration || Number($('seek').max)) + '%';
+    marker.title = time(card.at) + ' · ' + card.title;
+    marker.setAttribute('aria-label',marker.title);
+    marker.onclick = () => seek.click();
+    $('markers').append(marker);
+    cardMarkers.set(card,marker);
+    if (!visible(card)) continue;
+    cardRows.set(card,row);
+    const done = node('button','','done');
+    icon(done,'check','Complete ' + card.title);
+    function reflect() {
+      done.setAttribute('aria-pressed',String(!!card.done));
+      row.classList.toggle('finished',!!card.done);
+    }
+    reflect();
+    done.onclick = () => {
+      card.done = !card.done;
+      changed = true;
+      if (filter === 'all') {
+        reflect();
+        updateCount();
+      } else {
+        render();
+        $('filters').querySelector('[aria-pressed="true"]').focus();
+      }
+    };
+    const edit = node('button','','edit');
+    icon(edit,'pencil','Edit '+card.title);
+    edit.onclick = () => {
+      editingCard = card;
+      editTrigger = edit;
+      $('edit-title').value = card.title;
+      $('edit-details').value = card.detail || '';
+      video.pause();
+      editor.showModal();
+      $('edit-title').focus();
+    };
+    meta.append(seek,node('span',card.label,'kind'),edit,done);
+    row.append(meta,node('h3',card.title));
+    if (card.detail) row.append(node('p',card.detail));
+    if (card.quote) row.append(node('p','“' + card.quote + '”'));
+    $('cards').append(row);
+  }
+  updateCount();
+  updateTime();
+}
+function selectFilter(value) {
+  filter = value;
+  for (const button of $('filters').querySelectorAll('button')) {
+    button.setAttribute('aria-pressed',String(button.dataset.filter === value));
+  }
+  render();
+}
+for (const button of $('filters').querySelectorAll('button')) {
+  button.onclick = () => selectFilter(button.dataset.filter);
+}
+$('cancel-edit').onclick = () => editor.close();
+editor.onclose = () => {
+  const replacement = cardRows.get(editingCard)?.querySelector('.edit');
+  (editTrigger?.isConnected ? editTrigger : replacement || $('filters').querySelector('[aria-pressed="true"]')).focus();
+  editingCard = editTrigger = null;
+};
+$('edit-form').onsubmit = event => {
+  event.preventDefault();
+  const title = $('edit-title').value.trim();
+  if (!title) return $('edit-title').focus();
+  editingCard.title = title;
+  editingCard.detail = $('edit-details').value.trim();
+  changed = true;
+  render();
+  editor.close();
+  message('Revision updated.');
+};
+$('remove-card').onclick = () => {
+  if (!confirm('Delete this revision?')) return;
+  revisions = revisions.filter(card => card !== editingCard);
+  changed = true;
+  render();
+  editor.close();
+  message('Revision deleted.');
+};
+function updateAnalysis() {
+  const supported = !currentFile || (currentFile.type === 'video/mp4' && currentFile.size <= 20*1024*1024 && video.duration <= 60);
+  $('analyze').hidden = !available || !supported || !!video.error;
+  $('analysisInfo').hidden = !available;
+  $('analyze').disabled = analyzing;
+  $('analyze').textContent = analyzing ? 'Analyzing recording…' : 'Analyze with Astra';
+}
+function showWave() {
+  const wave = $('wave');
+  wave.replaceChildren();
+  if (currentFile) {
+    const line = node('i');
+    line.style.height = '4px';
+    wave.append(line);
+    return;
+  }
+  for (const level of sampleWave) {
+    const bar = node('i');
+    bar.style.height = level+'px';
+    wave.append(bar);
+  }
+}
+function noteChangeAllowed() {
+  return !(changed || $('note').value.trim()) || confirm('Switch recordings and discard your changes? Copy the list first if you want to keep it.');
+}
+function openFile(file) {
+  if (!noteChangeAllowed()) return;
+  sampleRequest.abort();
+  video.pause();
+  if (localUrl) URL.revokeObjectURL(localUrl);
+  currentFile = file;
+  changed = false;
+  $('note').value = '';
+  if (!file) return location.reload();
+  localUrl = URL.createObjectURL(file);
+  video.removeAttribute('poster');
+  video.replaceChildren();
+  video.src = localUrl;
+  video.setAttribute('aria-label', file.name);
+  $('title').textContent = file.name;
+  $('reset').hidden = false;
+  $('sample').hidden = $('captions').hidden = true;
+  $('player').removeAttribute('aria-busy');
+  $('source').textContent = 'Local recording. Notes stay in this tab until you copy them.';
+  $('duration').textContent = '–:––';
+  $('seek').disabled = true;
+  $('note').disabled = true;
+  $('speed').textContent = '1×';
+  revisions = [];
+  selectFilter('all');
+  showWave();
+  updateAnalysis();
+}
+$('open').onclick = () => $('file').click();
+$('file').onchange = event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (file) openFile(file);
+};
+$('reset').onclick = () => openFile(null);
+$('help').setAttribute('aria-label','How it works');
+$('help').onclick = () => $('guide').showModal();
+$('close').onclick = () => $('guide').close();
+$('play').onclick = video.onclick = toggle;
+video.onplay = () => icon($('play'),'pause','Pause');
+video.onpause = () => icon($('play'),'play','Play');
+video.ontimeupdate = updateTime;
+video.onseeked = updateTime;
+video.onerror = () => {
+  $('player').removeAttribute('aria-busy');
+  $('captions').hidden = true;
+  $('source').textContent = 'This recording could not be played. Open an H.264 MP4 or a supported WebM.';
+  $('note').disabled = $('seek').disabled = true;
+  updateAnalysis();
+};
+function ready() {
+  const duration = video.duration;
+  if (!Number.isFinite(duration)) return;
+  $('player').removeAttribute('aria-busy');
+  $('play').disabled = false;
+  if (!currentFile) caption();
+  $('seek').max = duration;
+  $('seek').disabled = $('note').disabled = false;
+  $('duration').textContent = time(duration);
+  render();
+  updateAnalysis();
+}
+video.onloadedmetadata = ready;
+$('seek').oninput = event => {
+  video.currentTime = Number(event.target.value);
+  updateTime();
+};
+$('sound').onclick = () => {
+  video.muted = !video.muted;
+  icon($('sound'),video.muted?'volume-x':'volume-2',video.muted?'Unmute':'Mute');
+};
+$('speed').onclick = () => {
+  const speeds = [1,1.25,1.5,2,0.75];
+  video.playbackRate = speeds[(speeds.indexOf(video.playbackRate)+1)%speeds.length];
+  $('speed').textContent = video.playbackRate+'×';
+};
+$('full').hidden = !document.fullscreenEnabled && !video.webkitEnterFullscreen;
+$('full').onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else if (document.fullscreenEnabled) await $('player').requestFullscreen();
+    else video.webkitEnterFullscreen();
+  } catch {message('Full screen is unavailable in this browser.');}
+};
+document.onfullscreenchange = () => {
+  const expanded = !!document.fullscreenElement;
+  icon($('full'),expanded?'shrink':'expand',expanded?'Exit full screen':'Full screen');
+};
+const track = video.textTracks[0];
+track.mode = 'hidden';
+function caption() {
+  if (!video.src) {
+    $('captions').textContent = 'Loading the sample recording…';
+    return;
+  }
+  $('captions').textContent = track.activeCues?.[0]?.text || 'Play the sample or select a timestamp to hear the feedback.';
+}
+track.oncuechange = caption;
+caption();
+$('note').onfocus = () => video.pause();
+$('add').onsubmit = event => {
+  event.preventDefault();
+  const title = $('note').value.trim();
+  if (!title || $('note').disabled) return $('note').focus();
+  revisions.push({at:video.currentTime,label:'Note',title,manual:true});
+  changed = true;
+  $('note').value = '';
+  if (filter === 'done') selectFilter('open');
+  else render();
+  message('Revision added at '+time(video.currentTime));
+};
+function checklist() {
+  const safe = text => text.replace(/[\\`*_{}\[\]<>#|]/g,'\\$&').replace(/\s+/g,' ').trim();
+  const lines = revisions.map(card => {
+    const line = '- ['+(card.done?'x':' ')+'] '+time(card.at)+' '+safe(card.title);
+    return card.detail ? line+'\n  '+safe(card.detail) : line;
+  });
+  return '# '+safe($('title').textContent)+'\n\n'+lines.join('\n')+'\n';
+}
+function downloadChecklist(list) {
+  const link = node('a');
+  link.href = URL.createObjectURL(new Blob([list],{type:'text/markdown;charset=utf-8'}));
+  link.download = 'cueframe-revisions.md';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+$('download').onclick = () => {
+  downloadChecklist(checklist());
+  message('Checklist downloaded as Markdown.');
+};
+$('copy').onclick = async () => {
+  const list = checklist();
+  try {
+    await navigator.clipboard.writeText(list);
+    message('Full revision checklist copied.');
+  } catch {
+    downloadChecklist(list);
+    message('Clipboard unavailable. Downloaded the checklist as Markdown.');
+  }
+};
+$('analyze').onclick = async () => {
+  if (analyzing) return;
+  if (changed && revisions.some(card=>!card.manual) && !confirm('Replace the current generated or sample revisions? Your manual notes will be kept.')) return;
+  analyzing = true;
+  $('open').disabled = $('reset').disabled = true;
+  updateAnalysis();
+  try {
+    const response = await fetch('/api/astra/analyze',{method:'POST',body:currentFile});
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error);
+    revisions = [...result.cards,...revisions.filter(card => card.manual)];
+    changed = true;
+    render();
+    $('source').textContent = result.cards.length ? 'Generated by GPT-6.3 Astra. Select a timestamp to check the source.' : 'Astra found no clear requests. Add notes manually below the recording.';
+  } catch (error) {
+    message(error.message || 'Analysis failed. Please try again.');
+  } finally {
+    analyzing = false;
+    $('open').disabled = $('reset').disabled = false;
+    updateAnalysis();
+  }
+};
+const sampleRequest = new AbortController();
+async function loadSample() {
+  // Static hosts may stream the MP4 without supporting byte-range seeks.
+  $('player').setAttribute('aria-busy','true');
+  $('seek').disabled = $('play').disabled = true;
+  try {
+    const response = await fetch(video.dataset.sample, {signal:sampleRequest.signal});
+    if (!response.ok) throw new Error('Sample unavailable');
+    const sampleVideo = await response.blob();
+    if (currentFile) return;
+    localUrl = URL.createObjectURL(sampleVideo);
+    video.src = localUrl;
+  } catch {
+    if (currentFile) return;
+    video.src = video.dataset.sample;
+  }
+}
+async function initialize() {
+  loadSample();
+  showWave();
+  render();
+  const get = async url => {
+    try {
+      const response = await fetch(url);
+      if (response.ok) return await response.json();
+    } catch {return null;}
+  };
+  const [saved,status] = await Promise.all([get('/astra-result.json'),get('/api/astra/status')]);
+  if (saved?.cards?.length && !currentFile && !changed) {
+    revisions = saved.cards;
+    $('source').textContent = 'Sample results generated by GPT-6.3 Astra.';
+    render();
+  }
+  available = !!status?.available;
+  updateAnalysis();
+}
+initialize();
