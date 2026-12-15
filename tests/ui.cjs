@@ -38,6 +38,7 @@ fs.mkdirSync(out,{recursive:true});
     await interact('#nav-toggle');await scan('menu');await page.keyboard.press('Escape');
     assert(await page.locator('#nav-toggle').evaluate(el=>el===document.activeElement));
   }
+  await interact('#record');await scan('recorder');await page.keyboard.press('Escape');
   await interact('#preview');await page.waitForSelector('#mark');
   await scan('preview');
   await interact('#issue');await scan('issue');await page.keyboard.press('Escape');

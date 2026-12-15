@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Design review · Cueframe</title>
-  <meta name="description" content="Replay the moment a reviewer asked for a change. See what they pointed to and check the edit against your code.">
+  <meta name="description" content="Record your screen and talk through a change. Cueframe links each request to a frame and prepares a checklist or a proposed edit.">
   <link rel="canonical" href="https://cueframe.tahmid.space/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Cueframe">
   <meta property="og:title" content="Cueframe · Every edit has a timestamp.">
-  <meta property="og:description" content="Replay the moment a reviewer asked for a change. See what they pointed to and check the edit against your code.">
+  <meta property="og:description" content="Record your screen and talk through a change. Cueframe links each request to a frame and prepares a checklist or a proposed edit.">
   <meta property="og:image" content="https://cueframe.tahmid.space/social-preview.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -30,7 +30,8 @@
     <div class="site-pages" id="pages"><a href="/" aria-current="page">Workspace</a><a href="/features">Features</a><a href="/examples">Examples</a><a href="/docs">Docs</a><a href="/help">Help</a><a class="mobile-only" href="/#demo">Watch demo · 47s</a><a class="mobile-only" href="/github">GitHub guide</a><a class="mobile-only" href="/privacy">Privacy</a></div>
     <button id="watch"><svg aria-hidden="true"><use href="/icons.svg#play"/></svg>Watch demo · 47s</button>
     <button id="help" title="How it works" aria-label="How it works"><svg><use href="/icons.svg#circle-help"/></svg></button>
-    <button id="open" class="primary"><svg><use href="/icons.svg#file-video"/></svg>Open recording</button>
+    <button id="open" class="outlined"><svg><use href="/icons.svg#file-video"/></svg>Open recording</button>
+    <button id="record" class="primary"><span aria-hidden="true"></span>Record screen</button>
     <input type="file" hidden id="file" accept="video/mp4,video/webm,video/quicktime">
     <button id="nav-toggle" aria-controls="pages" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
   </nav>
@@ -49,13 +50,15 @@
       <a href="/?sample=ceramics" id="switch">Next sample</a>
       <button id="preview" class="primary" disabled>Preview fixes <span aria-hidden="true">→</span></button>
     </div>
-    <button id="reset" class="outlined" hidden><svg><use href="/icons.svg#rotate-ccw"/></svg>Back to sample</button>
+    <div id="myClip" hidden><a id="saveClip" download>Save video</a>
+    <button id="reset" class="outlined" hidden><svg><use href="/icons.svg#rotate-ccw"/></svg>Back to sample</button></div>
   </div>
   <div class="workspace">
     <section aria-label="Recording">
       <section id="uploadInfo" hidden>
         <div><strong id="uploadTitle">Find requested changes</strong>
         <p id="analysisInfo"></p></div>
+        <button class="primary" id="reviewRequests" hidden>Review changes</button>
         <button class="primary" id="analyze" aria-describedby="analysisInfo">Analyze recording</button>
         <div id="progress" role="status"></div>
       </section>
@@ -166,6 +169,28 @@
     <div class="editor-actions"><button id="dismiss" type="button">Cancel</button><button class="primary">Open GitHub</button></div>
   </form>
 </dialog>
+<dialog id="recorder" aria-labelledby="recordTitle">
+  <div class="bar"><h2 id="recordTitle">Record a review</h2><button id="dismissRecord" aria-label="Close recorder"><svg><use href="/icons.svg#x"/></svg></button></div>
+  <div id="setup">
+    <p id="recordHint">Share a tab, window or screen and allow your microphone. Point to what needs changing and say it out loud.</p>
+    <div id="choices">
+      <label class="mix"><input type="checkbox" id="tabAudio"> Include shared audio if available</label>
+      <p class="terms" id="terms">With <b>Record &amp; analyze</b>, stopping or reaching the limit sends your screen and sound to OpenAI for review. Record only what you have permission to share. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></p>
+      <div class="record-actions"><button class="primary" id="recordAI" aria-describedby="terms">Record &amp; analyze</button><button class="outlined" id="recordLocal">Record only</button></div>
+      <small id="recLimits">Up to 55 seconds · 3 analyses per network per day</small>
+    </div>
+    <p id="recordError" role="alert" hidden></p>
+    <button id="chooseClip"><svg><use href="/icons.svg#file-video"/></svg>Open an existing recording</button>
+  </div>
+  <div id="capturing" hidden>
+    <video muted playsinline autoplay id="monitor" aria-label="Screen being recorded"></video>
+    <div class="bar"><strong id="recTime">00:00 / 00:55</strong><label>Mic <meter id="level" min="0" max="1" value="0"></meter></label></div>
+    <p id="recStatus" role="status"></p>
+    <div class="record-actions"><button class="primary" id="finishRecord">Stop &amp; analyze</button><button class="outlined" id="discard">Discard</button></div>
+  </div>
+  <p id="preparing" role="status" hidden>Choose what to share and allow microphone access.</p>
+  <a id="rawClip" hidden download>Save original video</a>
+</dialog>
 <dialog id="consent" aria-labelledby="consentTitle">
   <h2 id="consentTitle">Send this clip for analysis?</h2>
   <p>Cueframe sends the video and audio to OpenAI for analysis. Check that you have permission to share the clip and that no sensitive details are visible or audible.</p>
@@ -182,7 +207,7 @@
   <p>Choose a timestamp to hear the original request. Use View frame to see the part of the screen the reviewer meant. Check the highlight before you make a change.</p>
   <p><a href="/cueframe-demo.mp4">Watch the 47-second demo</a> · <a href="/docs" target="_blank" rel="noopener">Read the docs</a></p>
   <p>Pause and type a note below the player to capture another change. Check off finished work, then copy the list to share it.</p>
-  <p>Open a narrated MP4 up to 4 MB and 60 seconds. It stays local unless you choose Send and analyze. For a text change, select source files to find the original label. Check the proposed edit and download a Git patch. You can also try the interactive checkout in the first sample.</p>
+  <p>Choose Record screen to talk through a change. Record &amp; analyze sends the clip when you stop. Record only keeps it on this device. You can also open a narrated MP4. For a text change, select source files to find the original label. Check the proposed edit and download a Git patch. You can also try the interactive checkout in the first sample.</p>
 </dialog>
 <dialog id="editor" aria-labelledby="editor-title">
   <form id="edit-form">

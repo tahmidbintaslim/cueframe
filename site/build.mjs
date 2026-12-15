@@ -2,7 +2,7 @@ import {readFile,writeFile} from 'node:fs/promises';
 
 const files=['features','examples','docs','github','help','privacy','404'];
 const titles={
- workspace:['Design review','Replay the moment a reviewer asked for a change. See what they pointed to and check the edit against your code.'],
+ workspace:['Design review','Record your screen and talk through a change. Cueframe links each request to a frame and prepares a checklist or a proposed edit.'],
  features:['Features','See how Cueframe links spoken feedback to screen controls, checklists and Git patches.'],
  examples:['Examples','Try two narrated checkout reviews. Test a shipping total or locate a button in HTML.'],
  docs:['Documentation','Record a useful clip, analyze feedback, edit a revision and export your checklist.'],
@@ -51,7 +51,8 @@ for(const key of ['workspace',...files]){
     <div class="site-pages" id="pages">${nav.map(([u,t])=>link(u,t,key)).join('')}<a class="mobile-only" href="/#demo">Watch demo · 47s</a><a class="mobile-only" href="/github">GitHub guide</a><a class="mobile-only" href="/privacy">Privacy</a></div>
     ${app?`<button id="watch">${film}</button>
     <button id="help" title="How it works" aria-label="How it works"><svg><use href="/icons.svg#circle-help"/></svg></button>
-    <button id="open" class="primary"><svg><use href="/icons.svg#file-video"/></svg>Open recording</button>
+    <button id="open" class="outlined"><svg><use href="/icons.svg#file-video"/></svg>Open recording</button>
+    <button id="record" class="primary"><span aria-hidden="true"></span>Record screen</button>
     <input type="file" hidden id="file" accept="video/mp4,video/webm,video/quicktime">`:
     `<a class="film-link" href="/#demo">${film}</a><a class="cta" href="/">Open workspace</a>`}
     <button id="nav-toggle" aria-controls="pages" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
@@ -72,3 +73,8 @@ ${body}
  await writeFile(new URL('../dist/'+(app?'index':key)+'.html',import.meta.url),html.replace(/^ +$/gm,''));
 }
 await writeFile(new URL('../dist/sitemap.xml',import.meta.url),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['',...files.filter(x=>x!=='404')].map(x=>'<url><loc>https://cueframe.tahmid.space/'+x+'</loc></url>').join('')+'</urlset>\n');
+
+// Only loaded after a user starts capture. Keep the package available on static deployments.
+const {build}=await import('esbuild');
+await build({entryPoints:['site/package-recording.mjs'],outfile:'dist/package-recording.js',bundle:true,
+  platform:'browser',format:'esm',minify:true,legalComments:'inline',target:'es2022'});

@@ -1,3 +1,4 @@
+import {setupRecording} from './record.js';
 import {studio,clearFiles} from './studio.js';
 const ceramics=new URLSearchParams(location.search).get('sample')==='ceramics';
 const $ = id => document.getElementById(id);
@@ -96,6 +97,7 @@ function updateTime() {
   }
 }
 function updateCount() {
+  if(currentFile)updateAnalysis();
   const done = revisions.filter(card=>card.done).length;
   $('count').textContent = done + ' of ' + revisions.length + ' done';
   $('preview').disabled=!revisions.some(c=>c.target) || $('seek').disabled || !!video.error;
@@ -221,15 +223,20 @@ $('remove-card').onclick = () => {
 function updateAnalysis() {
   $('uploadInfo').hidden=!currentFile;
   if (!currentFile) return;
+  const requests=revisions.filter(c=>!c.manual);
+  const reviewed=requests.length>0 && !analyzing;
+  $('reviewRequests').hidden=!reviewed;
+  $('analyze').className=reviewed?'outlined':'primary';
   const supported=currentFile.type==='video/mp4' && currentFile.size<=4000000 && video.duration<=60 && !video.error;
   $('analyze').disabled=analyzing || !available || !supported;
-  $('analyze').textContent=analyzing?'Analyzing…':'Analyze recording';
-  $('uploadTitle').textContent=video.error?'Recording could not be played':analyzing?'Finding the requested changes…':'Find requested changes';
+  $('analyze').textContent=analyzing?'Analyzing…':reviewed?'Analyze again':'Analyze recording';
+  $('uploadTitle').textContent=video.error?'Recording could not be played':analyzing?'Finding the requested changes…':reviewed?requests.length+(requests.length===1?' requested change':' requested changes'):'Find requested changes';
   $('analysisInfo').textContent=video.error?'Choose a playable MP4 with audio to continue.':
     available===undefined?'Checking availability…':
     !available?'Live analysis unavailable. You can still add manual notes.':
     !supported?'Use an MP4 with audio, up to 4 MB and 60 seconds.':
     analyzing?'Keep this tab open. Your manual notes will be preserved.':
+    reviewed?'Check each highlighted frame against the spoken request.':
     'MP4 with audio · Up to 4 MB and 60 seconds · 3 reviews per network per day';
 }
 function showWave() {
@@ -250,8 +257,10 @@ function showWave() {
 function noteChangeAllowed() {
   return !(changed || $('note').value.trim()) || confirm('Switch recordings and discard your changes? Copy the list first if you want to keep it.');
 }
-function openFile(file) {
-  if (analyzing || !noteChangeAllowed()) return;
+let autoAnalyze=false;
+function openFile(file,recorded=false,auto=false) {
+  if (analyzing || (!recorded && !noteChangeAllowed())) return;
+  autoAnalyze=auto;
   clearFiles();
   sampleRequest.abort();
   video.pause();
@@ -265,14 +274,17 @@ function openFile(file) {
   video.replaceChildren();
   video.src = localUrl;
   video.setAttribute('aria-label', file.name);
-  $('title').textContent = file.name;
-  $('reset').hidden = false;
+  $('title').textContent = recorded?'Screen review':file.name;
+  $('reset').hidden = $('myClip').hidden = false;
+  $('saveClip').hidden=!recorded;
+  $('saveClip').href=localUrl;
+  $('saveClip').download=file.name;
   $('progress').textContent='';
   $('preview').parentElement.hidden=true;
   $('intro').textContent='Play the clip and add notes, or analyze it to find the requested changes.';
   $('sample').hidden = $('captions').hidden = true;
   $('player').removeAttribute('aria-busy');
-  $('source').textContent = 'This clip stays on your device until you confirm the upload.';
+  $('source').textContent = auto?'Preparing your review…':'This clip stays on your device until you confirm the upload.';
   $('duration').textContent = '–:––';
   video.playbackRate=1;
   setSpeedLabel();
@@ -328,7 +340,13 @@ function ready() {
   render();
   updateAnalysis();
 }
-video.onloadedmetadata = ready;
+video.onloadedmetadata = ()=>{
+  ready();
+  if (!autoAnalyze)return;
+  autoAnalyze=false;
+  if (!$('analyze').disabled) analyze();
+  else $('source').textContent='Recording saved in this tab. Analysis unavailable for this clip. Save the video or add notes below.';
+};
 $('seek').oninput = event => {
   video.currentTime = Number(event.target.value);
   updateTime();
@@ -411,20 +429,22 @@ $('copy').onclick = async () => {
     message('Clipboard unavailable. Downloaded the checklist as Markdown.');
   }
 };
+$('reviewRequests').onclick=()=>inspect(revisions.find(c=>!c.manual && !c.done));
 $('analyze').onclick = () => {
   video.pause();
   $('toast').textContent='';
   $('consent').showModal();
 };
 $('keepLocal').onclick=()=>$('consent').close();
-$('sendClip').onclick = async () => {
-  $('consent').close();
+$('sendClip').onclick=()=>{$('consent').close();analyze()};
+async function analyze() {
   if (analyzing) return;
   if (changed && revisions.some(card=>!card.manual) && !confirm('Replace the current generated or sample revisions? Your manual notes will be kept.')) return;
   analyzing = true;
+  $('source').textContent='Reviewing your screen and voice together…';
   $('progress').removeAttribute('data-error');
   $('progress').textContent='Checking the recording for requested changes…';
-  $('open').disabled = $('reset').disabled = true;
+  $('record').disabled = $('open').disabled = $('reset').disabled = true;
   updateAnalysis();
   try {
     const response = await fetch('/api/astra/analyze',{method:'POST',headers:{'X-Cueframe':'analyze'},body:currentFile});
@@ -433,14 +453,16 @@ $('sendClip').onclick = async () => {
     revisions = [...result.cards,...revisions.filter(card => card.manual)];
     changed = true;
     selectFilter('all');
-    $('progress').textContent=result.cards.length ? result.cards.length+(result.cards.length===1?' request found':' requests found') : '';
+    $('progress').textContent=result.cards.length?'':'No clear requests found. Add notes or try speaking closer to the microphone.';
+    $('intro').textContent=result.cards.length?'Replay a request, check the frame or export your checklist.':'Play the clip and add your own notes.';
     $('source').textContent = result.cards.length ? 'Select a timestamp to check the request against the recording.' : 'No clear requests found. Pause the recording to add a note.';
   } catch (error) {
+    $('source').textContent='The clip is still open. Add notes or retry analysis.';
     $('progress').dataset.error='true';
     $('progress').textContent=error.name==='TypeError'?'Analysis was interrupted. Check your connection and try again.':error.message || 'Analysis failed. Please try again.';
   } finally {
     analyzing = false;
-    $('open').disabled = $('reset').disabled = false;
+    $('record').disabled = $('open').disabled = $('reset').disabled = false;
     updateAnalysis();
   }
 };
@@ -479,6 +501,8 @@ async function initialize() {
   // Service availability must not delay playback or disable the saved reviews.
   get('/api/astra/status').then(status=>{
     available=!!status?.available;
+    $('recordAI').disabled=!available;
+    if(available && $('recordError').textContent.startsWith('Automatic analysis')) $('recordError').hidden=true;
     sampleAvailability();
     updateAnalysis();
   });
@@ -503,6 +527,11 @@ async function initialize() {
   updateAnalysis();
 }
 initialize();
+setupRecording({
+  canReplace:()=>!analyzing && noteChangeAllowed(),
+  online:()=>!!available,
+  load:(file,auto)=>openFile(file,true,auto)
+});
 
 $('watch').onclick=()=>{
   video.pause();

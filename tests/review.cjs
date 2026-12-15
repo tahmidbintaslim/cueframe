@@ -79,7 +79,10 @@ const { chromium } = require('playwright');
       await mobile.getByRole('button',{name:'How it works'}).click();
       assert.ok(await mobile.getByRole('dialog').isVisible());
       await mobile.keyboard.press('Escape');
-      assert.ok(await mobile.getByRole('button',{name:'Open recording'}).isVisible());
+      await mobile.getByRole('button',{name:'Record screen'}).click();
+      assert.ok(await mobile.getByRole('button',{name:'Open an existing recording'}).isVisible());
+      assert.ok(await mobile.locator('#recorder').evaluate(e=>e.scrollWidth<=e.clientWidth));
+      await mobile.keyboard.press('Escape');
       if(width===390) await mobile.screenshot({path:'/tmp/cueframe-review-mobile.png',fullPage:true});
       await mobile.close();
     }

@@ -12,7 +12,8 @@
     "test:ui": "node tests/ui.cjs",
     "test:e2e": "node tests/review.cjs && node tests/flow.cjs && node tests/site.cjs && node tests/journeys.cjs",
     "test:integration": "node --test tests/http.test.mjs tests/pr.test.mjs",
-    "qa": "npm run build && npm test && npm run test:e2e && npm run test:ui"
+    "qa": "npm run build && npm test && npm run test:e2e && npm run test:ui",
+    "test:record": "node tests/record.cjs"
   },
   "dependencies": {
     "@vercel/blob": "2.9.0",
@@ -23,6 +24,8 @@
   },
   "devDependencies": {
     "axe-core": "4.14.1",
+    "esbuild": "0.28.2",
+    "mediabunny": "1.66.7",
     "playwright": "1.62.1"
   }
 }

@@ -39,3 +39,19 @@ Use Node 22+ with `npm ci`. Run `PORT=3088 npm start` in one shell and `npm run 
 - `npm run test:e2e` checks the workspace, both examples, navigation, mobile layouts, consent and recovery. The retry test intercepts its own analysis request.
 - `npm run test:ui` scans 25 states with axe and checks for overflow. After `npx playwright install firefox`, run `QA_BROWSER=firefox node tests/journeys.cjs` and `QA_BROWSER=firefox npm run test:ui` for the second engine. Use the same commands with `webkit` in place of `firefox` to test WebKit.
 - Only run `LIVE=1 CUEFRAME_URL=https://cueframe.tahmid.space node tests/flow.cjs` when a real, billable upload of the public ceramics clip is intended. It verifies consent, the response, the visible target and a downloaded patch. No issue or pull request is posted.
+
+## Screen and microphone capture
+
+Record screen uses the browser picker and a microphone, with optional shared sound.
+Record only stays local. Record & analyze authorizes one upload when capture ends.
+Discard cancels it. The 55-second timer and 3.65 MB soft cutoff leave room for
+the recorder's last chunk and the MP4 tables. The service still enforces 60 seconds
+and 4 MB. The MediaRecorder output is packaged locally with Mediabunny before
+analysis. Rebuild the lazy-loaded module with npm run build.
+
+Run npm run test:record with Chromium, ffmpeg and the local server. The test uses
+a real tab with the public ceramics HTML and a virtual microphone playing its
+narration. The default test intercepts analysis and checks local capture, discard,
+automatic submission and Git patch validity. FULL_CAPTURE=1 runs the whole
+narration. LIVE_RECORD=1 explicitly opts into one real analysis instead. Set
+CUEFRAME_URL and RECORD_DIR to choose a test host and evidence directory.

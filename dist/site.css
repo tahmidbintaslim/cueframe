@@ -132,3 +132,32 @@ a:hover {text-decoration-thickness:2px}
  .site-header #help,#nav-toggle {width:30px;min-width:30px}
  .footer-grid {gap:12px;grid-template-columns:1fr 1fr}
 }
+
+/* Recording controls */
+#record span {width:11px;height:11px;background:white;border-radius:50%;box-shadow:0 0 0 3px #ffffff38;margin-right:3px}
+#recorder {padding:25px;width:min(480px,calc(100% - 28px))}
+#recorder h2 {font-size:1.35rem;letter-spacing:-.025em}
+#recorder p {font-size:.94rem;color:var(--muted);line-height:1.55;margin:12px 0}
+#recorder .terms {font-size:.84rem;padding:14px;background:#f5f3ff;color:#433960;border-radius:10px}
+#recorder .mix {display:flex;align-items:center;gap:9px;font-size:.88rem;cursor:pointer;margin:17px 0}
+#tabAudio {width:17px;height:17px;accent-color:var(--accent);margin:0}
+.record-actions,#myClip {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#myClip a {font-size:.88rem;font-weight:600;padding:9px}
+.record-actions {margin:20px 0 10px}
+.record-actions button {min-height:44px;flex:1}
+#recorder small {display:block;color:var(--muted);font-size:.8rem}
+#chooseClip {margin-top:17px;border-top:1px solid var(--line);border-radius:0;justify-content:flex-start;color:var(--accent-ink);width:100%;padding:17px 0 0}
+#recorder #recordError {color:#9d263d}
+#monitor {height:auto;aspect-ratio:16/9;object-fit:contain;border-radius:10px;cursor:default;margin:14px 0}
+#recTime {font:600 .92rem var(--mono)}
+#recTime::before {display:inline-block;content:"";width:10px;height:10px;border-radius:50%;background:#ce2240;margin-right:9px}
+#level {width:68px;vertical-align:middle}
+#capturing label {font-size:.9rem;color:var(--muted)}
+@media(max-width:1250px){.site-header #watch {display:none}}
+@media(max-width:1050px){.site-header #open {display:none}}
+@media(max-width:650px){#record {min-height:40px;padding-inline:10px;font-size:13px}#recorder {padding:18px}}
+@media(max-width:365px){#record span{display:none}#record {font-size:12px;padding-inline:6px}}
+#reviewRequests {margin-left:auto}
+#reviewRequests:not([hidden]) + #analyze {font-size:.8rem}
+#uploadInfo > div:first-child {flex:1 1 270px}
+@media(max-width:650px){#reviewRequests {margin-left:0}}

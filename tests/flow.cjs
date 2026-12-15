@@ -73,6 +73,18 @@ const fs=require('node:fs');
    assert.equal(await page.locator('#cards li').count(),0);
    assert.deepEqual(uploads,[]);
    await click('analyze');
+   // The inspector can evict a POST body during media playback. Observe a
+   // clone of the real response without replacing the request or its result.
+   await page.evaluate(()=>{
+     const send=window.fetch.bind(window);
+     window.fetch=async (...args)=>{
+       const response=await send(...args);
+       if(new URL(response.url).pathname==='/api/astra/analyze' && response.ok){
+         window.liveAnalysis=response.clone().json();
+       }
+       return response;
+     };
+   });
    const start=Date.now();
    const pending=page.waitForResponse(r=>r.url().includes('/api/astra/analyze'),{timeout:155000});
    await click('sendClip');
@@ -81,11 +93,12 @@ const fs=require('node:fs');
    await page.waitForFunction(()=>!document.querySelector('#analyze').disabled,null,{timeout:155000});
    console.log(await $('progress').textContent());
    assert.equal(res.status(),200);
-   const result=await res.json();
+   const result=await page.evaluate(()=>window.liveAnalysis);
    console.log(result.model,result.videoReads,'video reads',result.cards.length,'requests');
    assert.match(result.model,/^gpt-6[.]3-astra/);
    assert(result.videoReads>=1);
    const index=result.cards.findIndex(c=>c.target==='Continue to payment' && /review order/i.test(c.replacement));
+   if(index>=0)console.log('Observed change',JSON.stringify(result.cards[index]));
    assert(index>=0,'Expected a button label change linked to spoken feedback');
    assert.match(await $('source').textContent(),/check the request against the recording/);
    await page.locator('.viewFrame').nth(index).click();
