@@ -1,7 +1,7 @@
 const launch=require('./browser.cjs');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
-const url=process.env.CUEFRAME_URL || 'http://localhost:3088';
+const url=process.env.CUEFRAME_URL || 'http://127.0.0.1:3000';
 const out=process.env.QA_DIR || '/tmp/cueframe-ui';
 fs.mkdirSync(out,{recursive:true});
 (async()=>{

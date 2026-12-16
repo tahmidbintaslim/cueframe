@@ -1,21 +1,21 @@
 // Real Chromium tab capture. A test microphone reads only the public narration.
 // LIVE_RECORD=1 explicitly opts into one analysis of the sample HTML.
-const {chromium}=require('playwright');
+const launchChromium=require('./browser.cjs').chromium;
 const fs=require('node:fs');
 const {execFileSync}=require('node:child_process');
 const assert=require('node:assert/strict');
 const path=require('node:path');
-const url=process.env.CUEFRAME_URL||'http://127.0.0.1:3174';
+const url=process.env.CUEFRAME_URL||'http://127.0.0.1:3000';
 const dir=path.resolve(process.env.RECORD_DIR||'/tmp/cue-capture');
 const live=process.env.LIVE_RECORD==='1';
 fs.mkdirSync(dir,{recursive:true});
 const voice=path.join(dir,'voice.wav');
 execFileSync('ffmpeg',['-y','-loglevel','error','-i','dist/ceramics.mp4','-ar','48000','-ac','1',voice]);
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:[
-  '--no-sandbox','--auto-select-tab-capture-source-by-title=Cueframe Test Source',
+ const browser=await launchChromium([
+  '--auto-select-tab-capture-source-by-title=Cueframe Test Source',
   '--use-fake-device-for-media-stream','--use-file-for-fake-audio-capture='+voice+'%noloop',
-  '--disable-background-timer-throttling','--disable-renderer-backgrounding']});
+  '--disable-background-timer-throttling','--disable-renderer-backgrounding']);
  try{
   const ctx=await browser.newContext({viewport:{width:1280,height:800}});
   await ctx.grantPermissions(['microphone']);
@@ -50,6 +50,23 @@ execFileSync('ffmpeg',['-y','-loglevel','error','-i','dist/ceramics.mp4','-ar','
     });
     await denied.click('#recordLocal');await denied.waitForSelector('#recordError:text("microphone permission")');
     assert.equal(await denied.evaluate(()=>window.testScreen.readyState),'ended');
+    await denied.evaluate(()=>{
+      navigator.mediaDevices.getUserMedia=()=>new Promise(resolve=>{window.allowMic=resolve});
+    });
+    await denied.click('#recordLocal');
+    await denied.waitForFunction(()=>!!window.allowMic);
+    await denied.evaluate(()=>{
+      window.testScreen.stop();
+      window.testScreen.dispatchEvent(new Event('ended'));
+    });
+    await denied.waitForSelector('#recordError:text("sharing ended")');
+    await denied.evaluate(()=>{
+      const stream=document.createElement('canvas').captureStream();
+      window.lateTrack=stream.getVideoTracks()[0];
+      window.allowMic(stream);
+    });
+    await denied.waitForFunction(()=>window.lateTrack.readyState==='ended');
+    console.log('PASS stop sharing during microphone prompt releases late permission stream');
     assert.deepEqual(transfers,[]);
     await denied.close();
     console.log('PASS denied screen or mic access stops capture and sends nothing');
@@ -60,7 +77,12 @@ execFileSync('ffmpeg',['-y','-loglevel','error','-i','dist/ceramics.mp4','-ar','
   page.on('request',r=>{if(r.method()==='POST')posts.push(new URL(r.url()).pathname)});
   if(!live){
     await page.route('**/api/astra/status',r=>r.fulfill({json:{available:true}}));
-    await page.route('**/api/astra/analyze',r=>r.fulfill({json:JSON.parse(fs.readFileSync('dist/ceramics-analysis.json'))}));
+    const fixture=JSON.parse(fs.readFileSync('dist/ceramics-analysis.json'));
+    if(process.env.FULL_CAPTURE!=='1'){
+      // Align the simulated timestamps to the short test recording.
+      fixture.cards.forEach((card,i)=>{card.at=card.frameAt=[.3,.8,1.5][i]});
+    }
+    await page.route('**/api/astra/analyze',r=>r.fulfill({json:fixture}));
   }
   page.setDefaultTimeout(15000);
   await page.goto(url);await page.waitForSelector('#preview:enabled');
@@ -77,7 +99,15 @@ execFileSync('ffmpeg',['-y','-loglevel','error','-i','dist/ceramics.mp4','-ar','
     assert.equal(await page.locator('#monitor').evaluate(v=>v.srcObject),null);
     await start('recordLocal');await page.waitForTimeout(2200);await page.click('#finishRecord');
     await page.waitForSelector('#saveClip:visible');assert.equal(posts.length,0);
-    console.log('PASS discard and local-only capture sent zero requests');
+    const prompt=page.waitForEvent('dialog').then(async dialog=>{
+      assert.match(dialog.message(),/Discard the video/);
+      await dialog.dismiss();
+    });
+    await page.click('#reset');await prompt;
+    assert(await page.isVisible('#saveClip'));
+    const saved=page.waitForEvent('download');await page.click('#saveClip');
+    assert((await (await saved).path()));
+    console.log('PASS discard and local-only capture sent zero requests, unsaved recording protected');
   }
   await page.evaluate(()=>{
     const send=fetch;

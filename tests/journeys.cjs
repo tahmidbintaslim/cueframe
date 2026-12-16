@@ -1,7 +1,7 @@
 const launch=require('./browser.cjs');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
-const url=process.env.CUEFRAME_URL || 'http://localhost:3088';
+const url=process.env.CUEFRAME_URL || 'http://127.0.0.1:3000';
 const out=process.env.QA_DIR || '/tmp/cueframe-ui';
 fs.mkdirSync(out,{recursive:true});
 const data=JSON.parse(fs.readFileSync('dist/ceramics-analysis.json'));
@@ -40,13 +40,15 @@ const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
  await journey('partial-sample',async p=>{
   await p.route('**/astra-result.json',r=>r.fulfill({status:503,body:''}));
   await p.goto(url);await p.waitForSelector('#seek:enabled');
-  await p.waitForLoadState('networkidle');
+  await p.waitForSelector('#cards li:nth-child(3)',{state:'attached'});
   assert.equal(await p.locator('#cards li').count(),3,'saved summary missing should recover from the raw review');
   await p.tap('#preview');await p.waitForSelector('#mark');assert.equal(await p.innerText('#total'),'$261.00');
  });
  await journey('sample-decoder-retry',async p=>{
   let corrupted=0;
   await p.route('**/checkout-review.mp4',r=>{
+   // Exercise the fallback for static hosts without byte-range support.
+   if(r.request().method()==='HEAD')return r.fulfill({status:200,body:''});
    if(r.request().resourceType()==='fetch'){
     corrupted++;
     return r.fulfill({contentType:'video/mp4',body:'invalid media'});

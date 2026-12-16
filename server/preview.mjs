@@ -8,7 +8,7 @@ import { handle, status } from './handler.mjs';
 const root = fileURLToPath(new URL('../dist/', import.meta.url));
 const types = {'.xml':'application/xml','.txt':'text/plain; charset=utf-8','.png':'image/png','.mjs':'text/javascript','.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.webp':'image/webp','.svg':'image/svg+xml','.mp4':'video/mp4','.vtt':'text/vtt','.json':'application/json'};
 
-createServer(async (req, res) => {
+export const server=createServer(async (req, res) => {
   try {
     const path = new URL(req.url, 'http://localhost').pathname;
     if (path === '/api/astra/status') return status(req,res);

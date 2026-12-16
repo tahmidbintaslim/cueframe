@@ -1,10 +1,10 @@
-const {chromium}=require('playwright');
+const launchChromium=require('./browser.cjs').chromium;
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 (async()=>{
- const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
+ const browser=await launchChromium();
  try {
- const url=process.env.CUEFRAME_URL||'http://localhost:3088';
+ const url=process.env.CUEFRAME_URL||'http://127.0.0.1:3000';
  const errors=[];
  const uploads=[];
  const page=await browser.newPage({viewport:{width:1440,height:1000}});

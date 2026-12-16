@@ -1,12 +1,12 @@
 'use strict';
 const assert = require('node:assert/strict');
 const { readFile } = require('node:fs/promises');
-const { chromium } = require('playwright');
+const launchChromium=require('./browser.cjs').chromium;
 
 (async () => {
-  const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',args:['--no-sandbox']});
+  const browser = await launchChromium();
   try {
-    const url = process.env.CUEFRAME_URL || 'http://localhost:3088';
+    const url = process.env.CUEFRAME_URL || 'http://127.0.0.1:3000';
     const page = await browser.newPage({viewport:{width:1440,height:1000}});
     const errors = [];
     const uploads = [];

@@ -1,8 +1,8 @@
-const {chromium}=require('playwright');
+const launchChromium=require('./browser.cjs').chromium;
 const assert=require('node:assert/strict');
-const site=process.env.CUEFRAME_URL||'http://localhost:3088';
+const site=process.env.CUEFRAME_URL||'http://127.0.0.1:3000';
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
+ const browser=await launchChromium();
  try {
  const errors=[];
  const page=await browser.newPage();
