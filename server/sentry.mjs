@@ -4,7 +4,9 @@ import * as Sentry from '@sentry/node';
 if (process.env.SENTRY_DSN) Sentry.init({
   dsn: process.env.SENTRY_DSN,
   environment: process.env.VERCEL_ENV || 'development',
-  sendDefaultPii: false,
+  // v11 collects by default: turn off everything that could carry a clip, cookie or address.
+  dataCollection: {userInfo:false, cookies:false, httpHeaders:false, httpBodies:[], urlQueryParams:false,
+    genAI:{inputs:false,outputs:false}, stackFrameVariables:false},
   tracesSampleRate: 0.1,
   enableLogs: true,
   integrations: [Sentry.consoleLoggingIntegration({levels:['warn','error']})],

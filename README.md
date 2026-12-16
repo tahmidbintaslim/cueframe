@@ -1,8 +1,41 @@
-# Cueframe
+<p align="center">
+  <a href="https://cueframe.tahmid.space/"><img src="dist/mark.svg" width="64" height="64" alt="Cueframe"></a>
+</p>
+<h1 align="center">Cueframe</h1>
+<p align="center"><strong>See exactly what your reviewer meant by “change this”.</strong><br>
+Record your screen, talk through a review, and get a checklist tied to the frame you pointed at.</p>
+<p align="center">
+  <a href="https://cueframe.tahmid.space/"><img src="https://img.shields.io/badge/live-cueframe.tahmid.space-5b3fd6" alt="Live site"></a>
+  <img src="https://img.shields.io/badge/node-%E2%89%A522-339933?logo=node.js&logoColor=white" alt="Node 22 or newer">
+  <img src="https://img.shields.io/badge/a11y-axe%20checked-0a7d4f" alt="Checked with axe">
+</p>
+<p align="center">
+  <a href="https://cueframe.tahmid.space/"><img src="docs/demo.gif" width="720" alt="A reviewer points at the order total and says to add the shipping fee. Cueframe turns it into a timestamped request."></a>
+</p>
 
-[Live review](https://cueframe.tahmid.space/) · [Test the total](https://cueframe.tahmid.space/#preview) · [Find a button in source](https://cueframe.tahmid.space/?sample=ceramics#preview)
+## Try it
 
-Open a narrated MP4 with audio up to 60 seconds and 4 MB. Only **Send and analyze** uploads the clip. Astra reads audio and video together, then returns timestamped revisions, visible targets and suggested edits. Review the highlight and the wording before applying changes. Download the notes before leaving the page.
+- [Open the live review](https://cueframe.tahmid.space/): no sign-in, plays a sample request straight away.
+- [Test the total](https://cueframe.tahmid.space/#preview): the checkout example from the clip above.
+- [Find a button in source](https://cueframe.tahmid.space/?sample=ceramics#preview): match “change this” to a line of HTML and download a Git patch.
+
+## What it does
+
+- **Record or open a clip.** Capture screen and microphone in the browser, or open a narrated MP4 (up to 60 seconds and 4 MB).
+- **Nothing uploads until you say so.** Only **Send and analyze** uploads the clip.
+- **Spoken feedback becomes a checklist.** Each request gets a timestamp, the visible target and a suggested edit you can reword.
+- **Hand it to a developer.** Draft a GitHub issue, or match a wording change to local source files and download a patch. Cueframe never posts, commits or merges on its own.
+
+## Quickstart
+
+```bash
+git clone https://github.com/tahmidbintaslim/cueframe.git
+cd cueframe
+npm ci
+npm start          # http://localhost:3000
+```
+
+The examples work offline. For live analysis, set `OPENAI_API_KEY` in the server environment (see `.env.example`).
 
 ## Public guides
 
