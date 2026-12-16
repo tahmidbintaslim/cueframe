@@ -30,7 +30,9 @@ const data=JSON.parse(fs.readFileSync('dist/ceramics-analysis.json','utf8'));
    await check('same-page demo link',async p=>{
      await ready(p);await p.goto(url+'/#demo');await visible(p,'#film[open]');
      await p.keyboard.press('Escape');await p.waitForSelector('#film',{state:'hidden'});
-     assert.notEqual(new URL(p.url()).hash,'#demo');
+     // The close event runs in a later task than the dialog becoming hidden.
+     await p.waitForFunction(()=>location.hash!=='#demo');
+     await p.goto(url+'/#demo');await visible(p,'#film[open]');
    });
    await check('same-page preview link',async p=>{
      await ready(p);await p.goto(url+'/#preview');await visible(p,'#studio[open]');
