@@ -1,6 +1,7 @@
 import { createFile } from 'mp4box';
 import { reserve } from './limits.mjs';
 import { analyzeRecording } from './astra.mjs';
+import { report } from './sentry.mjs';
 
 export const MAX_BYTES = 4000000;
 export function configured(env) {
@@ -75,6 +76,7 @@ export async function handle(req,res,{env=process.env,quota=reserve,run=analyzeR
       error.message.includes('video read') ? 'video read' : error.message.includes('cards') ? 'cards' :
       error.message.includes('incomplete') ? 'incomplete' : 'transport or format';
     console.warn('Analysis failure',step);
+    await report(step);
     return fail(502,'We couldn’t match the audio to the screen. Check that the clip has sound and try again.');
   } finally {busy=false;}
 }

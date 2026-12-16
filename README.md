@@ -10,6 +10,18 @@ Open a narrated MP4 with audio up to 60 seconds and 4 MB. Only **Send and analyz
 
 Edit page content in `site/*.html` and shared navigation, metadata and footer in `site/build.mjs`. Run `npm run build` and commit the generated pages and sitemap in `dist/`. Other assets live directly in `dist/`.
 
+## Architecture
+
+![Cueframe architecture](docs/architecture.svg)
+
+Source: `docs/architecture.excalidraw` (open it at [excalidraw.com](https://excalidraw.com)).
+
+## Monitoring and analytics
+
+- Sentry: set `SENTRY_DSN` in the Vercel environment. The API functions then report analysis failures (the fixed failure step only, no clip, prompt or provider text) and warn/error logs, with 10% trace sampling. Unset, Sentry stays off.
+- Microsoft Clarity: set `CLARITY_PROJECT_ID` for Production. `site/build.mjs` adds `/clarity.js` to the pages only when Vercel builds Production with that variable; `clarity.js` loads the tag once the browser is idle. Local builds and the committed `dist/` pages carry no tag.
+- Variable names are in `.env.example`.
+
 ## How it works
 
 - The checkout demo groups four targets into three spoken requests. It combines the saved Playground review with control coordinates and replacements from a second run through the deployed API. The before/after checkout is a working example wired to explicit settings in dist/checkout.json. The price fix calculates the total from the subtotal and shipping fee.

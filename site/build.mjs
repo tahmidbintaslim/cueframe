@@ -1,5 +1,8 @@
 import {readFile,writeFile} from 'node:fs/promises';
 
+// Clarity only on production builds with a valid id; otherwise no tag at all.
+const clarityId=process.env.VERCEL_ENV==='production' && /^[a-z0-9]+$/i.test(process.env.CLARITY_PROJECT_ID||'') ? process.env.CLARITY_PROJECT_ID : '';
+const clarity=clarityId ? '\n  <script defer src="/clarity.js" data-id="'+clarityId+'"></script>' : '';
 const files=['features','examples','docs','github','help','privacy','404'];
 const titles={
  workspace:['Design review','Record your screen and talk through a change. Cueframe links each request to a frame and prepares a checklist or a proposed edit.'],
@@ -41,7 +44,7 @@ for(const key of ['workspace',...files]){
   <link rel="stylesheet" href="/style.css">
   ${app?'<link rel="stylesheet" href="/review.css"><script defer src="/wave.js"></script><script type="module" src="/app.js"></script>':''}
   <link rel="stylesheet" href="/site.css">
-  <script defer src="/site.js"></script>
+  <script defer src="/site.js"></script>${clarity}
 </head>
 <body class="${app?'workspace-page':'reading-page'}">
 <a class="skip" href="#${app?'review':'content'}">Skip to content</a>

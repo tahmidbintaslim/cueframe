@@ -16,6 +16,7 @@
     "test:record": "node tests/record.cjs"
   },
   "dependencies": {
+    "@sentry/node": "11.27.0",
     "@vercel/blob": "2.9.0",
     "mp4box": "2.6.0"
   },
