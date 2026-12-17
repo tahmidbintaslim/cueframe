@@ -5,7 +5,7 @@ const clarityId=process.env.VERCEL_ENV==='production' && /^[a-z0-9]+$/i.test(pro
 const clarity=clarityId ? '\n  <script defer src="/clarity.js" data-id="'+clarityId+'"></script>' : '';
 const files=['features','examples','docs','github','help','privacy','404'];
 const titles={
- workspace:['Design review','Record your screen and talk through a change. Cueframe links each request to a frame and prepares a checklist or a proposed edit.'],
+ workspace:['Turn a narrated screen recording into a checklist','Record your screen and say what should change. Cueframe lists each request with its timestamp and the frame you pointed at, and can prepare a Git patch for a wording change. Free, no account, clips up to 60 seconds.'],
  features:['Features','See how Cueframe links spoken feedback to screen controls, checklists and Git patches.'],
  examples:['Examples','Try two narrated checkout reviews. Test a shipping total or locate a button in HTML.'],
  docs:['Documentation','Record a useful clip, analyze feedback, edit a revision and export your checklist.'],
@@ -32,12 +32,12 @@ for(const key of ['workspace',...files]){
   ${key==='404'?'<meta name="robots" content="noindex">':'<link rel="canonical" href="https://cueframe.tahmid.space/'+(app?'':key)+'">'}
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Cueframe">
-  <meta property="og:title" content="${app?'Cueframe · Every edit has a timestamp.':title+' · Cueframe'}">
+  <meta property="og:title" content="${app?'Cueframe · Spoken feedback, turned into a checklist you can act on.':title+' · Cueframe'}">
   <meta property="og:description" content="${description}">
   <meta property="og:image" content="https://cueframe.tahmid.space/social-preview.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Every edit has a timestamp. Cueframe.">
+  <meta property="og:image:alt" content="Cueframe: spoken feedback, turned into a checklist you can act on.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#f6f6fa">
   <link rel="icon" href="/mark.svg">
@@ -64,7 +64,7 @@ for(const key of ['workspace',...files]){
 ${body}
 <footer class="end">
   <div class="wrap footer-grid">
-    <div>${brand}<p>Every edit has a timestamp.</p></div>
+    <div>${brand}<p>Spoken feedback, turned into a checklist you can act on.</p></div>
     <div><h2>Product</h2><a href="/">Workspace</a><a href="/features">Features</a><a href="/examples">Examples</a></div>
     <div><h2>Guides</h2><a href="/docs">Documentation</a><a href="/github">GitHub guide</a><a href="/#demo">Watch demo</a></div>
     <div><h2>Support</h2><a href="/help">Help &amp; FAQ</a><a href="/privacy">Privacy</a><a href="/docs#limits">Usage limits</a></div>

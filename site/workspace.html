@@ -2,6 +2,7 @@
   <section id="review" tabindex="-1" aria-labelledby="title">
   <div class="heading">
     <div class="review-heading">
+      <p class="pitch">Cueframe turns spoken feedback on a screen recording into a checklist. Below is a sample review: play it, or record your own.</p>
       <div class="title-line">
         <h1 id="title">Checkout walkthrough</h1>
         <span id="sample">Sample · 26s</span>
@@ -10,7 +11,7 @@
     </div>
     <div class="next">
       <a href="/?sample=ceramics" id="switch">Next sample</a>
-      <button id="preview" class="primary" disabled>Preview fixes <span aria-hidden="true">→</span></button>
+      <button id="preview" class="primary" disabled>See the sample fix <span aria-hidden="true">→</span></button>
     </div>
     <div id="myClip" hidden><a id="saveClip" download>Save video</a>
     <button id="reset" class="outlined" hidden><svg><use href="/icons.svg#rotate-ccw"/></svg>Back to sample</button></div>
@@ -142,7 +143,7 @@
       <label class="mix"><input type="checkbox" id="tabAudio"> Include shared audio if available</label>
       <p class="terms" id="terms">With <b>Record &amp; analyze</b>, stopping or reaching the limit sends your screen and sound to OpenAI for review. Record only what you have permission to share. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></p>
       <div class="record-actions"><button class="primary" id="recordAI" aria-describedby="terms">Record &amp; analyze</button><button class="outlined" id="recordLocal">Record only</button></div>
-      <small id="recLimits">Up to 55 seconds · 3 analyses per network per day</small>
+      <small id="recLimits">Up to 55 seconds. Free analysis is limited to 3 a day for your network and 24 a day for everyone.</small>
     </div>
     <p id="recordError" role="alert" hidden></p>
     <button id="retryRecorder" class="outlined" hidden>Check again</button>

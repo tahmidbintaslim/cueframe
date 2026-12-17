@@ -89,6 +89,7 @@ button.outlined:not(:disabled):hover { border-color: #b8b2cc }
   padding: 34px 0 26px;
 }
 .review-heading { min-width: 0 }
+.review-heading .pitch { margin: 0 0 8px; color: var(--ink); max-width: 62ch }
 .title-line { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 14px }
 h1 {
   font-size: 2.625rem;

@@ -537,7 +537,7 @@ async function loadSample() {
 function sampleAvailability() {
   if (currentFile || video.error || !sampleLoaded) return;
   $('source').textContent=available===false?'You can replay this sample. Analysis of new recordings is temporarily unavailable.':
-    ceramics?'This sample includes the HTML for the checkout button.':'Your recording stays on this device until you approve the upload.';
+    ceramics?'This sample includes the HTML for the checkout button.':'Your recording stays on this device until you approve the upload. Approved clips are sent to OpenAI for analysis.';
 }
 async function checkAvailability(){
   available=undefined;

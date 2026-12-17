@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Design review · Cueframe</title>
-  <meta name="description" content="Record your screen and talk through a change. Cueframe links each request to a frame and prepares a checklist or a proposed edit.">
+  <title>Turn a narrated screen recording into a checklist · Cueframe</title>
+  <meta name="description" content="Record your screen and say what should change. Cueframe lists each request with its timestamp and the frame you pointed at, and can prepare a Git patch for a wording change. Free, no account, clips up to 60 seconds.">
   <link rel="canonical" href="https://cueframe.tahmid.space/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Cueframe">
-  <meta property="og:title" content="Cueframe · Every edit has a timestamp.">
-  <meta property="og:description" content="Record your screen and talk through a change. Cueframe links each request to a frame and prepares a checklist or a proposed edit.">
+  <meta property="og:title" content="Cueframe · Spoken feedback, turned into a checklist you can act on.">
+  <meta property="og:description" content="Record your screen and say what should change. Cueframe lists each request with its timestamp and the frame you pointed at, and can prepare a Git patch for a wording change. Free, no account, clips up to 60 seconds.">
   <meta property="og:image" content="https://cueframe.tahmid.space/social-preview.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Every edit has a timestamp. Cueframe.">
+  <meta property="og:image:alt" content="Cueframe: spoken feedback, turned into a checklist you can act on.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#f6f6fa">
   <link rel="icon" href="/mark.svg">
@@ -40,6 +40,7 @@
   <section id="review" tabindex="-1" aria-labelledby="title">
   <div class="heading">
     <div class="review-heading">
+      <p class="pitch">Cueframe turns spoken feedback on a screen recording into a checklist. Below is a sample review: play it, or record your own.</p>
       <div class="title-line">
         <h1 id="title">Checkout walkthrough</h1>
         <span id="sample">Sample · 26s</span>
@@ -48,7 +49,7 @@
     </div>
     <div class="next">
       <a href="/?sample=ceramics" id="switch">Next sample</a>
-      <button id="preview" class="primary" disabled>Preview fixes <span aria-hidden="true">→</span></button>
+      <button id="preview" class="primary" disabled>See the sample fix <span aria-hidden="true">→</span></button>
     </div>
     <div id="myClip" hidden><a id="saveClip" download>Save video</a>
     <button id="reset" class="outlined" hidden><svg><use href="/icons.svg#rotate-ccw"/></svg>Back to sample</button></div>
@@ -180,7 +181,7 @@
       <label class="mix"><input type="checkbox" id="tabAudio"> Include shared audio if available</label>
       <p class="terms" id="terms">With <b>Record &amp; analyze</b>, stopping or reaching the limit sends your screen and sound to OpenAI for review. Record only what you have permission to share. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></p>
       <div class="record-actions"><button class="primary" id="recordAI" aria-describedby="terms">Record &amp; analyze</button><button class="outlined" id="recordLocal">Record only</button></div>
-      <small id="recLimits">Up to 55 seconds · 3 analyses per network per day</small>
+      <small id="recLimits">Up to 55 seconds. Free analysis is limited to 3 a day for your network and 24 a day for everyone.</small>
     </div>
     <p id="recordError" role="alert" hidden></p>
     <button id="retryRecorder" class="outlined" hidden>Check again</button>
@@ -231,7 +232,7 @@
 
 <footer class="end">
   <div class="wrap footer-grid">
-    <div><a href="/" class="brand"><img src="/mark.svg" width="34" height="34" alt="">Cueframe</a><p>Every edit has a timestamp.</p></div>
+    <div><a href="/" class="brand"><img src="/mark.svg" width="34" height="34" alt="">Cueframe</a><p>Spoken feedback, turned into a checklist you can act on.</p></div>
     <div><h2>Product</h2><a href="/">Workspace</a><a href="/features">Features</a><a href="/examples">Examples</a></div>
     <div><h2>Guides</h2><a href="/docs">Documentation</a><a href="/github">GitHub guide</a><a href="/#demo">Watch demo</a></div>
     <div><h2>Support</h2><a href="/help">Help &amp; FAQ</a><a href="/privacy">Privacy</a><a href="/docs#limits">Usage limits</a></div>
