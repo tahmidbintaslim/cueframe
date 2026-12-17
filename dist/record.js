@@ -166,11 +166,12 @@ export function setupRecording({canReplace,load,online}) {
         $('level').value=Math.min(1,Math.max(...samples.map(Math.abs))*4);
       },120);
       s.limit=setTimeout(stop,maxTime);
-    } catch {
+    } catch (error) {
       if(session!==s)return;
       session=null;
       release(s);
       report(step==='screen'?'Screen sharing did not start. Choose a tab or window to try again.':
+        step==='microphone' && error?.name==='NotFoundError'?'No microphone was found. Connect a microphone and try again, or open an existing recording. Nothing was sent.':
         step==='microphone'?'Check microphone permission and keep the shared screen open. Nothing was sent.':
         'Recording could not start. Try desktop Chrome or Edge. Nothing was sent.');
     }

@@ -8,6 +8,11 @@ let sourceFiles=[], selectedFile, diff, priceMode, express, excluded, view, fram
 const player=document.createElement('video');
 player.muted=true;
 player.playsInline=true;
+// WebKit may report seeked yet draw a transparent frame from a detached video.
+player.setAttribute('aria-hidden','true');
+player.tabIndex=-1;
+player.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+document.body.append(player);
 const money = cents=>'$'+(cents/100).toFixed(2);
 const active = (btn,on)=>$(btn).setAttribute('aria-pressed',String(on));
 
