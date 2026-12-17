@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Turn a narrated screen recording into a checklist · Cueframe</title>
+  <title>Talk through your screen. Get a checklist and a Git patch. · Cueframe</title>
   <meta name="description" content="Record your screen and say what should change. Cueframe lists each request with its timestamp and the frame you pointed at, and can prepare a Git patch for a wording change. Free, no account, clips up to 60 seconds.">
   <link rel="canonical" href="https://cueframe.tahmid.space/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Cueframe">
-  <meta property="og:title" content="Cueframe · Spoken feedback, turned into a checklist you can act on.">
+  <meta property="og:title" content="Cueframe · Talk through your screen. Get a checklist and a Git patch.">
   <meta property="og:description" content="Record your screen and say what should change. Cueframe lists each request with its timestamp and the frame you pointed at, and can prepare a Git patch for a wording change. Free, no account, clips up to 60 seconds.">
   <meta property="og:image" content="https://cueframe.tahmid.space/social-preview.png">
   <meta property="og:image:width" content="1200">
@@ -37,13 +37,19 @@
     <button id="nav-toggle" aria-controls="pages" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
   </nav>
 </header>
+<section class="hero wrap" aria-labelledby="hero-title">
+  <p class="eyebrow">Free · no account · works in your browser</p>
+  <h1 id="hero-title">Talk through your screen. Get a checklist and a Git patch.</h1>
+  <p class="hero-sub">Record a narrated review of any web page. Cueframe turns each thing you say into a checklist item, linked to the second and the frame you pointed at. For wording changes, it drafts the patch too.</p>
+  <div class="hero-actions"><button class="primary" id="heroRecord">Start recording</button><a class="button outlined" href="#review" id="heroPlay">Play the sample review</a></div>
+  <p class="fine">Clips up to 60 seconds · desktop Chrome or Edge · <b>Record only</b> keeps the clip on your device · <a href="#demo">Watch the 47-second demo</a></p>
+</section>
 <main class="wrap">
   <section id="review" tabindex="-1" aria-labelledby="title">
   <div class="heading">
     <div class="review-heading">
-      <p class="pitch">Cueframe turns spoken feedback on a screen recording into a checklist. Below is a sample review: play it, or record your own. <a href="#demo">Watch the 47-second demo</a>.</p>
       <div class="title-line">
-        <h1 id="title">Checkout walkthrough</h1>
+        <h2 id="title">Checkout walkthrough</h2>
         <span id="sample">Sample · 26s</span>
       </div>
       <p id="intro">The shipping fee is missing from the total. <button id="jump">Play from 00:10</button></p>
@@ -114,6 +120,51 @@
   </div>
   </section>
 </main>
+<section class="band wrap" id="how" aria-labelledby="how-title">
+  <p class="eyebrow">How it works</p>
+  <h2 id="how-title">Three steps, one browser tab</h2>
+  <ol class="cards steps">
+    <li><span class="num">1</span><h3>Point and talk</h3><p>Share a tab, point at what should change and say it out loud. No plugin to install.</p></li>
+    <li><span class="num">2</span><h3>Get the checklist</h3><p>Each request becomes one item with its timestamp, the words you said and the frame you pointed at.</p></li>
+    <li><span class="num">3</span><h3>Hand it off</h3><p>Copy it as Markdown, open a GitHub issue draft, or download a Git patch for a wording change.</p></li>
+  </ol>
+</section>
+<section class="band wrap" aria-labelledby="why-title">
+  <p class="eyebrow">Why not just send a screen recording?</p>
+  <h2 id="why-title">A video shows the problem. Cueframe also writes down the fix.</h2>
+  <ul class="cards">
+    <li><h3>No one rewatches the video</h3><p>Every request is a line you can tick off, with a link back to the exact second.</p></li>
+    <li><h3>“This” means something</h3><p>The frame you pointed at is saved with the request, so “change this” is never a guess.</p></li>
+    <li><h3>From words to code</h3><p>For a text change, Cueframe finds the label in your source files and drafts the patch.</p></li>
+    <li><h3>Nothing to set up</h3><p>No account, no workspace, no seats. Open the page and record.</p></li>
+  </ul>
+</section>
+<section class="band dark" aria-labelledby="privacy-title">
+  <div class="wrap">
+    <p class="eyebrow">Your recording, your choice</p>
+    <h2 id="privacy-title">You decide what leaves your browser</h2>
+    <ul class="cards">
+      <li><h3>Record only</h3><p>The clip stays in this tab. Add notes and export a checklist without uploading anything.</p></li>
+      <li><h3>Record &amp; analyze</h3><p>The clip goes through Cueframe’s server to OpenAI for analysis. Cueframe asks for it to be deleted right after and does not keep a copy.</p></li>
+      <li><h3>No account</h3><p>There is nothing to sign in to. Your checklist lives in the tab until you copy or download it.</p></li>
+    </ul>
+    <a href="/privacy">Read the privacy page →</a>
+  </div>
+</section>
+<section class="band wrap faq" aria-labelledby="faq-title">
+  <h2 id="faq-title">Questions</h2>
+  <details><summary>Is it free?</summary><p>Yes. Analysis is limited to 3 a day for your network and 24 a day for everyone. Record only and local notes have no limit.</p></details>
+  <details><summary>Which browsers work?</summary><p>Recording needs desktop Chrome or Edge. On any device you can open an existing MP4, WebM or MOV file.</p></details>
+  <details><summary>How long can a clip be?</summary><p>Up to 60 seconds and 4 MB for analysis. Short clips with one request every few seconds work best.</p></details>
+  <details><summary>Can I see the code?</summary><p>Yes, the source is public on <a href="https://github.com/tahmidbintaslim/cueframe">GitHub</a>.</p></details>
+</section>
+<section class="band closing" aria-labelledby="cta-title">
+  <div class="wrap">
+    <h2 id="cta-title">Try it on the sample checkout</h2>
+    <p>Play the 26-second sample, see the checklist it makes, then record your own.</p>
+    <a class="button" href="#review">Play the sample review</a>
+  </div>
+</section>
 <dialog id="studio" aria-labelledby="studioTitle">
   <div class="bar"><h2 id="studioTitle">Preview fixes</h2><button id="exit" aria-label="Close preview"><svg><use href="/icons.svg#x"/></svg></button></div>
   <p id="sampleNote" class="pitch" hidden>This preview is built for the sample. For your own recording you get the checklist and text patches.</p>
@@ -234,7 +285,7 @@
 
 <footer class="end">
   <div class="wrap footer-grid">
-    <div><a href="/" class="brand"><img src="/mark.svg" width="34" height="34" alt="">Cueframe</a><p>Spoken feedback, turned into a checklist you can act on.</p><p>Made by <a href="https://tahmid.space">Tahmid Rafi</a>.</p></div>
+    <div><a href="/" class="brand"><img src="/mark.svg" width="34" height="34" alt="">Cueframe</a><p>Spoken feedback, turned into a checklist you can act on.</p><p>Made by Tahmid Rafi.</p></div>
     <div><h2>Product</h2><a href="/">Workspace</a><a href="/features">Features</a><a href="/examples">Examples</a><a href="https://github.com/tahmidbintaslim/cueframe">Source on GitHub</a></div>
     <div><h2>Guides</h2><a href="/docs">Documentation</a><a href="/github">Patch and pull request guide</a><a href="/#demo">Watch demo</a></div>
     <div><h2>Support</h2><a href="/help">Help &amp; FAQ</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/docs#limits">Usage limits</a><a href="https://github.com/tahmidbintaslim/cueframe/issues">Contact</a></div>

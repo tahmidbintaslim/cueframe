@@ -13,7 +13,7 @@ const launchChromium=require('./browser.cjs').chromium;
     page.on('pageerror', error => errors.push(error.message));
     page.on('request', request => {if (request.method() === 'POST') uploads.push(request.url());});
     await page.goto(url);
-    await page.getByRole('heading',{name:'Checkout walkthrough',level:1}).waitFor();
+    await page.getByRole('heading',{name:'Checkout walkthrough',level:2}).waitFor();
     await page.waitForFunction(() => document.querySelector('#video').readyState >= 1);
     await page.getByText('Sample · 26s',{exact:true}).waitFor();
     await page.waitForFunction(()=>document.querySelectorAll('#cards li').length===3);

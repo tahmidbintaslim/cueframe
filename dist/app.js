@@ -635,3 +635,6 @@ document.addEventListener('click',event=>{
 
 // Phones and browsers without screen capture: lead with opening a file instead.
 if(!navigator.mediaDevices?.getDisplayMedia){$('open').className='primary';$('record').className='outlined';}
+// Hero buttons reuse the header recorder and the sample player.
+$('heroRecord').addEventListener('click',()=>$('record').click());
+$('heroPlay').addEventListener('click',()=>{if($('video').paused)$('play').click();});
