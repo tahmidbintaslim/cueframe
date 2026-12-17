@@ -49,6 +49,7 @@ export function setupRecording({canReplace,load,online}) {
     const ok=navigator.mediaDevices?.getDisplayMedia && navigator.mediaDevices?.getUserMedia &&
       window.MediaRecorder && formats.some(t=>MediaRecorder.isTypeSupported(t));
     $('choices').hidden=!ok;
+    $('retryRecorder').hidden=!ok || online();
     if(!ok) $('recordHint').textContent='Screen capture is unavailable in this browser. Try desktop Chrome or Edge, or open a recording from this device.';
     $('recordAI').disabled=!online();
     if(ok && !online()) report('Automatic analysis is unavailable. You can still record locally.');
@@ -85,6 +86,7 @@ export function setupRecording({canReplace,load,online}) {
   async function start(auto) {
     if(session || !canReplace())return;
     const s=session={auto,parts:[],bytes:0};
+    $('rawClip').hidden=true;
     stage('preparing');
     $('preparing').textContent='Choose what to share and allow microphone access.';
     let step='screen';
@@ -99,6 +101,13 @@ export function setupRecording({canReplace,load,online}) {
       s.display=await sharing;
       if(session!==s)return stopTracks(s.display);
       const screen=s.display.getVideoTracks()[0];
+      // Sharing can end while the microphone prompt is still pending.
+      screen.onended=()=>{
+        if(session!==s)return;
+        session=null;
+        release(s);
+        report('Screen sharing ended before capture started. Choose a tab or window again.');
+      };
       step='microphone';
       s.voice=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true},video:false});
       if(session!==s)return stopTracks(s.voice);

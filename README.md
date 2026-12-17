@@ -22,7 +22,7 @@ Record your screen, talk through a review, and get a checklist tied to the frame
 ## What it does
 
 - **Record or open a clip.** Capture screen and microphone in the browser, or open a narrated MP4 (up to 60 seconds and 4 MB).
-- **Nothing uploads until you say so.** Only **Send and analyze** uploads the clip.
+- **Nothing uploads until you say so.** **Record & analyze** uploads the capture when sharing stops. **Record only** and opened files stay on your device until you choose **Send and analyze**.
 - **Spoken feedback becomes a checklist.** Each request gets a timestamp, the visible target and a suggested edit you can reword.
 - **Hand it to a developer.** Draft a GitHub issue, or match a wording change to local source files and download a patch. Cueframe never posts, commits or merges on its own.
 
@@ -66,7 +66,7 @@ Source: `docs/architecture.excalidraw` (open it at [excalidraw.com](https://exca
 
 Use Node 22+ and run `npm ci` then `npm start`. Open http://localhost:3000. For optional local analysis, set OPENAI_API_KEY in the server environment only. Keep credentials out of Git and dist. The development server binds to loopback.
 
-Run `npm test`. With Playwright and Chromium installed, start the server with `PORT=3088 npm start`, then run `node tests/review.cjs`, `node tests/flow.cjs` and `node tests/site.cjs`. The usual tests use fixtures. Setting LIVE=1 for the flow test uploads the public ceramics sample and consumes one real analysis request.
+Run `npm test`. Run `npm run qa` for the complete test suite. The usual tests use fixtures. Setting LIVE=1 for the flow test uploads the public ceramics sample and consumes one real analysis request.
 
 ## Production
 
@@ -78,11 +78,13 @@ Download the patch. From a compatible Git checkout, run `node dist/cueframe-pr.m
 
 ## Repeatable QA
 
-Use Node 22+ with `npm ci`. Run `PORT=3088 npm start` in one shell and `npm run qa` in another. Install Chromium or set `CHROMIUM_PATH` to its executable. `CUEFRAME_URL` overrides the local test origin. Use a dedicated test instance. `QA_DIR` sets the output directory for journey screenshots and axe results. The default is `/tmp/cueframe-ui`.
+Use Node 22+, Git, FFmpeg and Chromium. Run `npm ci`, then `npm run qa`. Install Chromium with `npx playwright install chromium` if needed. The tests also support a system Chromium at `/usr/bin/chromium` or `CHROMIUM_PATH`.
+
+Each npm browser test command starts a dedicated server on a free loopback port and closes it at the end. Set `CUEFRAME_URL` to use a running server instead. Direct invocations of individual scripts use port 3000 by default. Set `QA_DIR` to store screenshots and axe results, otherwise a temporary directory is printed.
 
 - `npm test` runs Node tests and verifies a saved analysis. HTTP tests use loopback sockets, real MP4s and a simulated provider. Failure-path tests intentionally log a sanitized error.
 - `npm run test:e2e` checks the workspace, both examples, navigation, mobile layouts, consent and recovery. The retry test intercepts its own analysis request.
-- `npm run test:ui` scans 25 states with axe and checks for overflow. After `npx playwright install firefox`, run `QA_BROWSER=firefox node tests/journeys.cjs` and `QA_BROWSER=firefox npm run test:ui` for the second engine. Use the same commands with `webkit` in place of `firefox` to test WebKit.
+- `npm run test:ui` scans 27 states with axe and checks for overflow. After `npx playwright install firefox`, run `QA_BROWSER=firefox npm run test:e2e` and `QA_BROWSER=firefox npm run test:ui` to run the journeys, recovery and UI checks in that engine. The review, checkout, navigation and recording scripts always use Chromium. Use the same commands with `webkit` in place of `firefox` to test WebKit.
 - Only run `LIVE=1 CUEFRAME_URL=https://cueframe.tahmid.space node tests/flow.cjs` when a real, billable upload of the public ceramics clip is intended. It verifies consent, the response, the visible target and a downloaded patch. No issue or pull request is posted.
 
 ## Screen and microphone capture
@@ -94,7 +96,7 @@ the recorder's last chunk and the MP4 tables. The service still enforces 60 seco
 and 4 MB. The MediaRecorder output is packaged locally with Mediabunny before
 analysis. Rebuild the lazy-loaded module with npm run build.
 
-Run npm run test:record with Chromium, ffmpeg and the local server. The test uses
+Run `npm run test:record` with Chromium and FFmpeg. The test uses
 a real tab with the public ceramics HTML and a virtual microphone playing its
 narration. The default test intercepts analysis and checks local capture, discard,
 automatic submission and Git patch validity. FULL_CAPTURE=1 runs the whole

@@ -3,7 +3,7 @@ import {patch} from './patch.mjs';
 
 const $ = id => document.getElementById(id);
 let cards=[], position=0, current, wavefold, settings, proposed, base, replay;
-let fileSelection=0;
+let fileSelection=0,previewProblem='';
 let sourceFiles=[], selectedFile, diff, priceMode, express, excluded, view, frameVersion=0;
 const player=document.createElement('video');
 player.muted=true;
@@ -42,9 +42,20 @@ async function frame(card) {
       marker.hidden=false;
     }
   };
-  if(player.src!==clip.src) player.src=clip.src;
+  const seek=()=>{
+    if(version!==frameVersion)return;
+    if (Math.abs(player.currentTime-at)<0.001 && player.readyState>=2 && !player.seeking) draw();
+    else player.currentTime=Math.max(0,at);
+  };
   player.onseeked=draw;
-  player.currentTime=Math.max(0,at);
+  player.onloadedmetadata=seek;
+  player.onerror=()=>{
+    if(version!==frameVersion)return;
+    $('previewFailure').hidden=false;
+    $('previewFailure').textContent='The still frame could not load. Choose Replay request to see the recording.';
+  };
+  if(player.src!==clip.src || player.error) player.src=clip.src;
+  else if(player.readyState>=1) seek();
 }
 
 function displayPatch(value,note) {
@@ -95,14 +106,16 @@ $('pay').onclick=()=>{$('payNote').textContent='Payment step reached. This demo 
 function match(reset=false) {
   const old=$('target').value, next=$('replacement').value;
   const matches=sourceFiles.filter(f=>old && f.text.includes(old));
-  if(reset || selectedFile!==matches[0]) $('path').value=matches.length===1?matches[0].name:'';
-  selectedFile=matches[0];
+  const matched=matches.length===1?matches[0]:null;
+  if(reset || selectedFile!==matched) $('path').value=matched?(matched.path??matched.name):'';
+  selectedFile=matched;
+  const unique=matched && matched.text.indexOf(old)===matched.text.lastIndexOf(old);
   $('found').textContent=!sourceFiles.length?'No source files selected.':!old?'Enter the control’s original label.':
     !matches.length?'No exact match in these files.':matches.length>1?'Multiple files match. Choose just one.':
-    selectedFile.text.split(old).length!==2?'Multiple matches. Use a more specific phrase.':
+    !unique?'Multiple matches. Use a more specific phrase.':
     'One match in '+selectedFile.name+' · line '+(selectedFile.text.split(old)[0].split('\n').length);
   displayPatch('','Enter the new text and match the label in one place.');
-  if (matches.length!==1 || selectedFile.text.split(old).length!==2 || !next.trim() || next===old) return;
+  if (!unique || !next.trim() || next===old) return;
   if (/[<>{}`$\\]/.test(next)) return displayPatch('','Use plain text for this replacement.');
   try {
     const after=selectedFile.text.replace(old,()=>next);
@@ -134,7 +147,11 @@ $('files').onchange=async()=>{
     if (version===view && selection===fileSelection) $('found').textContent='Could not read these files. Choose them again.';
   }
 };
-for(const id of ['target','replacement','path']) $(id).oninput=()=>match();
+for(const id of ['target','replacement']) $(id).oninput=()=>match();
+$('path').oninput=()=>{
+  if(selectedFile)selectedFile.path=$('path').value;
+  match();
+};
 $('savePatch').onclick=()=>{
   if(!diff) return;
   const a=document.createElement('a');
@@ -172,11 +189,14 @@ function show(){
   $('change').textContent=current.title;
   $('why').textContent=current.detail || '';
   $('diffPane').open=$('prHelp').open=false;
-  $('checkout').hidden=!wavefold;
+  $('previewFailure').hidden=!previewProblem;
+  $('previewFailure').textContent=previewProblem;
+  $('checkout').hidden=!wavefold || !settings;
   $('match').hidden=wavefold;
   $('studioTitle').textContent=wavefold?'Preview fixes':'Review the change';
   frame(current);
-  if(wavefold) checkout();
+  if(wavefold && !settings) displayPatch('','Close and reopen the preview to retry.');
+  else if(wavefold) checkout();
   else {
     $('target').value=current.target||'';
     $('replacement').value=current.replacement||'';
@@ -199,15 +219,30 @@ export async function studio(list,chosen,isDemo,play,ceramics=false) {
   priceMode=true;
   express=true;
   excluded=new Set();
-  if (wavefold) {
-    base=await fetch('/checkout.json').then(r=>r.text());
-    settings=JSON.parse(base);
-  } else if(ceramics && !sourceFiles.length) {
-    const sample=await fetch('/ceramics');
-    if (!sample.ok) throw Error('Sample unavailable');
-    const text=await sample.text();
-    if (version!==view) return;
-    sourceFiles=[{name:'dist/ceramics.html',text}];
+  previewProblem='';
+  settings=null;
+  try {
+    if (wavefold) {
+      const response=await fetch('/checkout.json',{signal:AbortSignal.timeout(6500)});
+      if(!response.ok) throw Error('Checkout unavailable');
+      const text=await response.text();
+      const next=JSON.parse(text);
+      if(['standard','express','button'].some(k=>typeof next?.[k]!=='string') ||
+         typeof next.includeShipping!=='boolean') throw Error('Incomplete checkout');
+      if(version!==view)return;
+      base=text;
+      settings=next;
+    } else if(ceramics && !sourceFiles.length) {
+      const sample=await fetch('/ceramics',{signal:AbortSignal.timeout(6500)});
+      if (!sample.ok) throw Error('Sample unavailable');
+      const text=await sample.text();
+      if (version!==view) return;
+      sourceFiles=[{name:'dist/ceramics.html',text}];
+    }
+  } catch {
+    if(version!==view)return;
+    previewProblem=wavefold?'The example checkout could not load. You can still replay the request or draft an issue.':
+      'The example HTML could not load. Choose a local source file to continue.';
   }
   if(version!==view) return;
   show();

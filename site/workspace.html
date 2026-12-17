@@ -22,6 +22,8 @@
         <p id="analysisInfo"></p></div>
         <button class="primary" id="reviewRequests" hidden>Review changes</button>
         <button class="primary" id="analyze" aria-describedby="analysisInfo">Analyze recording</button>
+        <button class="outlined" id="cancelAnalysis" hidden>Stop waiting</button>
+        <button class="outlined" id="retryStatus" hidden>Check again</button>
         <div id="progress" role="status"></div>
       </section>
       <div class="player" id="player">
@@ -84,6 +86,7 @@
       <button id="listen" class="outlined">Replay request</button>
     </div>
     <div class="implementation">
+      <p id="previewFailure" role="status" hidden></p>
       <div id="checkout">
         <div class="bar">
           <strong>Wavefold</strong>
@@ -142,6 +145,7 @@
       <small id="recLimits">Up to 55 seconds · 3 analyses per network per day</small>
     </div>
     <p id="recordError" role="alert" hidden></p>
+    <button id="retryRecorder" class="outlined" hidden>Check again</button>
     <button id="chooseClip"><svg><use href="/icons.svg#file-video"/></svg>Open an existing recording</button>
   </div>
   <div id="capturing" hidden>

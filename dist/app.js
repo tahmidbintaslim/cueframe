@@ -28,6 +28,9 @@ let currentFile;
 let localUrl;
 let available;
 let analyzing = false;
+let request;
+let unsavedCapture=false;
+let sampleLoaded=false;
 let changed = false;
 let toastTimer;
 let selected;
@@ -225,6 +228,9 @@ function updateAnalysis() {
   if (!currentFile) return;
   const requests=revisions.filter(c=>!c.manual);
   const reviewed=requests.length>0 && !analyzing;
+  $('cancelAnalysis').hidden=!analyzing;
+  $('retryStatus').hidden=available!==false || analyzing;
+  $('analyze').hidden=analyzing || available===false;
   $('reviewRequests').hidden=!reviewed;
   $('analyze').className=reviewed?'outlined':'primary';
   const supported=currentFile.type==='video/mp4' && currentFile.size<=4000000 && video.duration<=60 && !video.error;
@@ -235,7 +241,7 @@ function updateAnalysis() {
     available===undefined?'Checking availability…':
     !available?'Live analysis unavailable. You can still add manual notes.':
     !supported?'Use an MP4 with audio, up to 4 MB and 60 seconds.':
-    analyzing?'Keep this tab open. Your manual notes will be preserved.':
+    analyzing?'Stopping here may still count toward the daily limit. Your notes will be kept.':
     reviewed?'Check each highlighted frame against the spoken request.':
     'MP4 with audio · Up to 4 MB and 60 seconds · 3 reviews per network per day';
 }
@@ -255,12 +261,21 @@ function showWave() {
   }
 }
 function noteChangeAllowed() {
+  if (unsavedCapture) return confirm('This recording is only in this tab. Discard the video and its notes? Cancel to save them first.');
   return !(changed || $('note').value.trim()) || confirm('Switch recordings and discard your changes? Copy the list first if you want to keep it.');
 }
+function warnBeforeLeaving(e) {
+  if (!unsavedCapture) return;
+  e.preventDefault();
+  e.returnValue=true;
+}
+window.addEventListener('beforeunload',warnBeforeLeaving);
+$('saveClip').onclick=()=>{unsavedCapture=false};
 let autoAnalyze=false;
 function openFile(file,recorded=false,auto=false) {
   if (analyzing || (!recorded && !noteChangeAllowed())) return;
   autoAnalyze=auto;
+  unsavedCapture=recorded;
   clearFiles();
   sampleRequest.abort();
   video.pause();
@@ -268,7 +283,10 @@ function openFile(file,recorded=false,auto=false) {
   currentFile = file;
   changed = false;
   $('note').value = '';
-  if (!file) return location.reload();
+  if (!file) {
+    history.replaceState(null,'',location.pathname+location.search);
+    return location.reload();
+  }
   localUrl = URL.createObjectURL(file);
   video.removeAttribute('poster');
   video.replaceChildren();
@@ -280,12 +298,15 @@ function openFile(file,recorded=false,auto=false) {
   $('saveClip').href=localUrl;
   $('saveClip').download=file.name;
   $('progress').textContent='';
+  $('progress').removeAttribute('data-error');
   $('preview').parentElement.hidden=true;
   $('intro').textContent='Play the clip and add notes, or analyze it to find the requested changes.';
   $('sample').hidden = $('captions').hidden = true;
   $('player').removeAttribute('aria-busy');
   $('source').textContent = auto?'Preparing your review…':'This clip stays on your device until you confirm the upload.';
   $('duration').textContent = '–:––';
+  video.muted=false;
+  icon($('sound'),'volume-2','Mute');
   video.playbackRate=1;
   setSpeedLabel();
   playbackReady(false);
@@ -437,19 +458,36 @@ $('analyze').onclick = () => {
 };
 $('keepLocal').onclick=()=>$('consent').close();
 $('sendClip').onclick=()=>{$('consent').close();analyze()};
+$('cancelAnalysis').onclick=()=>request?.abort();
+function validReview(cards) {
+  return Array.isArray(cards) && cards.length<=12 && cards.every(card=>
+    card && !card.manual && Number.isFinite(card.at) && card.at>=0 && card.at<video.duration &&
+    Number.isFinite(card.frameAt) && card.frameAt>=0 && card.frameAt<video.duration &&
+    ['label','title','detail','quote'].every(key=>typeof card[key]==='string' && card[key].trim()) &&
+    ['target','replacement'].every(key=>card[key]==null || typeof card[key]==='string'));
+}
 async function analyze() {
   if (analyzing) return;
   if (changed && revisions.some(card=>!card.manual) && !confirm('Replace the current generated or sample revisions? Your manual notes will be kept.')) return;
   analyzing = true;
+  request=new AbortController();
+  const timeout=setTimeout(()=>request.abort(new DOMException('Analysis timed out','TimeoutError')),160000);
   $('source').textContent='Reviewing your screen and voice together…';
   $('progress').removeAttribute('data-error');
   $('progress').textContent='Checking the recording for requested changes…';
   $('record').disabled = $('open').disabled = $('reset').disabled = true;
   updateAnalysis();
   try {
-    const response = await fetch('/api/astra/analyze',{method:'POST',headers:{'X-Cueframe':'analyze'},body:currentFile});
-    const result = await response.json().catch(()=>({error:'Could not read the response. Try a shorter clip.'}));
-    if (!response.ok || !Array.isArray(result.cards)) throw new Error(result.error || 'Could not read the response. Try a shorter clip.');
+    const response = await fetch('/api/astra/analyze',{method:'POST',headers:{'X-Cueframe':'analyze'},body:currentFile,signal:request.signal});
+    const result = await response.json().catch(()=>null);
+    request.signal.throwIfAborted();
+    if (!response.ok) throw new Error(result?.error || 'Analysis failed. Please try again.');
+    if (!validReview(result?.cards)) throw new Error('The response was incomplete. Your existing notes are safe. Please try again.');
+    if (!result.cards.length && revisions.some(card=>!card.manual)) {
+      $('progress').textContent='No new requests found. Your previous review has been kept.';
+      $('source').textContent='Select a timestamp to check the request against the recording.';
+      return;
+    }
     revisions = [...result.cards,...revisions.filter(card => card.manual)];
     changed = true;
     selectFilter('all');
@@ -459,8 +497,12 @@ async function analyze() {
   } catch (error) {
     $('source').textContent='The clip is still open. Add notes or retry analysis.';
     $('progress').dataset.error='true';
-    $('progress').textContent=error.name==='TypeError'?'Analysis was interrupted. Check your connection and try again.':error.message || 'Analysis failed. Please try again.';
+    $('progress').textContent=request.signal.aborted ?
+      (request.signal.reason?.name==='TimeoutError'?'Analysis timed out. Retry when your connection is stable.':'Stopped waiting. The server may still finish this request.') :
+      error.name==='TypeError'?'Analysis was interrupted. Check your connection and try again.':error.message || 'Analysis failed. Please try again.';
   } finally {
+    clearTimeout(timeout);
+    request=null;
     analyzing = false;
     $('record').disabled = $('open').disabled = $('reset').disabled = false;
     updateAnalysis();
@@ -472,7 +514,16 @@ async function loadSample() {
   $('player').setAttribute('aria-busy','true');
   playbackReady(false);
   try {
-    const response = await fetch(video.dataset.sample, {signal:sampleRequest.signal});
+    const signal=sampleRequest.signal;
+    // The native media pipeline handles range requests and seeking. In
+    // particular, WebKit may reject a large in-memory video on a second read.
+    const head=await fetch(video.dataset.sample,{method:'HEAD',signal});
+    if(currentFile || signal.aborted)return;
+    if(head.ok && head.headers.get('accept-ranges')==='bytes'){
+      video.src=video.dataset.sample;
+      return;
+    }
+    const response = await fetch(video.dataset.sample, {signal});
     if (!response.ok) throw new Error('Sample unavailable');
     const sampleVideo = await response.blob();
     if (currentFile) return;
@@ -484,30 +535,59 @@ async function loadSample() {
   }
 }
 function sampleAvailability() {
-  if (!currentFile && !video.error && revisions.length && available===false) {
-    $('source').textContent='You can replay this sample. Analysis of new recordings is temporarily unavailable.';
-  }
+  if (currentFile || video.error || !sampleLoaded) return;
+  $('source').textContent=available===false?'You can replay this sample. Analysis of new recordings is temporarily unavailable.':
+    ceramics?'This sample includes the HTML for the checkout button.':'Your recording stays on this device until you approve the upload.';
 }
+async function checkAvailability(){
+  available=undefined;
+  $('recordAI').disabled=true;
+  $('retryRecorder').hidden=true;
+  updateAnalysis();
+  try{
+    const res=await fetch('/api/astra/status',{signal:AbortSignal.timeout(8000),cache:'no-store'});
+    available=res.ok && !!(await res.json()).available;
+  }catch{available=false}
+  $('recordAI').disabled=!available;
+  $('retryRecorder').hidden=available || $('choices').hidden;
+  if($('recorder').open && !$('setup').hidden && !$('choices').hidden){
+    const error=$('recordError');
+    if(!error.textContent || error.textContent.startsWith('Automatic analysis')) {
+      error.hidden=available;
+      error.textContent=available?'':'Automatic analysis is unavailable. You can still record locally.';
+    }
+  }
+  sampleAvailability();
+  updateAnalysis();
+}
+$('retryStatus').onclick=$('retryRecorder').onclick=checkAvailability;
+function openLinkedPreview(){
+  if(location.hash==='#preview' && !currentFile && sampleLoaded && video.readyState>=1 && !$('studio').open)inspect();
+}
+function clearLink(hash){
+  if(location.hash===hash)history.replaceState(null,'',location.pathname+location.search);
+}
+$('studio').addEventListener('close',()=>clearLink('#preview'));
+$('film').addEventListener('close',()=>clearLink('#demo'));
+window.addEventListener('hashchange',()=>{
+  if(location.hash==='#demo' && !$('film').open) $('watch').click();
+  else openLinkedPreview();
+});
 async function initialize() {
   loadSample();
   showWave();
   render();
   const get = async url => {
     try {
-      const response = await fetch(url);
+      const response = await fetch(url,{signal:AbortSignal.timeout(8000)});
       if (response.ok) return await response.json();
     } catch {return null;}
   };
   // Service availability must not delay playback or disable the saved reviews.
-  get('/api/astra/status').then(status=>{
-    available=!!status?.available;
-    $('recordAI').disabled=!available;
-    if(available && $('recordError').textContent.startsWith('Automatic analysis')) $('recordError').hidden=true;
-    sampleAvailability();
-    updateAnalysis();
-  });
+  checkAvailability();
   const [saved,raw] = await Promise.all([ceramics?null:get('/astra-result.json'),get(ceramics?'/ceramics-analysis.json':'/checkout-analysis.json')]);
-  if (raw?.cards?.length && !currentFile && !changed) {
+  if (raw?.cards?.length && !currentFile) {
+    const notes=revisions.filter(card=>card.manual);
     // Preserve the three spoken requests while linking all four verified visual targets.
     if (ceramics) revisions=raw.cards;
     else revisions=[0,2,3].filter(index=>raw.cards[index]).map((index,i)=>({
@@ -515,13 +595,11 @@ async function initialize() {
       related:i===0 && raw.cards[1]?[raw.cards[1]]:[]
     }));
     $('sample').textContent = ceramics?'Sample · 20s':'Sample · 26s';
-    $('source').textContent = ceramics?'This sample includes the HTML for the checkout button.':'Your recording stays on this device until you approve the upload.';
+    revisions.push(...notes);
+    sampleLoaded=true;
     render();
-    if(location.hash==='#preview') {
-      const openPreview=()=>{ if (!currentFile) inspect(); };
-      if(video.readyState>=1) openPreview();
-      else video.addEventListener('loadedmetadata',openPreview,{once:true});
-    }
+    if(video.readyState>=1)openLinkedPreview();
+    else video.addEventListener('loadedmetadata',openLinkedPreview,{once:true});
   } else if (!currentFile && !changed) $('source').textContent = 'The sample revisions could not load. Reload to try again.';
   sampleAvailability();
   updateAnalysis();
