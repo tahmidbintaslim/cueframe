@@ -24,7 +24,7 @@ a:hover {text-decoration-thickness:2px}
 .end a:not(.brand),.end p {display:block;font-size:.89rem;color:var(--muted);padding:4px 0;text-decoration:none;width:fit-content}
 .end a:hover {color:var(--accent-ink);text-decoration:underline}
 .reading-page {background:var(--paper)}
-.reading-page main {line-height:1.68;color:var(--ink);width:min(1100px,100% - 64px);margin-inline:auto;padding:64px 0 88px;overflow-wrap:anywhere}
+.reading-page main {line-height:1.68;color:var(--ink);max-width:1200px;margin-inline:auto;padding:64px max(4vw,16px) 88px;overflow-wrap:anywhere}
 .reading-page main p,.reading-page dd,.reading-page main li {color:#484757}
 .reading-page main h1 {font-size:clamp(2.1rem,4vw,3.25rem);letter-spacing:-.038em;line-height:1.09;text-wrap:balance}
 .reading-page main h2 {font-size:clamp(1.42rem,2.5vw,1.8rem);line-height:1.23;letter-spacing:-.032em;text-wrap:balance}
@@ -115,7 +115,6 @@ a:hover {text-decoration-thickness:2px}
  .footer-grid {grid-template-columns:repeat(3,1fr);padding-block:28px}
  .footer-grid>div:first-child {grid-column:1/-1}
  .end a:not(.brand),.end p,.end h2 {font-size:.8rem}
- .reading-page main {width:calc(100% - 36px)}
  .choices {gap:15px}
  .choices a {font-size:.87rem}
  .specs {grid-template-columns:1fr;gap:5px}
@@ -161,3 +160,61 @@ a:hover {text-decoration-thickness:2px}
 #reviewRequests:not([hidden]) + #analyze {font-size:.8rem}
 #uploadInfo > div:first-child {flex:1 1 270px}
 @media(max-width:650px){#reviewRequests {margin-left:0}}
+
+/* Dark theme (Frame.io / Raycast direction): one palette for every page.
+   Loaded after style.css and review.css, so these tokens and overrides win. */
+:root {
+  color-scheme: dark;
+  --canvas: #07070b; --bg: #07070b; --paper: #0e0d15; --raise: #0e0d15; --raise2: #15141f;
+  --ink: #f4f3fa; --muted: #a19db6;
+  --line: rgb(255 255 255 / .08); --line-strong: rgb(255 255 255 / .14); --line2: rgb(255 255 255 / .14);
+  --accent: #5138cf; --accent-hover: #6248e0; --acc-fill: #5138cf;
+  --accent-soft: rgb(129 108 255 / .16); --acc-soft: rgb(129 108 255 / .14);
+  --accent-ink: #c8baff; --acc-ink: #c8baff; --acc: #a897ff;
+  --deck: #15141f; --screen: #06060a; --cue: #c8baff;
+  scrollbar-color: #3b3952 transparent;
+  -webkit-font-smoothing: antialiased;
+}
+html { background: var(--bg); scroll-padding-top: 96px }
+body { background: var(--bg); overflow-x: clip }
+.reading-page { background: var(--bg) }
+::selection { color: #fff; background: #5138cf }
+:focus-visible { outline-color: var(--acc) }
+a { color: var(--acc) }
+button:not(:disabled):hover { background: rgb(255 255 255 / .06) }
+button.outlined { background: #1d1c27 }
+button.outlined:not(:disabled):hover { border-color: rgb(255 255 255 / .24) }
+#filters { background: var(--raise2) }
+#filters button:not(:disabled):hover { background: rgb(255 255 255 / .08) }
+li.active { background: var(--accent-soft) }
+#remove-card { color: #ff9b91 }
+#uploadInfo { background: var(--paper) }
+#progress[data-error], #recorder #recordError { color: #ff9b91 }
+.evidence { background: var(--raise2) }
+#delivery [aria-pressed=true] { background: var(--accent-soft) }
+#query { background: var(--raise2); border-color: var(--line-strong) }
+#recorder .terms { background: var(--accent-soft); color: #d8d2f2 }
+.reading-page main p, .reading-page dd, .reading-page main li { color: #c3bfd4 }
+dialog { background: var(--paper); color: var(--ink); border: 1px solid var(--line-strong) }
+
+/* Floating rounded nav on every page */
+body > header.site-header { position: sticky; top: 12px; z-index: 20; border: 0; background: none; padding-inline: max(4vw, 16px); margin-top: 12px }
+.site-header nav.wrap { max-width: calc(1200px - 2 * max(4vw, 16px)); min-height: 64px; padding-inline: 20px 10px; border: 1px solid var(--line); border-radius: 18px; background: rgb(14 13 21 / .72); backdrop-filter: blur(14px) }
+.site-pages a[aria-current]::after { display: none }
+.site-pages a:hover, .site-pages a[aria-current] { color: var(--ink) }
+.site-header button.primary, .site-header .cta { background: #f5f5f8; color: #07070b; border-radius: 999px; padding-inline: 18px }
+.site-header button.primary:not(:disabled):hover, .site-header .cta:hover { background: #fff }
+.site-header #record span { background: #ff5b4f; box-shadow: none }
+.site-header button.outlined, .site-header .film-link { border-radius: 999px }
+@media (max-width: 900px) {
+  .site-pages.expanded { top: calc(100% + 8px); border: 1px solid var(--line); border-radius: 18px; background: var(--raise); box-shadow: 0 20px 40px rgb(0 0 0 / .5) }
+}
+/* the hero glow runs under the floating nav */
+.workspace-page .v4 .hero { margin-top: -88px; padding-top: 88px }
+
+/* Footer */
+.end { background: var(--bg); border-top: 1px solid var(--line) }
+.end a:hover { color: var(--ink) }
+.feature-hero em{color:var(--acc)}
+#studio > .bar{background:var(--paper)}
+#mode [aria-pressed=true]{background:var(--raise2);color:var(--ink)}

@@ -42,10 +42,10 @@ for(const key of ['workspace',...files]){
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Cueframe: spoken feedback, turned into a checklist you can act on.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#f6f6fa">
+  <meta name="theme-color" content="#07070b">
   <link rel="icon" href="/mark.svg">
   <link rel="stylesheet" href="/style.css">
-  ${app?'<link rel="stylesheet" href="/review.css"><script defer src="/wave.js"></script><script type="module" src="/app.js"></script>':''}
+  ${app?'<link rel="stylesheet" href="/review.css"><link rel="stylesheet" href="/home.css"><script defer src="/wave.js"></script><script defer src="/home.js"></script><script type="module" src="/app.js"></script>':''}
   <link rel="stylesheet" href="/site.css">
   <script defer src="/site.js"></script>${clarity}${app?ld:''}
 </head>

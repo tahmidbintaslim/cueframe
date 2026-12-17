@@ -55,7 +55,8 @@ svg {
   stroke-linejoin: round;
   flex-shrink: 0;
 }
-.wrap { width: min(100% - 80px, 1336px); margin-inline: auto }
+/* One container for every page and section */
+.wrap { max-width: 1200px; margin-inline: auto; padding-inline: max(4vw, 16px) }
 body > header { border-bottom: 1px solid var(--line); background: var(--paper) }
 nav { display: flex; align-items: center; gap: 10px; min-height: 68px }
 .brand {
@@ -283,7 +284,6 @@ dialog p { margin-top: 14px }
 #remove-card { margin-right: auto; color: #a02338 }
 
 @media (max-width: 1120px) {
-  .wrap { width: calc(100% - 48px) }
   .workspace { gap: 18px }
 }
 @media (min-width: 921px) and (max-height: 820px) {
@@ -294,13 +294,11 @@ dialog p { margin-top: 14px }
   .deck { padding-block: 5px }
 }
 @media (max-width: 920px) {
-  .wrap { max-width: 724px }
   .workspace { grid-template-columns: minmax(0, 1fr); gap: 20px }
   .heading { padding: 27px 0 20px }
   ol, video { max-height: none }
 }
 @media (max-width: 560px) {
-  .wrap { width: calc(100% - 28px) }
   nav { min-height: 60px; gap: 4px }
   .brand { gap: 7px; font-size: 1.125rem }
   .brand img { width: 30px; height: 30px }
@@ -332,34 +330,3 @@ dialog p { margin-top: 14px }
   button, li { transition: none }
 }
 #sampleNote { margin: 8px 16px 0; max-width: 70ch }
-
-/* Homepage sections around the sample workspace */
-.hero { text-align: center; padding: 64px 0 40px; display: grid; justify-items: center; gap: 18px }
-.hero h1 { font-size: clamp(2.25rem, 5vw, 4rem); max-width: min(100%, 20ch); text-wrap: balance }
-.hero-sub { color: var(--muted); font-size: 1.2rem; max-width: min(100%, 60ch) }
-.hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px }
-.hero .fine { color: var(--muted); font-size: .875rem }
-.eyebrow { color: var(--accent-ink); font-weight: 640; font-size: .875rem }
-.hero .eyebrow { background: var(--accent-soft); border-radius: 999px; padding: 6px 14px }
-a.button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 10px; font-weight: 600; text-decoration: none; background: var(--paper); color: var(--ink); border: 1px solid var(--line-strong) }
-.band { padding: 80px 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px }
-.band h2 { font-size: clamp(1.75rem, 3.2vw, 2.5rem); letter-spacing: -.03em; line-height: 1.15; max-width: 26ch; text-wrap: balance }
-.cards { list-style: none; padding: 0; margin: 16px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px }
-.cards li { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 24px; display: grid; align-content: start; gap: 8px }
-.cards h3 { font-size: 1.125rem }
-.cards p { color: var(--muted) }
-.steps .num { justify-self: start; background: var(--accent); color: #fff; font-weight: 700; border-radius: 8px; padding: 2px 11px }
-.band.dark { background: var(--deck); color: #fff }
-.band.dark .wrap { display: grid; gap: 16px }
-.band.dark .eyebrow, .band.dark a { color: var(--cue) }
-.band.dark .cards li { background: #2d2b40; border-color: #3a3852 }
-.band.dark .cards p { color: #d6d2e8 }
-.faq details { border-bottom: 1px solid var(--line); padding: 16px 0 }
-.faq summary { font-weight: 600; font-size: 1.125rem; cursor: pointer }
-.faq details p { color: var(--muted); margin-top: 8px; max-width: 70ch }
-.band.closing { background: var(--accent); color: #fff; text-align: center }
-.band.closing .wrap { display: grid; justify-items: center; gap: 16px }
-.band.closing .wrap > * { max-width: 100% }
-.band.closing p { color: #ece8ff }
-.band.closing .button { border: 0 }
-@media (max-width: 560px) { .hero { padding: 36px 0 24px } .band { padding: 56px 0 } .hero-sub { font-size: 1.05rem } }
