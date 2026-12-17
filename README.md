@@ -2,8 +2,8 @@
   <a href="https://cueframe.tahmid.space/"><img src="dist/mark.svg" width="64" height="64" alt="Cueframe"></a>
 </p>
 <h1 align="center">Cueframe</h1>
-<p align="center"><strong>See exactly what your reviewer meant by “change this”.</strong><br>
-Record your screen, talk through a review, and get a checklist tied to the frame you pointed at.</p>
+<p align="center"><strong>Turn a narrated screen recording into a checklist.</strong><br>
+Record your screen and say what should change. Cueframe lists each request with its timestamp and the frame you pointed at, and can prepare a Git patch for a wording change.</p>
 <p align="center">
   <a href="https://cueframe.tahmid.space/"><img src="https://img.shields.io/badge/live-cueframe.tahmid.space-5b3fd6" alt="Live site"></a>
   <img src="https://img.shields.io/badge/node-%E2%89%A522-339933?logo=node.js&logoColor=white" alt="Node 22 or newer">
@@ -89,7 +89,7 @@ Each npm browser test command starts a dedicated server on a free loopback port 
 
 ## Screen and microphone capture
 
-Record screen uses the browser picker and a microphone, with optional shared sound.
+Record your own uses the browser picker and a microphone, with optional shared sound.
 Record only stays local. Record & analyze authorizes one upload when capture ends.
 Discard cancels it. The 55-second timer and 3.65 MB soft cutoff leave room for
 the recorder's last chunk and the MP4 tables. The service still enforces 60 seconds

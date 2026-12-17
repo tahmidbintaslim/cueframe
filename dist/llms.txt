@@ -1,0 +1,13 @@
+# Cueframe
+
+> Record your screen and say what should change. Cueframe lists each request with its timestamp and the frame you pointed at, and can prepare a Git patch for a wording change. Free, no account, clips up to 60 seconds.
+
+Made by Tahmid Rafi (https://tahmid.space). Source: https://github.com/tahmidbintaslim/cueframe
+
+## Pages
+- [Workspace](https://cueframe.tahmid.space/): play the sample review or record your own
+- [Examples](https://cueframe.tahmid.space/examples): two narrated checkout reviews
+- [Docs](https://cueframe.tahmid.space/docs): recording, analysis, limits and export
+- [Patch and pull request guide](https://cueframe.tahmid.space/github): from a proposed change to a GitHub issue or pull request
+- [Privacy](https://cueframe.tahmid.space/privacy): what stays in the browser and what is sent to OpenAI
+- [Terms](https://cueframe.tahmid.space/terms): fair use of the free demo

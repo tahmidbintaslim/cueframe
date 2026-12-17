@@ -3,24 +3,27 @@ import {readFile,writeFile} from 'node:fs/promises';
 // Clarity only on production builds with a valid id; otherwise no tag at all.
 const clarityId=process.env.VERCEL_ENV==='production' && /^[a-z0-9]+$/i.test(process.env.CLARITY_PROJECT_ID||'') ? process.env.CLARITY_PROJECT_ID : '';
 const clarity=clarityId ? '\n  <script defer src="/clarity.js" data-id="'+clarityId+'"></script>' : '';
-const files=['features','examples','docs','github','help','privacy','404'];
+const files=['features','examples','docs','github','help','privacy','terms','404'];
 const titles={
  workspace:['Turn a narrated screen recording into a checklist','Record your screen and say what should change. Cueframe lists each request with its timestamp and the frame you pointed at, and can prepare a Git patch for a wording change. Free, no account, clips up to 60 seconds.'],
  features:['Features','See how Cueframe links spoken feedback to screen controls, checklists and Git patches.'],
  examples:['Examples','Try two narrated checkout reviews. Test a shipping total or locate a button in HTML.'],
  docs:['Documentation','Record a useful clip, analyze feedback, edit a revision and export your checklist.'],
- github:['GitHub guide','Review a proposed change in your code and open an issue or a pull request.'],
+ github:['Patch and pull request guide','Review a proposed change in your code and open an issue or a pull request.'],
  help:['Help','Troubleshoot uploads, playback, matching source files and exporting a review.'],
+ terms:['Terms','The short rules for using the free Cueframe demo.'],
  privacy:['Privacy','What stays in your browser and what happens when you send a recording for analysis.'],
  '404':['Page not found','Find your way back to the review workspace.']
 };
+// Structured data for search engines and AI crawlers.
+const ld='\n  <script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@type':'WebApplication',name:'Cueframe',url:'https://cueframe.tahmid.space/',applicationCategory:'DeveloperApplication',operatingSystem:'Web browser',description:titles.workspace[1],offers:{'@type':'Offer',price:'0',priceCurrency:'USD'},author:{'@type':'Person',name:'Tahmid Rafi',url:'https://tahmid.space'},codeRepository:'https://github.com/tahmidbintaslim/cueframe'})+'</script>';
 const link=(url,title,key)=>'<a href="'+url+'"'+(url===(key==='workspace'?'/':'/'+key)?' aria-current="page"':'')+'>'+title+'</a>';
 const brand='<a href="/" class="brand"><img src="/mark.svg" width="34" height="34" alt="">Cueframe</a>';
 const film='<svg aria-hidden="true"><use href="/icons.svg#play"/></svg>Watch demo · 47s';
 for(const key of ['workspace',...files]){
  const app=key==='workspace';
  const [title,description]=titles[key];
- const nav=[['/','Workspace'],['/features','Features'],['/examples','Examples'],['/docs','Docs'],['/help','Help']];
+ const nav=[['/','Workspace'],['/examples','Examples'],['/docs','Docs'],['/privacy','Privacy']];
  const body=await readFile(new URL(key+'.html',import.meta.url),'utf8');
  const html=`<!doctype html>
 <html lang="en">
@@ -44,18 +47,18 @@ for(const key of ['workspace',...files]){
   <link rel="stylesheet" href="/style.css">
   ${app?'<link rel="stylesheet" href="/review.css"><script defer src="/wave.js"></script><script type="module" src="/app.js"></script>':''}
   <link rel="stylesheet" href="/site.css">
-  <script defer src="/site.js"></script>${clarity}
+  <script defer src="/site.js"></script>${clarity}${app?ld:''}
 </head>
 <body class="${app?'workspace-page':'reading-page'}">
 <a class="skip" href="#${app?'review':'content'}">Skip to content</a>
 <header class="site-header">
   <nav class="wrap" aria-label="Main navigation">
     ${brand}
-    <div class="site-pages" id="pages">${nav.map(([u,t])=>link(u,t,key)).join('')}<a class="mobile-only" href="/#demo">Watch demo · 47s</a><a class="mobile-only" href="/github">GitHub guide</a><a class="mobile-only" href="/privacy">Privacy</a></div>
+    <div class="site-pages" id="pages">${nav.map(([u,t])=>link(u,t,key)).join('')}<a class="mobile-only" href="/#demo">Watch demo · 47s</a><a class="mobile-only" href="/features">Features</a><a class="mobile-only" href="/help">Help</a></div>
     ${app?`<button id="watch">${film}</button>
     <button id="help" title="How it works" aria-label="How it works"><svg><use href="/icons.svg#circle-help"/></svg></button>
     <button id="open" class="outlined"><svg><use href="/icons.svg#file-video"/></svg>Open recording</button>
-    <button id="record" class="primary"><span aria-hidden="true"></span>Record screen</button>
+    <button id="record" class="primary"><span aria-hidden="true"></span>Record your own</button>
     <input type="file" hidden id="file" accept="video/mp4,video/webm,video/quicktime">`:
     `<a class="film-link" href="/#demo">${film}</a><a class="cta" href="/">Open workspace</a>`}
     <button id="nav-toggle" aria-controls="pages" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
@@ -64,10 +67,10 @@ for(const key of ['workspace',...files]){
 ${body}
 <footer class="end">
   <div class="wrap footer-grid">
-    <div>${brand}<p>Spoken feedback, turned into a checklist you can act on.</p></div>
-    <div><h2>Product</h2><a href="/">Workspace</a><a href="/features">Features</a><a href="/examples">Examples</a></div>
-    <div><h2>Guides</h2><a href="/docs">Documentation</a><a href="/github">GitHub guide</a><a href="/#demo">Watch demo</a></div>
-    <div><h2>Support</h2><a href="/help">Help &amp; FAQ</a><a href="/privacy">Privacy</a><a href="/docs#limits">Usage limits</a></div>
+    <div>${brand}<p>Spoken feedback, turned into a checklist you can act on.</p><p>Made by <a href="https://tahmid.space">Tahmid Rafi</a>.</p></div>
+    <div><h2>Product</h2><a href="/">Workspace</a><a href="/features">Features</a><a href="/examples">Examples</a><a href="https://github.com/tahmidbintaslim/cueframe">Source on GitHub</a></div>
+    <div><h2>Guides</h2><a href="/docs">Documentation</a><a href="/github">Patch and pull request guide</a><a href="/#demo">Watch demo</a></div>
+    <div><h2>Support</h2><a href="/help">Help &amp; FAQ</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/docs#limits">Usage limits</a><a href="https://github.com/tahmidbintaslim/cueframe/issues">Contact</a></div>
   </div>
 </footer>
 </body>

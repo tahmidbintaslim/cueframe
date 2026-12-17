@@ -194,6 +194,7 @@ function show(){
   $('checkout').hidden=!wavefold || !settings;
   $('match').hidden=wavefold;
   $('studioTitle').textContent=wavefold?'Preview fixes':'Review the change';
+  $('sampleNote').hidden=!wavefold;
   frame(current);
   if(wavefold && !settings) displayPatch('','Close and reopen the preview to retry.');
   else if(wavefold) checkout();

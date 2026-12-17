@@ -331,3 +331,4 @@ dialog p { margin-top: 14px }
 @media (prefers-reduced-motion: reduce) {
   button, li { transition: none }
 }
+#sampleNote { margin: 8px 16px 0; max-width: 70ch }

@@ -632,3 +632,6 @@ document.addEventListener('click',event=>{
     link.rel='noopener';
   }
 });
+
+// Phones and browsers without screen capture: lead with opening a file instead.
+if(!navigator.mediaDevices?.getDisplayMedia){$('open').className='primary';$('record').className='outlined';}

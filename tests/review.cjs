@@ -79,7 +79,7 @@ const launchChromium=require('./browser.cjs').chromium;
       await mobile.getByRole('button',{name:'How it works'}).click();
       assert.ok(await mobile.getByRole('dialog').isVisible());
       await mobile.keyboard.press('Escape');
-      await mobile.getByRole('button',{name:'Record screen'}).click();
+      await mobile.getByRole('button',{name:'Record your own'}).click();
       assert.ok(await mobile.getByRole('button',{name:'Open an existing recording'}).isVisible());
       assert.ok(await mobile.locator('#recorder').evaluate(e=>e.scrollWidth<=e.clientWidth));
       await mobile.keyboard.press('Escape');
