@@ -66,6 +66,8 @@ Source: `docs/architecture.excalidraw` (open it at [excalidraw.com](https://exca
 
 Use Node 22+ and run `npm ci` then `npm start`. Open http://localhost:3000. For optional local analysis, set OPENAI_API_KEY in the server environment only. Keep credentials out of Git and dist. The development server binds to loopback.
 
+Open [/device](https://cueframe.tahmid.space/device) for a four-second local microphone and checkout frame check. The check never saves or sends microphone audio.
+
 Run `npm test`. Run `npm run qa` for the complete test suite. The usual tests use fixtures. Setting LIVE=1 for the flow test uploads the public ceramics sample and consumes one real analysis request.
 
 ## Production

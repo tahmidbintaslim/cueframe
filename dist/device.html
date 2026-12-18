@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cueframe · Device check</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.5 system-ui,sans-serif;margin:auto;max-width:670px;background:#111018;color:#faf9ff;padding:20px}header{display:flex;align-items:center;gap:10px;font-weight:650}header span{font-size:13px;color:#c1b6ff;margin-left:auto}
+h1{font-size:clamp(30px,5vw,42px);line-height:1.15;letter-spacing:-.04em;margin-bottom:12px}p{color:#cbc8dd;margin:10px 0 16px}section{margin:22px 0;padding-top:18px;border-top:1px solid #383542}h2{font-size:21px;margin:0 0 8px}
+button,a{display:inline-block;font:inherit;font-weight:600;border:none;background:#baaaff;color:#17122e;border-radius:10px;padding:12px 16px;text-decoration:none;cursor:pointer}button:disabled{opacity:.6}output{display:block;color:#ebe6ff;margin:12px 0}meter{width:100%;height:18px;display:block;margin:12px auto}canvas{border-radius:10px;width:100%;height:auto}small{color:#c7bedf}iframe{display:block;border:0;width:100%;height:550px;border-radius:15px;background:#22202c}details{margin:16px 0}summary{cursor:pointer}a{background:#312c43;color:#f3efff}
+</style><header><img src="/mark.svg" width="33" height="33" alt="">Cueframe<span>Browser check</span></header>
+<h1>Check this device</h1>
+<p>Check the microphone and sample preview on this browser. This page keeps microphone input on your device. This check does not upload audio or video.</p>
+<section><h2>1. Microphone</h2>
+<p>Tap below, allow microphone access and speak for four seconds. The meter checks for sound. No audio is saved.</p>
+<button id="test">Test microphone</button>
+<meter id="level" min="0" max="1" value="0" aria-label="Microphone level"></meter>
+<output id="mic">Waiting to start.</output></section>
+<section><h2>2. Checkout preview</h2><p>The sample should show the order total inside the purple outline. This check reads pixels from Cueframe’s own preview.</p>
+<output id="visual">Loading the checkout sample…</output>
+<canvas hidden id="still" width="800" height="480" aria-label="Frame copied from the checkout preview"></canvas>
+<output id="capture"></output>
+<details open><summary>Inspect the sample</summary><iframe title="Cueframe sample" src="/#preview"></iframe></details>
+<a href="/#review">Open full workspace</a></section>
+<section><h2>3. Share your result</h2><p>Copy the results to share with your team. They include your browser width and the checks above.</p>
+<button id="copy">Copy results</button><output id="report"></output></section>
+<script src="/device.js"></script></html>

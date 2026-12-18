@@ -189,3 +189,9 @@
 .v4-reveal .v4 .rv.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.v4 *{animation:none!important}.v4-reveal .v4 .rv{opacity:1;transform:none;transition:none}}
 .v4 a.badge{text-decoration:none;color:var(--muted)}.v4 a.badge:hover{border-color:rgb(168 151 255/.5)}
+.v4 .hero .wrap {grid-template-columns:minmax(0,1fr)}
+.v4 .hero .intro {min-width:0;width:100%}
+@media(max-width:360px) {
+  .v4 .hero h1 {font-size:34px}
+  .v4 .hero .lede {font-size:16px}
+}

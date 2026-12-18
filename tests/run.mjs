@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 const suites={
   e2e:['review','flow','site','journeys','recovery'],
-  ui:['ui'],
+  ui:['ui','device'],
   record:['record']
 };
 const groups=process.argv.slice(2);

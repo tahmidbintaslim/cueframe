@@ -18,7 +18,7 @@ const titles={
 // Structured data for search engines and AI crawlers.
 const ld='\n  <script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@type':'WebApplication',name:'Cueframe',url:'https://cueframe.tahmid.space/',applicationCategory:'DeveloperApplication',operatingSystem:'Web browser',description:titles.workspace[1],offers:{'@type':'Offer',price:'0',priceCurrency:'USD'},author:{'@type':'Person',name:'Tahmid Rafi',url:'https://tahmid.space'},codeRepository:'https://github.com/tahmidbintaslim/cueframe'})+'</script>';
 const link=(url,title,key)=>'<a href="'+url+'"'+(url===(key==='workspace'?'/':'/'+key)?' aria-current="page"':'')+'>'+title+'</a>';
-const brand='<a href="/" class="brand"><img src="/mark.svg" width="34" height="34" alt="">Cueframe</a>';
+const brand='<a href="/" class="brand" aria-label="Cueframe"><img src="/mark.svg" width="34" height="34" alt="">Cueframe</a>';
 const film='<svg aria-hidden="true"><use href="/icons.svg#play"/></svg>Watch demo · 47s';
 for(const key of ['workspace',...files]){
  const app=key==='workspace';

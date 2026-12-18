@@ -3,9 +3,12 @@
 // (with data-id) only to production builds where CLARITY_PROJECT_ID is set.
 (() => {
  const id=document.currentScript?.dataset.id;
- if(!id) return;
+ if(!id || window.self!==window.top) return;
  const KEY='cf-analytics';
+ let loaded=false;
  const load=()=>{
+   if(loaded)return;
+   loaded=true;
    window.clarity=window.clarity||function(){(window.clarity.q=window.clarity.q||[]).push(arguments);};
    const s=document.createElement('script');
    s.async=true;
@@ -25,6 +28,7 @@
      try{localStorage.setItem(KEY,v);}catch{}
      bar.remove();
      if(v==='yes') load();
+     else if(loaded){window.clarity('consent',false);location.reload();}
    });
    document.body.appendChild(bar);
  };

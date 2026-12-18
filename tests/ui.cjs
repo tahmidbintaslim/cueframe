@@ -17,6 +17,9 @@ fs.mkdirSync(out,{recursive:true});
   page.on('pageerror',e=>errors.push(e.message));
   const interact=async selector=>mobile?page.tap(selector):page.click(selector);
   const scan=async name=>{
+    if(name==='preview'||name==='patch') {
+      await page.waitForFunction(()=>document.querySelector('#shot').getContext('2d').getImageData(10,10,1,1).data[3]===255);
+    }
     await page.screenshot({path:out+'/'+name+'-'+width+'.png',fullPage:!(await page.locator('dialog[open]').count())});
     if(!await page.evaluate(()=>!!window.axe)) await page.evaluate(fs.readFileSync(require.resolve('axe-core/axe.min.js'),'utf8'));
     const data=await page.evaluate(async()=>{

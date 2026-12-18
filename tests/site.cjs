@@ -9,7 +9,7 @@ const site=process.env.CUEFRAME_URL||'http://127.0.0.1:3000';
  page.setDefaultTimeout(20000);
  page.on('pageerror',e=>errors.push(e.message));
  const links=new Set();
- for(const name of ['','docs','features','examples','help','github','privacy','no-such-review']){
+ for(const name of ['','docs','features','examples','help','github','privacy','terms','no-such-review']){
   const route=site+'/'+name;
   await page.setViewportSize({width:1440,height:960});
   const r=await page.goto(route,{waitUntil:'domcontentloaded'});
@@ -21,6 +21,7 @@ const site=process.env.CUEFRAME_URL||'http://127.0.0.1:3000';
   for(const width of [1440,1120,910,768,390,320]){
    await page.setViewportSize({width,height:width>900?960:844});
    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+   assert(await page.locator('#nav-toggle').evaluate(el=>!el.offsetWidth || el.getBoundingClientRect().right<=el.parentElement.getBoundingClientRect().right),'Menu outside header at '+width);
    assert(overflow<=0,name+' '+width+' scrolls '+overflow);
    if(width===1440 || width===390) await page.screenshot({path:'/tmp/cs-'+(name||'app')+'-'+width+'.png',fullPage:true});
   }
