@@ -114,3 +114,19 @@
   mb.forEach((b, i) => b.addEventListener('click', () => setMode(i)));
   setMode(0);
 }
+
+// Scroll reveal: each band's heading and cards rise in once, with a short stagger.
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  const groups = document.querySelectorAll('.v4 .band .head, .v4 .band .steps, .v4 .band .tabs, .v4 .band .roles-wrap, .v4 .band table, .v4 .band .flow, .v4 .band details');
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in'); io.unobserve(e.target);
+  }), { rootMargin: '0px 0px -10% 0px' });
+  groups.forEach(g => {
+    // Stagger direct children of grids; everything else reveals as one block.
+    const kids = g.matches('.steps') ? [...g.children] : [g];
+    kids.forEach((k, i) => { k.classList.add('rv'); k.style.setProperty('--d', Math.min(i, 4) * 60 + 'ms'); io.observe(k); });
+  });
+  document.documentElement.classList.add('v4-reveal');
+})();

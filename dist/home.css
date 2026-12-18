@@ -173,3 +173,19 @@
 .v4 .node.off small{color:#8a86a0}
 .v4 [role=tablist]{grid-template-columns:minmax(0,1fr)}
 .v4 [role=tab],.v4 .roles button{white-space:normal;min-width:0}
+/* Motion: one curve, short UI durations (Linear-style: quick, quiet, never bouncy) */
+.v4{--ease-out:cubic-bezier(.23,1,.32,1);--ease-io:cubic-bezier(.77,0,.175,1)}
+.v4 .btn{transition:transform 160ms var(--ease-out),background 160ms var(--ease-out),border-color 160ms var(--ease-out)}
+.v4 .btn:active{transform:scale(.97)}
+.v4 [role=tab],.v4 .step,.v4 .node,.v4 .item,.v4 summary::after{transition-duration:200ms;transition-timing-function:var(--ease-out)}
+.v4 .step:hover,.v4 [role=tab]:hover{transform:none;background:transparent}
+@media(hover:hover){.v4 .step:hover{transform:translateY(-2px)}.v4 [role=tab]:hover{background:var(--raise)}}
+.v4 [role=tab][aria-selected=true]:hover{background:var(--acc-soft)}
+.v4 .cursor{transition-timing-function:var(--ease-io),var(--ease-io)}
+.v4 [role=tabpanel]:not([hidden]){animation:v4-in 240ms var(--ease-out)}
+@keyframes v4-in{from{opacity:0;transform:translateY(6px)}}
+/* Scroll reveal: only once JS marks the page; content is visible without it */
+.v4-reveal .v4 .rv{opacity:0;transform:translateY(12px);transition:opacity 500ms var(--ease-out),transform 500ms var(--ease-out);transition-delay:var(--d,0ms)}
+.v4-reveal .v4 .rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.v4 *{animation:none!important}.v4-reveal .v4 .rv{opacity:1;transform:none;transition:none}}
+.v4 a.badge{text-decoration:none;color:var(--muted)}.v4 a.badge:hover{border-color:rgb(168 151 255/.5)}
