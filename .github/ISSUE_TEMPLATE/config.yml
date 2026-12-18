@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Questions and early ideas
+    url: https://github.com/tahmidbintaslim/cueframe/discussions
+    about: Ask about workflows or discuss ideas before filing an issue.
+  - name: Security and privacy reports
+    url: https://github.com/tahmidbintaslim/cueframe/blob/main/SECURITY.md
+    about: Please report vulnerabilities privately, not in a public issue.
