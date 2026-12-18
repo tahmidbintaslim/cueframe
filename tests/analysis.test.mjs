@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {Readable} from 'node:stream';
 import {readFileSync} from 'node:fs';
 import {handle} from '../server/handler.mjs';
-import {reserve} from '../server/limits.mjs';
+import {reserve,DAILY_TOTAL,DAILY_PER_VISITOR} from '../server/limits.mjs';
 import {analyzeRecording} from '../server/astra.mjs';
 
 const clip=readFileSync('dist/checkout-review.mp4');
@@ -32,14 +32,20 @@ test('inspect MP4 tracks, block quota outages and sanitize errors',async()=>{
   assert.equal(failure.code,502);
   assert(!failure.payload.error.includes('private'));
 });
-test('three per visitor and 24 total with conditional writes, no raw address',async()=>{
+test('per-visitor and shared daily limits with conditional writes, no raw address',async()=>{
   let value;
   const store={get:async()=>value?{stream:value,blob:{etag:'test'}}:null,
     put:async(p,v,o)=>{assert.equal(o.access,'private');assert.equal(o.ifMatch,value?'test':undefined);value=v;}};
-  for(let i=0;i<8;i++){
+  let accepted=0;
+  for(let i=0;accepted<DAILY_TOTAL;i++){
     const ip='192.0.2.'+i;
-    for(let j=0;j<4;j++) assert.equal(await reserve(ip,'secret',store),j<3);
+    for(let j=0;j<=DAILY_PER_VISITOR;j++){
+      const expected=j<DAILY_PER_VISITOR && accepted<DAILY_TOTAL;
+      assert.equal(await reserve(ip,'secret',store),expected);
+      if(expected) accepted++;
+    }
   }
+  assert.equal(accepted,DAILY_TOTAL);
   assert.equal(await reserve('a','secret',store),false);
   assert(!value.includes('192.0.2.'));
 });
