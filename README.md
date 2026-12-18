@@ -49,6 +49,10 @@ Edit page content in `site/*.html` and shared navigation, metadata and footer in
 
 If Cueframe helps you, [support development](https://buymeacoffee.com/09071998). Sponsoring is optional and doesn't affect feature access or support priority.
 
+## License
+
+Cueframe’s source code is available under the [MIT License](LICENSE). Third-party components retain their own notices and license terms.
+
 ## Architecture
 
 ![Cueframe architecture](docs/architecture.svg)
