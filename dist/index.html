@@ -41,14 +41,14 @@
 <header class="hero" id="top">
   <div class="wrap">
     <div class="intro">
-      <a class="badge" href="https://www.producthunt.com/posts/cueframe"><b>New</b>Cueframe on Product Hunt</a>
-      <h1>Talk through your screen.<br>Get <span class="swap" id="swap" aria-live="off"><span class="on">a checklist.</span><span>an issue draft.</span><span>a Git patch.</span></span></h1>
-      <p class="lede">Point at what should change and say it out loud. Cueframe ties every request to the second and the frame, then hands your developer a list they can tick off.</p>
+      <a class="badge" href="https://www.producthunt.com/posts/cueframe"><b>New</b> Cueframe on Product Hunt</a>
+      <h1>Talk through your screen.<br><span class="hl">Get a checklist, an issue draft and a Git patch.</span></h1>
+      <p class="lede">Record your screen and say what should change. Each request lands on a list with its timestamp and frame. Wording changes get a Git patch.</p>
       <div class="actions">
-        <a class="btn pri" href="#review" id="heroPlay">Play the sample review</a>
+        <a class="btn pri" href="#review" id="heroPlay">Try the sample</a>
         <button class="btn sec" id="heroRecord">Record your screen</button>
       </div>
-      <p class="fine">Free. No account. Recording works in desktop Chrome and Edge. <a href="#demo">Watch the demo</a></p>
+      <p class="fine">Free. No signup. Recording needs desktop Chrome or Edge.</p>
     </div>
 
     <figure class="demo s0" id="hdemo" aria-label="Demo: a reviewer points at the Place order button and asks for new wording" style="margin:0">
@@ -102,7 +102,7 @@
   </div>
 </header>
 </div>
-<div class="v4 try wrap"><div class="head c"><h2 id="try-t">Try the real workspace</h2><p class="lede">This is Cueframe itself, loaded with the checkout sample. Press play, open a request, then see the fix.</p></div></div>
+<div class="v4 try wrap"><div class="head c"><h2 id="try-t">Try it here</h2><p class="lede">This is the real workspace with a sample loaded. Press play.</p></div></div>
 <main class="wrap">
   <section data-clarity-mask="true" id="review" tabindex="-1" aria-labelledby="title">
   <div class="heading">
@@ -182,23 +182,23 @@
 <div class="v4">
 <section class="band" id="how" aria-labelledby="how-t">
   <div class="wrap">
-    <div class="head c"><h2 id="how-t">How it works</h2><p class="lede">It runs in a browser tab. Nothing to install, no account to create.</p></div>
+    <div class="head c"><h2 id="how-t">How it works</h2></div>
     <div class="steps">
-      <article class="step"><span class="n">Record</span><h3>Point and talk</h3><p>Share a tab, point at what should change and say it out loud.</p></article>
-      <article class="step"><span class="n">Review</span><h3>Get the checklist</h3><p>Each request becomes one item with its timestamp, the words you said and the frame you pointed at.</p></article>
-      <article class="step"><span class="n">Hand off</span><h3>Send it to your team</h3><p>Copy it as Markdown, open a GitHub issue draft, or download a Git patch for a wording change.</p></article>
+      <article class="step"><span class="n">Record</span><h3>Point and talk</h3><p>Share a tab and say what should change.</p></article>
+      <article class="step"><span class="n">Review</span><h3>Get the checklist</h3><p>One item per request, with its timestamp, your words and the frame.</p></article>
+      <article class="step"><span class="n">Hand off</span><h3>Send it</h3><p>Markdown, a GitHub issue draft, or a Git patch for a wording change.</p></article>
     </div>
   </div>
 </section>
 
 <section class="band" id="outputs" aria-labelledby="out-t" style="padding-top:0">
   <div class="wrap">
-    <div class="head"><h2 id="out-t">Four ways to send a review</h2><p class="lede">Send the review where your team already works. Nothing is posted or merged for you.</p></div>
+    <div class="head"><h2 id="out-t">Four ways to send it</h2><p class="lede">Nothing is posted or merged for you.</p></div>
     <div class="tabs">
       <div role="tablist" aria-label="Outputs" id="tl">
-        <button role="tab" id="t-md" aria-controls="p-md" aria-selected="true"><b>Markdown checklist</b><span>Paste into a ticket, a doc or chat.</span></button>
-        <button role="tab" id="t-is" aria-controls="p-is" aria-selected="false" tabindex="-1"><b>GitHub issue draft</b><span>Opens a filled-in draft. You press submit.</span></button>
-        <button role="tab" id="t-pa" aria-controls="p-pa" aria-selected="false" tabindex="-1"><b>Git patch</b><span>For a label that appears once in your source.</span></button>
+        <button role="tab" id="t-md" aria-controls="p-md" aria-selected="true"><b>Markdown checklist</b><span>Paste it into a ticket, a doc or chat.</span></button>
+        <button role="tab" id="t-is" aria-controls="p-is" aria-selected="false" tabindex="-1"><b>GitHub issue draft</b><span>A filled-in draft. You press submit.</span></button>
+        <button role="tab" id="t-pa" aria-controls="p-pa" aria-selected="false" tabindex="-1"><b>Git patch</b><span>For a label that appears once in your code.</span></button>
         <button role="tab" id="t-pr" aria-controls="p-pr" aria-selected="false" tabindex="-1"><b>Pull request script</b><span>Runs on your machine with GitHub CLI.</span></button>
       </div>
       <div>
@@ -218,7 +218,7 @@
             <span><span class="pill">0:03</span> Show the delivery date next to Express</span>
             <span><span class="pill">0:10</span> Make the total update when shipping changes</span>
             <span><span class="pill">0:19</span> Rename “Place order” to “Continue to payment”</span>
-            <span style="color:#5e5b71;font-size:13px">Cueframe fills the draft. Nothing is sent until you submit it on GitHub.</span>
+            <span style="color:#5e5b71;font-size:13px">Nothing is sent until you submit it on GitHub.</span>
           </div>
         </div>
         <div class="panel" role="tabpanel" id="p-pa" aria-labelledby="t-pa" hidden>
@@ -228,35 +228,13 @@
 @@ -41 +41 @@</span>
 <span style="color:#ff9b91">-  &lt;button type="submit"&gt;Place order&lt;/button&gt;</span>
 <span style="color:#7ee2a8">+  &lt;button type="submit"&gt;Continue to payment&lt;/button&gt;</span></pre>
-          <p style="font-size:14px;color:#c9c6d8">Choose your source files and Cueframe searches them in the browser. It drafts a patch only when the label on screen matches exactly once.</p>
+          <p style="font-size:14px;color:#c9c6d8">Cueframe searches the files you pick, in your browser. It drafts a patch only when the label on screen matches exactly once.</p>
         </div>
         <div class="panel" role="tabpanel" id="p-pr" aria-labelledby="t-pr" hidden>
           <div class="ptop"><span>Terminal, in your checkout</span><button class="copy" data-copy="hcmd">Copy command</button></div>
 <pre id="hcmd">node ~/Downloads/cueframe-pr.mjs ~/Downloads/cueframe.patch</pre>
-          <p style="font-size:14px;color:#c9c6d8">This checks the diff locally. Rerun with <code>--publish</code> to create a branch and open a pull request after you confirm the destination. It never merges.</p>
+          <p style="font-size:14px;color:#c9c6d8">Checks the diff locally. Add <code>--publish</code> to open a pull request after you confirm the destination. It never merges.</p>
         </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="band" style="padding-top:0" aria-labelledby="role-t">
-  <div class="wrap">
-    <div class="head"><h2 id="role-t">Who uses Cueframe</h2></div>
-    <div class="roles" role="group" aria-label="Choose a role" id="roles">
-      <button aria-pressed="true" data-r="0">Designers</button>
-      <button aria-pressed="false" data-r="1">Product leads</button>
-      <button aria-pressed="false" data-r="2">Developers</button>
-    </div>
-    <div class="role" aria-live="polite">
-      <div>
-        <h3 id="rh">Check the build against the design, out loud</h3>
-        <ul id="rl"></ul>
-      </div>
-      <div class="quote">
-        <span class="q" id="rq"></span>
-        <span class="arrow">becomes</span>
-        <span class="out" id="ro" tabindex="0"></span>
       </div>
     </div>
   </div>
@@ -264,14 +242,12 @@
 
 <section class="band" style="padding-top:0" aria-labelledby="cmp-t">
   <div class="wrap">
-    <div class="head c"><h2 id="cmp-t">A video shows the problem. Cueframe also writes down the fix.</h2></div>
+    <div class="head c"><h2 id="cmp-t">Compared with a recording</h2></div>
     <div class="cmp">
-      <div class="crow hd"><span></span><span>Screen recording and a message</span><span>Cueframe review</span></div>
-      <div class="crow"><b>Where each note points</b><span class="them">“Around the middle of the video”</span><span class="us">The exact second and frame</span></div>
-      <div class="crow"><b>What the developer reads</b><span class="them">The whole recording, again</span><span class="us">One line per request</span></div>
+      <div class="crow hd"><span></span><span>Recording and a message</span><span>Cueframe</span></div>
+      <div class="crow"><b>Where each note points</b><span class="them">Somewhere in the video</span><span class="us">The exact second and frame</span></div>
+      <div class="crow"><b>What the developer reads</b><span class="them">The whole recording</span><span class="us">One line per request</span></div>
       <div class="crow"><b>Wording changes</b><span class="them">Retyped by hand</span><span class="us">A Git patch for a unique match</span></div>
-      <div class="crow"><b>Hand-off</b><span class="them">A link in chat</span><span class="us">Markdown, issue draft or pull request script</span></div>
-      <div class="crow"><b>Setup</b><span class="them">An extension or an account</span><span class="us">One browser tab</span></div>
     </div>
   </div>
 </section>
@@ -301,24 +277,20 @@
   <div class="wrap">
     <div class="head c"><h2 id="faq-t">Questions</h2></div>
     <div class="faq">
-      <details><summary>Is it free?</summary><p>Yes. Analysis is limited to 3 a day for your network and 24 a day for everyone. Record only and local notes have no limit.</p></details>
-      <details><summary>Where does my recording go?</summary><p>With Record only, nowhere: it stays in the tab. With Record and analyze, it goes through Cueframe’s server to OpenAI, which is asked to delete it right after.</p></details>
-      <details><summary>Which browsers work?</summary><p>Recording needs desktop Chrome or Edge. On any device you can open an existing MP4, WebM or MOV file.</p></details>
-      <details><summary>Does it change my code?</summary><p>No. It drafts a patch you download and read. The pull request script runs only on your machine and never merges.</p></details>
-      <details><summary>How long can a clip be?</summary><p>Up to 60 seconds and 4 MB for analysis. Short clips with one request every few seconds work best.</p></details>
+      <details><summary>Is it free?</summary><p>Yes. Recording and your own notes have no limit. Analysis is limited to 3 clips a day per network and 24 a day across all users.</p></details>
+      <details><summary>Which browsers work?</summary><p>Recording needs desktop Chrome or Edge. Any device can open an MP4, WebM or MOV file.</p></details>
+      <details><summary>How long can a clip be?</summary><p>Up to 60 seconds and 4 MB for analysis.</p></details>
       <details><summary>What can become a patch?</summary><p>A text change, when the words on screen appear exactly once in the source files you choose.</p></details>
-      <details><summary>Does it post to GitHub?</summary><p>No. It opens an issue draft in your browser, and you decide whether to submit it.</p></details>
-      <details><summary>Can I see the code?</summary><p>Yes, the source is public on <a href="https://github.com/tahmidbintaslim/cueframe">GitHub</a>.</p></details>
     </div>
   </div>
 </section>
 
 <section class="band close" aria-labelledby="cl-t">
   <div class="wrap">
-    <h2 id="cl-t">Try it on the sample checkout</h2>
-    <p>Play the 26-second sample, see the checklist it makes, then record your own.</p>
+    <h2 id="cl-t">Try it on the sample</h2>
+    <p>It takes 26 seconds. Then record your own.</p>
     <div class="actions">
-      <a class="btn pri" href="#review">Play the sample review</a>
+      <a class="btn pri" href="#review">Try the sample</a>
       <a class="btn sec" href="https://github.com/tahmidbintaslim/cueframe">View on GitHub</a>
     </div>
   </div>
