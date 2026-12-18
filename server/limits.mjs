@@ -2,7 +2,7 @@ import { createHmac } from 'node:crypto';
 import { get, put } from '@vercel/blob';
 
 // Daily allowance: accepted analyses across the whole service, and per network address.
-export const DAILY_TOTAL = 100;
+export const DAILY_TOTAL = 24;
 export const DAILY_PER_VISITOR = 3;
 
 // A single daily record keeps quotas consistent across serverless instances.
