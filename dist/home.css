@@ -16,10 +16,8 @@
 .v4 .hero .intro{text-align:center;display:grid;justify-items:center;max-width:1120px}
 .v4 .badge{display:inline-flex;align-items:center;gap:8px;margin-bottom:28px;padding:6px 14px 6px 8px;border:1px solid var(--line2);border-radius:999px;font-size:14px;color:var(--muted);background:rgb(255 255 255/.03)}
 .v4 .badge b{background:var(--acc-fill);color:#fff;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:600}
-.v4 .hero h1{font-size:clamp(40px,7vw,84px)}
-.v4 .swap{display:inline-grid;vertical-align:bottom;text-align:left}
-.v4 .swap span{grid-area:1/1;transition:opacity .35s,transform .35s,filter .35s;white-space:nowrap;color:var(--cue)}
-.v4 .swap span:not(.on){opacity:0;transform:translateY(.3em);filter:blur(6px)}
+.v4 .hero h1{font-size:clamp(34px,5.4vw,62px);max-width:20ch;text-wrap:balance}
+.v4 .hero h1 .hl{color:var(--cue)}
 .v4 .hero .lede{max-width:640px;margin:26px 0 36px;font-size:clamp(17px,1.6vw,20px);color:#c3bfd4}
 .v4 .actions{display:flex;flex-wrap:wrap;gap:12px}
 .v4 .hero .actions{justify-content:center}
@@ -106,17 +104,6 @@
 .v4 .roles{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--raise);border:1px solid var(--line);flex-wrap:wrap}
 .v4 .roles button{min-height:44px;padding:0 20px;border-radius:999px;border:0;background:transparent;cursor:pointer;font-weight:500;color:var(--muted)}
 .v4 .roles button[aria-pressed=true]{background:#f5f5f8;color:#07070b}
-.v4 .role{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-top:32px;align-items:center}
-@media(max-width:860px){.v4 .role{grid-template-columns:minmax(0,1fr)}
-}
-.v4 .role h3{font-size:clamp(24px,3vw,34px);letter-spacing:-.03em}
-.v4 .role ul{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:12px;color:#c3bfd4}
-.v4 .role li{display:flex;gap:10px}
-.v4 .role li svg{flex:none;margin-top:4px;color:var(--acc)}
-.v4 .quote{background:var(--raise);border:1px solid var(--line);border-radius:22px;padding:28px;display:grid;gap:14px}
-.v4 .quote .q{font-size:21px;font-weight:550;line-height:1.35;letter-spacing:-.01em}
-.v4 .quote .arrow{font:12px "Roboto Mono",monospace;color:#8a86a0}
-.v4 .quote .out{font:14px/1.6 "Roboto Mono",monospace;background:var(--screen);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;color:var(--cue)}
 .v4 .cmp{display:grid;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--raise)}
 .v4 .crow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center;padding:18px 24px;border-top:1px solid var(--line)}
 .v4 .crow.hd{border:0;font:500 13px "Roboto Mono",monospace;color:#8a86a0;background:var(--raise2)}
@@ -192,6 +179,6 @@
 .v4 .hero .wrap {grid-template-columns:minmax(0,1fr)}
 .v4 .hero .intro {min-width:0;width:100%}
 @media(max-width:360px) {
-  .v4 .hero h1 {font-size:34px}
+  .v4 .hero h1 {font-size:30px}
   .v4 .hero .lede {font-size:16px}
 }
