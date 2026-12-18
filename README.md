@@ -43,6 +43,12 @@ The examples work offline. For live analysis, set `OPENAI_API_KEY` in the server
 
 Edit page content in `site/*.html` and shared navigation, metadata and footer in `site/build.mjs`. Run `npm run build` and commit the generated pages and sitemap in `dist/`. Other assets live directly in `dist/`.
 
+## Community
+
+[Ask a question or share an idea](https://github.com/tahmidbintaslim/cueframe/discussions) · [Report a bug](https://github.com/tahmidbintaslim/cueframe/issues/new/choose) · [Contribute](CONTRIBUTING.md) · [Report a security issue privately](SECURITY.md)
+
+If Cueframe helps you, [support development](https://buymeacoffee.com/09071998). Sponsoring is optional and doesn't affect feature access or support priority.
+
 ## Architecture
 
 ![Cueframe architecture](docs/architecture.svg)

@@ -1,0 +1,21 @@
+name: Feature request
+description: Propose a specific improvement to Cueframe
+title: "Feature: "
+body:
+  - type: markdown
+    attributes:
+      value: For early ideas or questions, start a Discussion. This issue is public, so use synthetic examples.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Explain the workflow and where you get stuck today.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would make that easier?
+      description: Describe the outcome and any alternatives you tried.
+    validations:
+      required: true
