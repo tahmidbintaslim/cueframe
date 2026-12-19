@@ -43,12 +43,12 @@
     <div class="intro">
       <a class="badge" href="https://www.producthunt.com/posts/cueframe"><b>New</b> Cueframe on Product Hunt</a>
       <h1>Talk through your screen.<br><span class="hl">Get a checklist, an issue draft and a Git patch.</span></h1>
-      <p class="lede">Record your screen and say what should change. Each request lands on a list with its timestamp and frame. Wording changes get a Git patch.</p>
+      <p class="lede">Record your screen and say out loud what should change. Cueframe turns each request into a checklist item, pinned to the moment you said it. For a simple wording change, it can draft the Git patch too.</p>
       <div class="actions">
         <a class="btn pri" href="#review" id="heroPlay">Try the sample</a>
         <button class="btn sec" id="heroRecord">Record your screen</button>
       </div>
-      <p class="fine">Free. No signup. Recording needs desktop Chrome or Edge.</p>
+      <p class="fine">Free, with no signup. Recording works in Chrome or Edge on a computer.</p>
     </div>
 
     <figure class="demo s0" id="hdemo" aria-label="Demo: a reviewer points at the Place order button and asks for new wording" style="margin:0">
@@ -60,7 +60,7 @@
       <div class="stage">
         <div class="shop">
           <div class="say"><small>You, at 0:19</small>“This button should say Continue to payment.”</div>
-          <h4>Wavefold · Checkout</h4>
+          <p class="h4">Wavefold · Checkout</p>
           <div class="row"><span>Arc Headphones<br><small style="color:#5e5b71">Silver · Qty 1</small></span><span>$249.00</span></div>
           <div class="opt sel"><span>Standard</span><span>Free</span></div>
           <div class="opt"><span>Express</span><span>$12.00</span></div>
@@ -73,13 +73,13 @@
         </div>
         <div class="side">
           <div class="card">
-            <h5>Checklist</h5>
+            <p class="h5">Checklist</p>
             <div class="item"><span class="ts">0:03</span><span>Show the delivery date next to Express</span></div>
             <div class="item"><span class="ts">0:10</span><span>Make the total update when shipping changes</span></div>
             <div class="item new"><span class="ts">0:19</span><span>Rename “Place order” to “Continue to payment”</span></div>
           </div>
           <div class="card">
-            <h5>Patch for 0:19</h5>
+            <p class="h5">Patch for 0:19</p>
             <div class="diff"><span class="f">src/checkout.html</span>
 <span class="d">- &lt;button&gt;Place order&lt;/button&gt;</span>
 <span class="a">+ &lt;button&gt;Continue to payment&lt;/button&gt;</span></div>
@@ -102,7 +102,7 @@
   </div>
 </header>
 </div>
-<div class="v4 try wrap"><div class="head c"><h2 id="try-t">Try it here</h2><p class="lede">This is the real workspace with a sample loaded. Press play.</p></div></div>
+<div class="v4 try wrap"><div class="head c"><h2 id="try-t">Try it here</h2><p class="lede">This is the real workspace, with a sample review already loaded. Press play to see how it works.</p></div></div>
 <main class="wrap">
   <section data-clarity-mask="true" id="review" tabindex="-1" aria-labelledby="title">
   <div class="heading">
@@ -184,20 +184,20 @@
   <div class="wrap">
     <div class="head c"><h2 id="how-t">How it works</h2></div>
     <div class="steps">
-      <article class="step"><span class="n">Record</span><h3>Point and talk</h3><p>Share a tab and say what should change.</p></article>
-      <article class="step"><span class="n">Review</span><h3>Get the checklist</h3><p>One item per request, with its timestamp, your words and the frame.</p></article>
-      <article class="step"><span class="n">Hand off</span><h3>Send it</h3><p>Markdown, a GitHub issue draft, or a Git patch for a wording change.</p></article>
+      <article class="step"><span class="n">Record</span><h3>Point and talk</h3><p>Share a tab, point at things and say what you’d change, the way you would on a call.</p></article>
+      <article class="step"><span class="n">Review</span><h3>Get the checklist</h3><p>Each request becomes one item, with the moment you said it, your own words and a snapshot of the screen.</p></article>
+      <article class="step"><span class="n">Hand off</span><h3>Send it</h3><p>Copy the list as Markdown, open a GitHub issue that’s already filled in, or take a Git patch when the change is only wording.</p></article>
     </div>
   </div>
 </section>
 
 <section class="band" id="outputs" aria-labelledby="out-t" style="padding-top:0">
   <div class="wrap">
-    <div class="head"><h2 id="out-t">Four ways to send it</h2><p class="lede">Nothing is posted or merged for you.</p></div>
+    <div class="head"><h2 id="out-t">Four ways to send it</h2><p class="lede">Cueframe gets each one ready. You decide what gets posted or merged.</p></div>
     <div class="tabs">
       <div role="tablist" aria-label="Outputs" id="tl">
         <button role="tab" id="t-md" aria-controls="p-md" aria-selected="true"><b>Markdown checklist</b><span>Paste it into a ticket, a doc or chat.</span></button>
-        <button role="tab" id="t-is" aria-controls="p-is" aria-selected="false" tabindex="-1"><b>GitHub issue draft</b><span>A filled-in draft. You press submit.</span></button>
+        <button role="tab" id="t-is" aria-controls="p-is" aria-selected="false" tabindex="-1"><b>GitHub issue draft</b><span>Opens on GitHub already filled in. You press submit.</span></button>
         <button role="tab" id="t-pa" aria-controls="p-pa" aria-selected="false" tabindex="-1"><b>Git patch</b><span>For a label that appears once in your code.</span></button>
         <button role="tab" id="t-pr" aria-controls="p-pr" aria-selected="false" tabindex="-1"><b>Pull request script</b><span>Runs on your machine with GitHub CLI.</span></button>
       </div>
@@ -277,10 +277,10 @@
   <div class="wrap">
     <div class="head c"><h2 id="faq-t">Questions</h2></div>
     <div class="faq">
-      <details><summary>Is it free?</summary><p>Yes. Recording and your own notes have no limit. Analysis is limited to 3 clips a day per network and 24 a day across all users.</p></details>
-      <details><summary>Which browsers work?</summary><p>Recording needs desktop Chrome or Edge. Any device can open an MP4, WebM or MOV file.</p></details>
-      <details><summary>How long can a clip be?</summary><p>Up to 60 seconds and 4 MB for analysis.</p></details>
-      <details><summary>What can become a patch?</summary><p>A text change, when the words on screen appear exactly once in the source files you choose.</p></details>
+      <details><summary>Is it free?</summary><p>Yes, and you don’t need an account. You can record and add your own notes as often as you like. To keep it free, the AI analysis that builds the checklist for you is capped at 3 clips a day for you and anyone on your Wi-Fi, and 24 a day across all visitors. The count starts fresh every day.</p></details>
+      <details><summary>Which browsers work?</summary><p>To record your screen, use Chrome or Edge on a computer. In other browsers, or on a phone, you can still open a video you already have (MP4, WebM or MOV) and add your notes to it.</p></details>
+      <details><summary>How long can a clip be?</summary><p>The AI analysis takes clips up to 60 seconds and 4 MB, and the built-in recorder stops at 55 seconds to keep you inside that. Longer videos still open, and you can add notes to them yourself.</p></details>
+      <details><summary>When do I get a Git patch?</summary><p>When the change is only wording, like renaming a button. You choose the files from your project, and Cueframe looks for the text you pointed at. If it appears in exactly one place, you get a patch that swaps it. Anything else stays on the checklist for a developer.</p></details>
     </div>
   </div>
 </section>
@@ -288,7 +288,7 @@
 <section class="band close" aria-labelledby="cl-t">
   <div class="wrap">
     <h2 id="cl-t">Try it on the sample</h2>
-    <p>It takes 26 seconds. Then record your own.</p>
+    <p>The sample takes 26 seconds. After that, record one of your own.</p>
     <div class="actions">
       <a class="btn pri" href="#review">Try the sample</a>
       <a class="btn sec" href="https://github.com/tahmidbintaslim/cueframe">View on GitHub</a>
@@ -366,7 +366,7 @@
       <label class="mix"><input type="checkbox" id="tabAudio"> Include shared audio if available</label>
       <p class="terms" id="terms">With <b>Record &amp; analyze</b>, stopping or reaching the limit sends your screen and sound to OpenAI for review. Record only what you have permission to share. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></p>
       <div class="record-actions"><button class="primary" id="recordAI" aria-describedby="terms">Record &amp; analyze</button><button class="outlined" id="recordLocal">Record only</button></div>
-      <small id="recLimits">Up to 55 seconds. Free analysis is limited to 3 a day for your network and 24 a day for everyone.</small>
+      <small id="recLimits">Recording stops at 55 seconds. Free analysis is capped at 3 clips a day for you and anyone on your Wi-Fi, and 24 a day across all visitors.</small>
     </div>
     <p id="recordError" role="alert" hidden></p>
     <button id="retryRecorder" class="outlined" hidden>Check again</button>
