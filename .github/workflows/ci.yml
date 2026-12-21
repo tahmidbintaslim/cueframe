@@ -30,8 +30,6 @@ jobs:
     # in headless Chromium against the local preview server. No OpenAI calls.
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      QA_DIR: ${{ runner.temp }}/cueframe-qa
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -39,6 +37,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts
+      # The runner context isn't available in job-level env, so set the evidence folder here.
+      - run: echo "QA_DIR=$RUNNER_TEMP/cueframe-qa" >> "$GITHUB_ENV"
       - run: npx playwright install --with-deps chromium
       - name: Install ffmpeg for the recording test
         run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
