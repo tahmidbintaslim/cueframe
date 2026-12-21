@@ -34,7 +34,7 @@
 @media(max-width:680px){.v4 .stage{grid-template-columns:minmax(0,1fr)}
 }
 .v4 .shop{position:relative;background:#fff;color:#1b1a27;border-radius:12px;padding:20px 20px 100px;overflow:hidden}
-.v4 .shop h4{margin:0 0 14px;font-size:15px}
+.v4 .shop .h4{margin:0 0 14px;font-size:15px;font-weight:700}
 .v4 .row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #eceaf2;font-size:14px}
 .v4 .opt{display:flex;justify-content:space-between;margin-top:8px;padding:10px 12px;border:1px solid #e4e2ec;border-radius:9px;font-size:14px}
 .v4 .opt.sel{border-color:#5138cf;background:#f6f4ff}
@@ -51,7 +51,7 @@
 .v4 .say small{display:block;color:var(--cue);font-size:12px;margin-bottom:2px}
 .v4 .side{display:grid;gap:12px;align-content:start}
 .v4 .card{background:#181722;border:1px solid var(--line);border-radius:12px;padding:12px}
-.v4 .card h5{margin:0 0 8px;font:500 12px "Roboto Mono",monospace;color:#8a86a0}
+.v4 .card .h5{margin:0 0 8px;font:500 12px "Roboto Mono",monospace;color:#8a86a0}
 .v4 .item{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:start;font-size:13px;padding:8px;border-radius:9px;transition:background .3s,opacity .3s}
 .v4 .item .ts{font-family:"Roboto Mono",monospace;font-size:12px;background:#2a2838;border-radius:6px;padding:2px 6px;color:var(--cue)}
 .v4 .item.new{opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s}
