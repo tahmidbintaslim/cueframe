@@ -1,19 +1,29 @@
 <main class="wrap">
   <header id="welcome">
-    <h1>See what <span>“change this”</span> means.</h1>
-    <p>Record your screen and say what to change. Each request becomes a checklist item you can replay.</p>
+    <div class="intro-copy">
+      <h1>From screen<br>to <em>checklist.</em></h1>
+      <p>Record your screen and talk through a design. Replay each request directly from your checklist.</p>
+      <div class="hero-actions">
+        <button id="record" class="primary"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/></svg>Record a review</button>
+        <button id="watch"><svg aria-hidden="true"><use href="/icons.svg#play"/></svg>Watch demo</button>
+      </div>
+    </div>
+    <div id="showcase">
+      <a href="/#demo" aria-label="Watch the Cueframe demo"><img width="1344" height="810" src="/feedback.webp" alt="Reviewing the Continue button on Wavefold"></a>
+    </div>
   </header>
   <section data-clarity-mask="true" id="review" tabindex="-1" aria-labelledby="title">
   <div class="heading">
     <div class="review-heading">
       <div class="title-line">
+        <svg class="workspace-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></svg>
         <h2 id="title">Checkout walkthrough</h2>
         <span id="sample">Sample · 26s</span>
       </div>
       <p id="intro"><button id="jump"><svg aria-hidden="true"><use href="/icons.svg#play"/></svg>Play <span id="jumpTime">00:10</span></button></p>
     </div>
     <div class="next">
-      <a href="/?sample=ceramics" id="switch">Next sample</a>
+      <a href="/?sample=ceramics#review" id="switch">Next sample</a>
       <button id="preview" class="primary" disabled>Preview fix <span aria-hidden="true">→</span></button>
     </div>
     <div id="myClip" hidden><a id="saveClip" download>Save video</a>
@@ -80,20 +90,20 @@
   <section class="questions" id="faq" aria-labelledby="faq-t">
     <h2 id="faq-t">About screen reviews</h2>
     <details id="how">
-      <summary>How do I record a review?</summary>
-      <p>In desktop Chrome or Edge, choose <strong>Record your own</strong>. Share a tab or window, allow microphone access and point to each change as you describe it.</p>
+      <summary><!-- icon:Mic -->How do I record a review?</summary>
+      <p>In desktop Chrome or Edge, choose <strong>Record a review</strong>. Share a tab or window, allow microphone access and point to each change as you describe it.</p>
       <p>On a phone, open an existing recording. <a href="/device">Check your microphone</a></p>
     </details>
     <details id="privacy">
-      <summary>Where does my recording go?</summary>
+      <summary><!-- icon:ShieldCheck -->Where does my recording go?</summary>
       <p><strong>Record only</strong> keeps the clip in this tab. <strong>Record &amp; analyze</strong> sends it to OpenAI through Cueframe when you stop. <a href="/privacy">Privacy details</a></p>
     </details>
     <details>
-      <summary>How much can I record for free?</summary>
+      <summary><!-- icon:Timer -->How much can I record for free?</summary>
       <p>Record for up to 55 seconds or open an MP4 with audio up to 60 seconds and 4 MB. Analysis is limited to 3 clips per network and 24 across the site each day. <a href="/docs#limits">All limits</a></p>
     </details>
     <details id="outputs">
-      <summary>What can I send to a developer?</summary>
+      <summary><!-- icon:CodeXml -->What can I send to a developer?</summary>
       <p>Share the checklist or draft a GitHub issue. For a wording change, Cueframe can prepare a patch when the original text appears once in the files you select. <a href="/github">GitHub guide</a></p>
     <div class="tabs">
       <div role="tablist" aria-label="Outputs" id="tl">
@@ -241,7 +251,7 @@
   <p>Choose a timestamp to hear the original request. Use View frame to see the part of the screen the reviewer meant. Check the highlight before you make a change.</p>
   <p><a href="/cueframe-demo.mp4">Watch the 47-second demo</a> · <a href="/docs" target="_blank" rel="noopener">Read the docs</a></p>
   <p>Pause and type a note below the player to capture another change. Check off finished work, then copy the list to share it.</p>
-  <p>Choose Record your own to talk through a change. Record &amp; analyze sends the clip when you stop. Record only keeps it on this device. You can also open a narrated MP4. For a text change, select source files to find the original label. Check the proposed edit and download a Git patch. You can also try the interactive checkout in the first sample.</p>
+  <p>Choose Record a review to talk through a change. Record &amp; analyze sends the clip when you stop. Record only keeps it on this device. You can also open a narrated MP4. For a text change, select source files to find the original label. Check the proposed edit and download a Git patch. You can also try the interactive checkout in the first sample.</p>
 </dialog>
 <dialog data-clarity-mask="true" id="editor" aria-labelledby="editor-title">
   <form id="edit-form">

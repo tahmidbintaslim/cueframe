@@ -1,4 +1,9 @@
-import {readFile,writeFile} from 'node:fs/promises';
+import {readFile,writeFile,copyFile} from 'node:fs/promises';
+import {createElement} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {Mic, ShieldCheck, Timer, CodeXml} from 'lucide-react';
+
+const icons={Mic, ShieldCheck, Timer, CodeXml};
 
 // Clarity only on production builds with a valid id; otherwise no tag at all.
 const clarityId=process.env.VERCEL_ENV==='production' && /^[a-z0-9]+$/i.test(process.env.CLARITY_PROJECT_ID||'') ? process.env.CLARITY_PROJECT_ID : '';
@@ -24,7 +29,8 @@ for(const key of ['workspace',...files]){
  const app=key==='workspace';
  const [title,description]=titles[key];
  const nav=[['/','Workspace'],['/examples','Examples'],['/docs','Docs'],['/privacy','Privacy']];
- const body=await readFile(new URL(key+'.html',import.meta.url),'utf8');
+ const body=(await readFile(new URL(key+'.html',import.meta.url),'utf8'))
+   .replace(/<!-- icon:(\w+) -->/g,(_,name)=>renderToStaticMarkup(createElement(icons[name],{'aria-hidden':true})));
  const html=`<!doctype html>
 <html lang="en">
 <head>
@@ -44,8 +50,8 @@ for(const key of ['workspace',...files]){
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#07070b">
   <link rel="icon" href="/mark.svg">
-  <link rel="stylesheet" href="/style.css">
-  ${app?'<link rel="stylesheet" href="/review.css"><script defer src="/wave.js"></script><script defer src="/home.js"></script><script type="module" src="/app.js"></script>':''}
+  <link rel="stylesheet" href="/style.css">${app?'\n  <link rel="preload" as="font" href="/inter.woff2" type="font/woff2" crossorigin><link rel="preload" as="image" href="/feedback.webp">':''}
+  ${app?'<link rel="stylesheet" href="/review.css"><script defer src="/wave.js"></script><script defer src="/home.js"></script><script type="module" src="/app.js"></script><script type="module" src="/showcase.js"></script>':''}
   <link rel="stylesheet" href="/site.css">${app?'\n  <link rel="stylesheet" href="/home.css">':''}
   <script defer src="/site.js"></script>${clarity}${app?ld:''}
 </head>
@@ -55,10 +61,9 @@ for(const key of ['workspace',...files]){
   <nav class="wrap" aria-label="Main navigation">
     ${brand}
     <div class="site-pages" id="pages">${nav.filter(([u])=>!app||u!=='/').map(([u,t])=>link(u,t,key)).join('')}<a class="mobile-only" href="/#demo">Watch demo · 47s</a><a class="mobile-only" href="/features">Features</a><a class="mobile-only" href="/help">Help</a></div>
-    ${app?`<button id="watch">${film}</button>
-    <button id="help" title="How it works" aria-label="How it works"><svg><use href="/icons.svg#circle-help"/></svg></button>
+    ${app?`<button id="help" title="How it works" aria-label="How it works"><svg><use href="/icons.svg#circle-help"/></svg></button>
     <button id="open" class="outlined"><svg><use href="/icons.svg#file-video"/></svg>Open recording</button>
-    <button id="record" class="primary"><span aria-hidden="true"></span>Record your own</button>
+    <a id="trySample" href="#review">Try sample <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M6 19h13V6"/></svg></a>
     <input type="file" hidden id="file" accept="video/mp4,video/webm,video/quicktime">`:
     `<a class="film-link" href="/#demo">${film}</a><a class="cta" href="/">Open workspace</a>`}
     <button id="nav-toggle" aria-controls="pages" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
@@ -84,3 +89,13 @@ await writeFile(new URL('../dist/sitemap.xml',import.meta.url),'<?xml version="1
 const {build}=await import('esbuild');
 await build({entryPoints:['site/package-recording.mjs'],outfile:'dist/package-recording.js',bundle:true,
   platform:'browser',format:'esm',minify:true,legalComments:'inline',target:'es2022'});
+
+await build({entryPoints:['site/showcase.jsx'],outfile:'dist/showcase.js',bundle:true,
+  platform:'browser',format:'esm',minify:true,legalComments:'inline',target:'es2022'});
+for (const [dir,file,name] of [
+  ['@fontsource-variable/inter','inter-latin-wght-normal','inter'],
+  ['@fontsource/instrument-serif','instrument-serif-latin-400-italic','instrument']
+]){
+  await copyFile(`node_modules/${dir}/files/${file}.woff2`,`dist/${name}.woff2`);
+  await copyFile(`node_modules/${dir}/LICENSE`,`dist/${name}-license.txt`);
+}

@@ -18,7 +18,8 @@
   <meta name="theme-color" content="#07070b">
   <link rel="icon" href="/mark.svg">
   <link rel="stylesheet" href="/style.css">
-  <link rel="stylesheet" href="/review.css"><script defer src="/wave.js"></script><script defer src="/home.js"></script><script type="module" src="/app.js"></script>
+  <link rel="preload" as="font" href="/inter.woff2" type="font/woff2" crossorigin><link rel="preload" as="image" href="/feedback.webp">
+  <link rel="stylesheet" href="/review.css"><script defer src="/wave.js"></script><script defer src="/home.js"></script><script type="module" src="/app.js"></script><script type="module" src="/showcase.js"></script>
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/home.css">
   <script defer src="/site.js"></script>
@@ -30,30 +31,39 @@
   <nav class="wrap" aria-label="Main navigation">
     <a href="/" class="brand" aria-label="Cueframe"><img src="/mark.svg" width="34" height="34" alt="">Cueframe</a>
     <div class="site-pages" id="pages"><a href="/examples">Examples</a><a href="/docs">Docs</a><a href="/privacy">Privacy</a><a class="mobile-only" href="/#demo">Watch demo · 47s</a><a class="mobile-only" href="/features">Features</a><a class="mobile-only" href="/help">Help</a></div>
-    <button id="watch"><svg aria-hidden="true"><use href="/icons.svg#play"/></svg>Watch demo · 47s</button>
     <button id="help" title="How it works" aria-label="How it works"><svg><use href="/icons.svg#circle-help"/></svg></button>
     <button id="open" class="outlined"><svg><use href="/icons.svg#file-video"/></svg>Open recording</button>
-    <button id="record" class="primary"><span aria-hidden="true"></span>Record your own</button>
+    <a id="trySample" href="#review">Try sample <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M6 19h13V6"/></svg></a>
     <input type="file" hidden id="file" accept="video/mp4,video/webm,video/quicktime">
     <button id="nav-toggle" aria-controls="pages" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
   </nav>
 </header>
 <main class="wrap">
   <header id="welcome">
-    <h1>See what <span>“change this”</span> means.</h1>
-    <p>Record your screen and say what to change. Each request becomes a checklist item you can replay.</p>
+    <div class="intro-copy">
+      <h1>From screen<br>to <em>checklist.</em></h1>
+      <p>Record your screen and talk through a design. Replay each request directly from your checklist.</p>
+      <div class="hero-actions">
+        <button id="record" class="primary"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/></svg>Record a review</button>
+        <button id="watch"><svg aria-hidden="true"><use href="/icons.svg#play"/></svg>Watch demo</button>
+      </div>
+    </div>
+    <div id="showcase">
+      <a href="/#demo" aria-label="Watch the Cueframe demo"><img width="1344" height="810" src="/feedback.webp" alt="Reviewing the Continue button on Wavefold"></a>
+    </div>
   </header>
   <section data-clarity-mask="true" id="review" tabindex="-1" aria-labelledby="title">
   <div class="heading">
     <div class="review-heading">
       <div class="title-line">
+        <svg class="workspace-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></svg>
         <h2 id="title">Checkout walkthrough</h2>
         <span id="sample">Sample · 26s</span>
       </div>
       <p id="intro"><button id="jump"><svg aria-hidden="true"><use href="/icons.svg#play"/></svg>Play <span id="jumpTime">00:10</span></button></p>
     </div>
     <div class="next">
-      <a href="/?sample=ceramics" id="switch">Next sample</a>
+      <a href="/?sample=ceramics#review" id="switch">Next sample</a>
       <button id="preview" class="primary" disabled>Preview fix <span aria-hidden="true">→</span></button>
     </div>
     <div id="myClip" hidden><a id="saveClip" download>Save video</a>
@@ -120,20 +130,20 @@
   <section class="questions" id="faq" aria-labelledby="faq-t">
     <h2 id="faq-t">About screen reviews</h2>
     <details id="how">
-      <summary>How do I record a review?</summary>
-      <p>In desktop Chrome or Edge, choose <strong>Record your own</strong>. Share a tab or window, allow microphone access and point to each change as you describe it.</p>
+      <summary><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-mic" aria-hidden="true"><path d="M12 19v3"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><rect x="9" y="2" width="6" height="13" rx="3"></rect></svg>How do I record a review?</summary>
+      <p>In desktop Chrome or Edge, choose <strong>Record a review</strong>. Share a tab or window, allow microphone access and point to each change as you describe it.</p>
       <p>On a phone, open an existing recording. <a href="/device">Check your microphone</a></p>
     </details>
     <details id="privacy">
-      <summary>Where does my recording go?</summary>
+      <summary><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shield-check" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>Where does my recording go?</summary>
       <p><strong>Record only</strong> keeps the clip in this tab. <strong>Record &amp; analyze</strong> sends it to OpenAI through Cueframe when you stop. <a href="/privacy">Privacy details</a></p>
     </details>
     <details>
-      <summary>How much can I record for free?</summary>
+      <summary><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-timer" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"></line><line x1="12" x2="15" y1="14" y2="11"></line><circle cx="12" cy="14" r="8"></circle></svg>How much can I record for free?</summary>
       <p>Record for up to 55 seconds or open an MP4 with audio up to 60 seconds and 4 MB. Analysis is limited to 3 clips per network and 24 across the site each day. <a href="/docs#limits">All limits</a></p>
     </details>
     <details id="outputs">
-      <summary>What can I send to a developer?</summary>
+      <summary><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-code-xml lucide-code-2" aria-hidden="true"><path d="m18 16 4-4-4-4"></path><path d="m6 8-4 4 4 4"></path><path d="m14.5 4-5 16"></path></svg>What can I send to a developer?</summary>
       <p>Share the checklist or draft a GitHub issue. For a wording change, Cueframe can prepare a patch when the original text appears once in the files you select. <a href="/github">GitHub guide</a></p>
     <div class="tabs">
       <div role="tablist" aria-label="Outputs" id="tl">
@@ -281,7 +291,7 @@
   <p>Choose a timestamp to hear the original request. Use View frame to see the part of the screen the reviewer meant. Check the highlight before you make a change.</p>
   <p><a href="/cueframe-demo.mp4">Watch the 47-second demo</a> · <a href="/docs" target="_blank" rel="noopener">Read the docs</a></p>
   <p>Pause and type a note below the player to capture another change. Check off finished work, then copy the list to share it.</p>
-  <p>Choose Record your own to talk through a change. Record &amp; analyze sends the clip when you stop. Record only keeps it on this device. You can also open a narrated MP4. For a text change, select source files to find the original label. Check the proposed edit and download a Git patch. You can also try the interactive checkout in the first sample.</p>
+  <p>Choose Record a review to talk through a change. Record &amp; analyze sends the clip when you stop. Record only keeps it on this device. You can also open a narrated MP4. For a text change, select source files to find the original label. Check the proposed edit and download a Git patch. You can also try the interactive checkout in the first sample.</p>
 </dialog>
 <dialog data-clarity-mask="true" id="editor" aria-labelledby="editor-title">
   <form id="edit-form">

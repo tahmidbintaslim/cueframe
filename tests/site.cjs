@@ -24,7 +24,8 @@ const site=process.env.CUEFRAME_URL||'http://127.0.0.1:3000';
    assert(await page.locator('#nav-toggle').evaluate(el=>!el.offsetWidth || el.getBoundingClientRect().right<=el.parentElement.getBoundingClientRect().right),'Menu outside header at '+width);
    assert(overflow<=0,name+' '+width+' scrolls '+overflow);
    if(!name){
-    assert(await page.locator('#video').evaluate(el=>el.getBoundingClientRect().top<innerHeight),'Sample below the fold at '+width);
+    assert(await page.locator('#feedbackClip').evaluate(el=>el.getBoundingClientRect().top<innerHeight),'Homepage video below the fold at '+width);
+    assert(await page.locator('#watch').isVisible(),'Demo button hidden at '+width);
    }
    if(width===1440 || width===390) await page.screenshot({path:'/tmp/cs-'+(name||'app')+'-'+width+'.png',fullPage:true});
   }
@@ -33,6 +34,17 @@ const site=process.env.CUEFRAME_URL||'http://127.0.0.1:3000';
   await page.keyboard.press('Escape');
   assert(await page.locator('#pages').isHidden());
  }
+ // Visitors can hear the request, scrub to the result, then open the editor.
+ await page.goto(site+'/');
+ await page.locator('.clip-play').click();
+ await page.waitForFunction(()=>document.querySelector('#feedbackClip').currentTime>0.1);
+ await page.locator('.clip-play').click();
+ await page.getByRole('button',{name:'Mute example'}).click();
+ assert(await page.locator('#feedbackClip').evaluate(el=>el.muted && el.paused));
+ await page.getByRole('slider',{name:'Seek button review'}).press('End');
+ await page.locator('.clip-task.applied').waitFor();
+ await page.locator('#trySample').click();
+ assert(await page.locator('#video').evaluate(el=>el.getBoundingClientRect().top<innerHeight));
  // Export examples stay out of the initial view and remain shareable by URL.
  await page.goto(site+'/');
  assert(await page.locator('#p-md').isHidden());

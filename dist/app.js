@@ -11,7 +11,7 @@ if(ceramics) {
   $('title').textContent='Ceramics walkthrough';
   $('jumpTime').textContent='00:15';
   $('switch').textContent='Previous sample';
-  $('switch').href='/';
+  $('switch').href='/#review';
   $('preview').firstChild.textContent='Preview patch ';
   $('duration').textContent='00:20';
 }
@@ -289,7 +289,10 @@ function openFile(file,recorded=false,auto=false) {
     history.replaceState(null,'',location.pathname+location.search);
     return location.reload();
   }
+  $('feedbackClip')?.pause();
+  $('trySample')?.replaceWith($('record'));
   $('welcome').hidden=true;
+  $('review').scrollIntoView({block:'start'});
   localUrl = URL.createObjectURL(file);
   video.removeAttribute('poster');
   video.replaceChildren();
