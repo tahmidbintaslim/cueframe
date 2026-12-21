@@ -27,7 +27,7 @@ jobs:
 
   browser:
     # The same end-to-end, UI/accessibility and recording suites as `npm run qa`,
-    # in headless Chromium against the local preview server. No OpenAI calls.
+    # in headless Google Chrome against the local preview server. No OpenAI calls.
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -39,7 +39,10 @@ jobs:
       - run: npm ci --ignore-scripts
       # The runner context isn't available in job-level env, so set the evidence folder here.
       - run: echo "QA_DIR=$RUNNER_TEMP/cueframe-qa" >> "$GITHUB_ENV"
-      - run: npx playwright install --with-deps chromium
+      # Playwright's bundled Chromium can't play the H.264/AAC sample clips, so the
+      # workspace never becomes ready. Use Google Chrome, which has those codecs.
+      - run: npx playwright install --with-deps chrome
+      - run: echo "CHROMIUM_PATH=$(command -v google-chrome || echo /opt/google/chrome/chrome)" >> "$GITHUB_ENV"
       - name: Install ffmpeg for the recording test
         run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
       - name: End-to-end tests
