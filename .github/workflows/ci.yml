@@ -24,3 +24,40 @@ jobs:
           npm run build
           git diff --exit-code -- dist || (echo "dist/ is out of date: run npm run build and commit it" && exit 1)
       - run: npm test
+
+  browser:
+    # The same end-to-end, UI/accessibility and recording suites as `npm run qa`,
+    # in headless Google Chrome against the local preview server. No OpenAI calls.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      # The runner context isn't available in job-level env, so set the evidence folder here.
+      - run: echo "QA_DIR=$RUNNER_TEMP/cueframe-qa" >> "$GITHUB_ENV"
+      # Playwright's bundled Chromium can't play the H.264/AAC sample clips, so the
+      # workspace never becomes ready. Use Google Chrome, which has those codecs.
+      - run: npx playwright install --with-deps chrome
+      - run: echo "CHROMIUM_PATH=$(command -v google-chrome || echo /opt/google/chrome/chrome)" >> "$GITHUB_ENV"
+      - name: Install ffmpeg for the recording test
+        run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: End-to-end tests
+        run: node tests/run.mjs e2e
+      - name: UI and accessibility tests
+        if: ${{ !cancelled() }}
+        run: node tests/run.mjs ui
+      - name: Recording test
+        if: ${{ !cancelled() }}
+        run: node tests/run.mjs record
+      - name: Keep screenshots and scan results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: cueframe-qa
+          path: ${{ runner.temp }}/cueframe-qa
+          if-no-files-found: ignore
+          retention-days: 7
