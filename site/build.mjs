@@ -23,7 +23,7 @@ const titles={
 // Structured data for search engines and AI crawlers.
 const ld='\n  <script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@type':'WebApplication',name:'Cueframe',url:'https://cueframe.tahmid.space/',applicationCategory:'DeveloperApplication',operatingSystem:'Web browser',description:titles.workspace[1],offers:{'@type':'Offer',price:'0',priceCurrency:'USD'},author:{'@type':'Person',name:'Tahmid Rafi',url:'https://tahmid.space'},codeRepository:'https://github.com/tahmidbintaslim/cueframe'})+'</script>';
 const link=(url,title,key)=>'<a href="'+url+'"'+(url===(key==='workspace'?'/':'/'+key)?' aria-current="page"':'')+'>'+title+'</a>';
-const brand='<a href="/" class="brand" aria-label="Cueframe"><img src="/mark.svg" width="34" height="34" alt="">Cueframe</a>';
+const brand='<a href="/" class="brand" aria-label="Cueframe"><picture><source media="(max-width:359px)" srcset="/mark.svg"><img src="/cueframe-reverse.svg" width="139" height="32" alt="Cueframe"></picture></a>';
 const film='<svg aria-hidden="true"><use href="/icons.svg#play"/></svg>Watch demo · 47s';
 for(const key of ['workspace',...files]){
  const app=key==='workspace';
@@ -41,7 +41,7 @@ for(const key of ['workspace',...files]){
   ${key==='404'?'<meta name="robots" content="noindex">':'<link rel="canonical" href="https://cueframe.tahmid.space/'+(app?'':key)+'">'}
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Cueframe">
-  <meta property="og:title" content="${app?'Cueframe · '+title:title+' · Cueframe'}">
+  <meta property="og:title" content="${app?'Cueframe · Every edit has a timestamp.':title+' · Cueframe'}">
   <meta property="og:description" content="${description}">
   <meta property="og:image" content="https://cueframe.tahmid.space/social-preview.png">
   <meta property="og:image:width" content="1200">
@@ -94,7 +94,7 @@ await build({entryPoints:['site/showcase.jsx'],outfile:'dist/showcase.js',bundle
   platform:'browser',format:'esm',minify:true,legalComments:'inline',target:'es2022'});
 for (const [dir,file,name] of [
   ['@fontsource-variable/inter','inter-latin-wght-normal','inter'],
-  ['@fontsource/instrument-serif','instrument-serif-latin-400-italic','instrument']
+  ['@fontsource/ibm-plex-mono','ibm-plex-mono-latin-600-normal','plex-mono']
 ]){
   await copyFile(`node_modules/${dir}/files/${file}.woff2`,`dist/${name}.woff2`);
   await copyFile(`node_modules/${dir}/LICENSE`,`dist/${name}-license.txt`);

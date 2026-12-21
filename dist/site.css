@@ -239,3 +239,24 @@ body > header.site-header { position: sticky; top: 12px; z-index: 20; border: 0;
   .site-header .brand img {width:30px;height:30px}
   .site-header .cta {padding-inline:7px}
 }
+
+
+/* Cueframe identity and UI foundations, Figma 9:40 and 7:2. */
+@font-face{font-family:Inter;src:url('/inter.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url('/plex-mono.woff2') format('woff2');font-weight:600;font-display:swap}
+:root{
+  --sans:Inter,system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --cue:#c8baff;--accent:#5138cf;--accent-hover:#432bb8;
+  --brand-ink:#422ba9;--brand-soft:#eeeaff;
+  --screen:#101019;--deck:#222131;--wave:#777389;
+  font-family:var(--sans);
+}
+.brand picture{display:block}
+.site-header .brand picture img,.footer-grid .brand picture img{display:block;width:139px;height:32px}
+@media(max-width:520px){
+  .site-header .brand picture img{width:122px;height:auto}
+}
+@media(max-width:359px){
+  .site-header .brand picture img,.footer-grid .brand picture img{width:30px;height:30px}
+}

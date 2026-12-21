@@ -16,6 +16,18 @@ const site=process.env.CUEFRAME_URL||'http://127.0.0.1:3000';
   assert.equal(r.status(), name==='no-such-review'?404:200,route);
   assert.equal(await page.locator('h1').count(),1);
   assert.equal(await page.locator('footer').count(),1);
+  assert.equal(await page.locator('.brand img[src="/cueframe-reverse.svg"]').count(),2);
+  if(!name){
+   await page.waitForSelector('#feedbackClip');
+   await page.evaluate(()=>document.fonts.ready);
+   for(const selector of ['#welcome h1', '#welcome h1 span', '#record']){
+    const styles=await page.locator(selector).evaluate(el=>[getComputedStyle(el).fontFamily,getComputedStyle(el).fontStyle]);
+    assert.match(styles[0],/^Inter/);
+    assert.equal(styles[1],'normal');
+   }
+   assert.match(await page.locator('.clip-deck>span:not(.voice-track)').evaluate(el=>getComputedStyle(el).fontFamily),/IBM Plex Mono/);
+   assert.equal(await page.locator('#record').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(81, 56, 207)');
+  }
   assert.doesNotMatch(await page.locator('body').innerText(),/gpt-6|astra/i);
   for(const url of await page.locator('a[href]').evaluateAll(list=>list.map(a=>a.href))) if(url.startsWith(site))links.add(url);
   for(const width of [1440,1120,910,768,390,320]){
@@ -43,7 +55,20 @@ const site=process.env.CUEFRAME_URL||'http://127.0.0.1:3000';
  assert(await page.locator('#feedbackClip').evaluate(el=>el.muted && el.paused));
  await page.getByRole('slider',{name:'Seek button review'}).press('End');
  await page.locator('.clip-task.applied').waitFor();
+ // Changing the example stops the previous clip, keeps mute and resets the result.
+ for(const [name,request] of [['Typography review','selected finish'],['Layout review','above the heading']]){
+  const previous=await page.locator('#feedbackClip').elementHandle();
+  const thumbnail=page.getByRole('button',{name,exact:true});
+  await thumbnail.click();
+  assert.equal(await thumbnail.getAttribute('aria-pressed'),'true');
+  assert(await previous.evaluate(el=>el.paused));
+  assert(await page.locator('#feedbackClip').evaluate(v=>v.paused && v.muted && v.currentTime===0));
+  assert.equal(await page.locator('.clip-task.applied').count(),0);
+  await page.locator('.clip-task').click();
+  await page.locator('.clip-captions').filter({hasText:request}).waitFor();
+ }
  await page.locator('#trySample').click();
+ assert(await page.locator('#feedbackClip').evaluate(el=>el.paused));
  assert(await page.locator('#video').evaluate(el=>el.getBoundingClientRect().top<innerHeight));
  // Export examples stay out of the initial view and remain shareable by URL.
  await page.goto(site+'/');
