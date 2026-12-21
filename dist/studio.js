@@ -190,6 +190,8 @@ function show(){
   $('moment').textContent=new Date(current.at*1000).toISOString().slice(14,19)+' · '+(position+1)+' of '+cards.length;
   $('prev').disabled=position===0;
   $('next').disabled=position===cards.length-1;
+  $('shot').setAttribute('aria-label',current.manual?'Recording at the selected note':'Recording at the selected request');
+  $('heard').hidden=!current.quote;
   $('heard').textContent=current.quote?'“'+current.quote+'”':'';
   $('change').textContent=current.title;
   $('why').textContent=current.detail || '';

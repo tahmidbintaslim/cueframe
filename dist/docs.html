@@ -4,18 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Documentation · Cueframe</title>
-  <meta name="description" content="Record a useful clip, analyze feedback, edit a revision and export your checklist.">
+  <meta name="description" content="Record a clip, add a revision, review the frame and export your checklist.">
   <link rel="canonical" href="https://cueframe.tahmid.space/docs">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cueframe.tahmid.space/docs">
   <meta property="og:site_name" content="Cueframe">
   <meta property="og:title" content="Documentation · Cueframe">
-  <meta property="og:description" content="Record a useful clip, analyze feedback, edit a revision and export your checklist.">
-  <meta property="og:image" content="https://cueframe.tahmid.space/social-preview.png">
+  <meta property="og:description" content="Record a clip, add a revision, review the frame and export your checklist.">
+  <meta property="og:image" content="https://cueframe.tahmid.space/social-preview.png?v=2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Cueframe: spoken feedback, turned into a checklist you can act on.">
+  <meta property="og:image:alt" content="Cueframe button review with a playable example and a timestamped edit.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#07070b">
+  <meta name="theme-color" content="#101019">
   <link rel="icon" href="/mark.svg">
   <link rel="stylesheet" href="/style.css">
 
@@ -26,7 +27,7 @@
 <a class="skip" href="#content">Skip to content</a>
 <header class="site-header">
   <nav class="wrap" aria-label="Main navigation">
-    <a href="/" class="brand" aria-label="Cueframe"><img src="/mark.svg" width="34" height="34" alt="">Cueframe</a>
+    <a href="/" class="brand" aria-label="Cueframe"><picture><source media="(max-width:359px)" srcset="/mark.svg"><img src="/cueframe-reverse.svg" width="139" height="32" alt="Cueframe"></picture></a>
     <div class="site-pages" id="pages"><a href="/">Workspace</a><a href="/examples">Examples</a><a href="/docs" aria-current="page">Docs</a><a href="/privacy">Privacy</a><a class="mobile-only" href="/#demo">Watch demo · 47s</a><a class="mobile-only" href="/features">Features</a><a class="mobile-only" href="/help">Help</a></div>
     <a class="film-link" href="/#demo"><svg aria-hidden="true"><use href="/icons.svg#play"/></svg>Watch demo · 47s</a><a class="cta" href="/">Open workspace</a>
     <button id="nav-toggle" aria-controls="pages" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
@@ -44,7 +45,7 @@
     <section id="start">
       <h2>Your first review</h2>
       <ol>
-        <li>Open the <a href="/">checkout walkthrough</a>. Select <b>Play from 00:10</b> to hear the shopper ask about Express shipping.</li>
+        <li>Open the <a href="/#review">checkout walkthrough</a>. Select <b>Play 00:10</b> to hear the shopper ask about Express shipping.</li>
         <li>In the order total revision, choose <b>View frame</b>. The pointer is over “At payment.”</li>
         <li>Compare <b>Before</b> and <b>After</b>. Choose Express and check the sum of $249 and $12. Switch to Standard and confirm the total returns to $249.</li>
         <li>Close the preview and check off the revision. Choose <b>Markdown</b> to save the checklist.</li>
@@ -52,13 +53,13 @@
       <figure class="doc-photo"><img src="/total.webp" alt="Highlighted Total row with At payment and a pointer near the price." width="960" height="576"><figcaption>The request starts at 00:10. The pointer reaches the total at 00:13.</figcaption></figure>
     </section>
     <section id="record"><h2>Record your screen</h2>
-      <p>In the <a href="/">workspace</a>, choose <b>Record your own</b> in desktop Chrome or Edge. Hide private information and notifications first. Use headphones if you want to include tab sound.</p>
+      <p>In the <a href="/">workspace</a>, choose <b>Record a review</b> in desktop Chrome or Edge. Hide private information and notifications first. Use headphones if you want to include tab sound.</p>
       <ol>
-        <li>Choose <b>Record &amp; analyze</b> to send the recording for review when it stops, or <b>Record only</b> to keep it local.</li>
+        <li>Choose <b>Record only</b> to keep the video on your device.</li>
         <li>Choose the tab, window or screen. Allow the microphone. For shared sound, select the audio option in both Cueframe and your browser’s picker where supported.</li>
         <li>Check the mic meter. Point to a control, say what should change and leave it visible for a moment.</li>
         <li>Stop in Cueframe or use the browser’s Stop sharing control. Recording also stops at 55 seconds or near the file limit. <b>Discard</b> in Cueframe ends capture without sending the clip.</li>
-        <li>Choose <b>Review changes</b> to inspect requests. <b>Save video</b> downloads the clip before you leave.</li>
+        <li>Pause the replay, type a note below the player and choose <b>Add revision</b>. Use <b>View frame &amp; draft issue</b> on your note to open the frame, draft a GitHub issue or match a label in a local file. <b>Save video</b> downloads the clip before you leave.</li>
       </ol>
       <p>On devices without screen sharing, choose <b>Open an existing recording</b> in the recorder.</p>
       <p>For example, point at the payment button and say “Change this to Review order so the shopper knows there’s one more step.”</p>
@@ -73,11 +74,11 @@
       <p>Need a smaller clip? <a href="/help#size">See compression instructions</a>.</p>
     </section>
     <section id="analyze"><h2>Analyze a clip</h2>
-      <p>For an existing file, choose <b>Open recording</b> or <b>Record your own</b> → <b>Open an existing recording</b> in the <a href="/">workspace</a>. Play the clip to check the voice and screen are clear. To work locally, pause and type a note below the player.</p>
-      <p>For automatic revisions, choose <b>Analyze recording</b>. Review the disclosure, then select <b>Send and analyze</b> or <b>Keep local</b>. Only confirm if you have permission to send the recording. <a href="/privacy">Read about data handling</a>.</p>
+      <p>For an existing file, choose <b>Open recording</b> or <b>Record a review</b> → <b>Open an existing recording</b> in the <a href="/">workspace</a>. Play the clip to check the voice and screen are clear. To work locally, pause and type a note below the player.</p>
+      <p>If automatic analysis is paused, use local notes or try the <a href="/examples">saved examples</a>. When the service is available, choose <b>Analyze recording</b>. Review the disclosure, then select <b>Send and analyze</b> or <b>Keep local</b>. Only confirm if you have permission to send the recording. <a href="/privacy">Read about data handling</a>.</p>
     </section>
     <section id="review"><h2>Check revisions</h2>
-      <p>Select a timestamp to replay the speech. Expand <b>Screen details</b> for context or use <b>View frame</b> to check the highlight. The selected frame may come slightly after the words. A highlight can be inaccurate or absent.</p>
+      <p>Select a timestamp to replay the speech. For generated requests, expand <b>Screen details</b> for context or use <b>View frame</b> to check the highlight. The selected frame may come slightly after the words. A highlight can be inaccurate or absent.</p>
       <p>Use the pencil to edit the title and details. You can also delete a revision or pause and add one manually. Reanalyzing replaces generated revisions and keeps manual notes.</p>
     </section>
     <section id="export"><h2>Save your work</h2>
@@ -90,8 +91,8 @@
 
 <footer class="end">
   <div class="wrap footer-grid">
-    <div><a href="/" class="brand" aria-label="Cueframe"><img src="/mark.svg" width="34" height="34" alt="">Cueframe</a><p>Spoken feedback, turned into a checklist you can act on.</p><p>Made by Tahmid Rafi.</p></div>
-    <div><h2>Product</h2><a href="/">Workspace</a><a href="/features">Features</a><a href="/examples">Examples</a><a href="https://github.com/tahmidbintaslim/cueframe">Source on GitHub</a></div>
+    <div><a href="/" class="brand" aria-label="Cueframe"><picture><source media="(max-width:359px)" srcset="/mark.svg"><img src="/cueframe-reverse.svg" width="139" height="32" alt="Cueframe"></picture></a><p>Screen reviews with timestamped notes.</p><p>Made by Tahmid Rafi.</p></div>
+    <div><h2>Product</h2><a href="/">Workspace</a><a href="/features">Features</a><a href="/examples">Examples</a><a href="/press">Press kit</a><a href="https://github.com/tahmidbintaslim/cueframe">Source on GitHub</a></div>
     <div><h2>Guides</h2><a href="/docs">Documentation</a><a href="/github">Patch and pull request guide</a><a href="/#demo">Watch demo</a></div>
     <div><h2>Support</h2><a href="/help">Help &amp; FAQ</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/docs#limits">Usage limits</a><a href="https://github.com/tahmidbintaslim/cueframe/issues">Contact</a></div>
   </div>

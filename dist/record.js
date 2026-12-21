@@ -3,7 +3,7 @@ const formats=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,o
 const maxTime=55000;
 const maxSize=3650000;
 
-export function setupRecording({canReplace,load,online}) {
+export function setupRecording({canReplace,load,online,localOnly}) {
   const panel=$('recorder');
   let session,download;
   const original=document.title;
@@ -49,10 +49,10 @@ export function setupRecording({canReplace,load,online}) {
     const ok=navigator.mediaDevices?.getDisplayMedia && navigator.mediaDevices?.getUserMedia &&
       window.MediaRecorder && formats.some(t=>MediaRecorder.isTypeSupported(t));
     $('choices').hidden=!ok;
-    $('retryRecorder').hidden=!ok || online();
+    $('retryRecorder').hidden=!ok || localOnly() || online();
     if(!ok) $('recordHint').textContent='Screen capture is unavailable in this browser. Try desktop Chrome or Edge, or open a recording from this device.';
     $('recordAI').disabled=!online();
-    if(ok && !online()) report('Automatic analysis is unavailable. You can still record locally.');
+    if(ok && !localOnly() && !online()) report('Automatic analysis is unavailable. You can still record locally.');
     panel.showModal();
   };
   async function finish(s) {

@@ -12,7 +12,9 @@ function reply(res, status, body) {
   res.end(JSON.stringify(body));
 }
 export function status(req,res) {
-  reply(res,200,{available:configured(process.env), maxBytes:MAX_BYTES, maxSeconds:60});
+  const localOnly=process.env.CUEFRAME_LOCAL_ONLY==='1';
+  const available=!localOnly && configured(process.env) && !isOffline(process.env);
+  reply(res,200,{available,localOnly,maxBytes:MAX_BYTES,maxSeconds:60});
 }
 export function inspectClip(data) {
   if (data.toString('ascii',4,8) !== 'ftyp') return;
@@ -44,7 +46,7 @@ export async function handle(req,res,{env=process.env,quota=reserve,run=analyzeR
   if (req.headers.origin !== origin || req.headers['sec-fetch-site'] !== 'same-origin' || req.headers['x-cueframe']!=='analyze') {
     return fail(403,'Start analysis from the Cueframe review page.');
   }
-  if (!configured(env) || isOffline(env)) return fail(503,'Analysis is offline. You can still add notes.');
+  if (env.CUEFRAME_LOCAL_ONLY==='1' || !configured(env) || isOffline(env)) return fail(503,'Analysis is offline. You can still add notes.');
   if (busy) return fail(429,'Another clip is being reviewed. Try again shortly.');
   if (req.headers['content-type']!=='video/mp4') return fail(415,'Choose an MP4 with audio.');
   const size = Number(req.headers['content-length']);
