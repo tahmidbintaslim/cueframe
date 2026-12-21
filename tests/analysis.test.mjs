@@ -68,3 +68,27 @@ test('video call must cover both modalities, always delete file, reject invalid 
   assert.equal((await run(['frames','audio'])).cards.length,1);
   assert.equal(deletes,4);
 });
+test('a rejected or out-of-quota key takes analysis offline for that key only, without blaming the clip',async()=>{
+  const reject=(status,code)=>async()=>{throw Error(`OpenAI /files returned HTTP ${status} (${code}).`)};
+  for (const [status,code] of [[401,'expired_secret_key'],[403,'unsupported_country_region_territory'],[429,'insufficient_quota']]) {
+    const keyEnv={...env,OPENAI_API_KEY:'offline-'+status};
+    const failure=await send({options:{env:keyEnv,run:reject(status,code)}});
+    assert.equal(failure.code,503);
+    assert.match(failure.payload.error,/offline/i);
+    assert.doesNotMatch(failure.payload.error,/sound|clip/i);
+    let used=0;
+    const again=await send({options:{env:keyEnv,quota:async()=>{used++;return true},run:async()=>{used++;return {}}}});
+    assert.equal(again.code,503);
+    assert.equal(used,0,'no quota or provider call while the key is known to be rejected');
+  }
+  assert.equal((await send({options:{env:{...env,OPENAI_API_KEY:'replaced-key'}}})).payload.duration,26);
+});
+test('provider rate limits and outages ask for a retry and keep analysis online',async()=>{
+  for (const [status,code] of [[429,'rate_limit_exceeded'],[500,'server_error']]) {
+    const keyEnv={...env,OPENAI_API_KEY:'busy-'+status};
+    const failure=await send({options:{env:keyEnv,run:async()=>{throw Error(`OpenAI /responses returned HTTP ${status} (${code}).`)}}});
+    assert.equal(failure.code,503);
+    assert.match(failure.payload.error,/try again/i);
+    assert.equal((await send({options:{env:keyEnv}})).payload.duration,26);
+  }
+});
