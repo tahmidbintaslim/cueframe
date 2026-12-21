@@ -69,5 +69,6 @@ test('provider error cleans up the upload and returns a safe HTTP error',async t
    return Response.json({error:{message:'private detail'}},{status:503});
  }}));
  const res=await send();
- assert.equal(res.status,502);assert(deleted);assert.doesNotMatch(await res.text(),/private detail|file-qa/);
+ assert.equal(res.status,503);assert(deleted);
+ const text=await res.text();assert.doesNotMatch(text,/private detail|file-qa/);assert.match(text,/try again in a few minutes/i);
 });

@@ -16,6 +16,9 @@ if (process.env.SENTRY_DSN) Sentry.init({
 // then flush before the serverless function freezes.
 export async function report(step) {
   if (!process.env.SENTRY_DSN) return;
-  Sentry.captureException(new Error('Analysis failure: '+step));
+  // Every report is raised here, so the stack trace is always the same. Group by step
+  // instead, or an expired key and a bad clip would land in one issue.
+  Sentry.captureException(new Error('Analysis failure: '+step),
+    {fingerprint:['analysis-failure',step], tags:{'analysis.step':step}});
   await Sentry.flush(2000);
 }

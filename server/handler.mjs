@@ -32,6 +32,11 @@ export function inspectClip(data) {
 }
 
 let busy = false;
+// A rejected key or exhausted quota fails every request the same way. While it lasts,
+// answer at once so visitors don't upload clips or use their daily allowance for nothing.
+export const OFFLINE_MS = 10*60*1000;
+let offline = {key:null, until:0};
+const isOffline = env => offline.key === env.OPENAI_API_KEY && Date.now() < offline.until;
 export async function handle(req,res,{env=process.env,quota=reserve,run=analyzeRecording}={}) {
   const fail = (code,error)=>reply(res,code,{error});
   if (req.method !== 'POST') return fail(405,'Use POST to submit an MP4.');
@@ -39,7 +44,7 @@ export async function handle(req,res,{env=process.env,quota=reserve,run=analyzeR
   if (req.headers.origin !== origin || req.headers['sec-fetch-site'] !== 'same-origin' || req.headers['x-cueframe']!=='analyze') {
     return fail(403,'Start analysis from the Cueframe review page.');
   }
-  if (!configured(env)) return fail(503,'Analysis is offline. You can still add notes.');
+  if (!configured(env) || isOffline(env)) return fail(503,'Analysis is offline. You can still add notes.');
   if (busy) return fail(429,'Another clip is being reviewed. Try again shortly.');
   if (req.headers['content-type']!=='video/mp4') return fail(415,'Choose an MP4 with audio.');
   const size = Number(req.headers['content-length']);
@@ -77,6 +82,13 @@ export async function handle(req,res,{env=process.env,quota=reserve,run=analyzeR
       error.message.includes('incomplete') ? 'incomplete' : 'transport or format';
     console.warn('Analysis failure',step);
     await report(step);
+    // Provider-side failures are not the visitor's clip, so don't tell them to change it.
+    const provider = code ? Number(code[2]) : 0;
+    if (provider === 401 || provider === 403 || (provider === 429 && code[3] === 'insufficient_quota')) {
+      offline = {key:env.OPENAI_API_KEY, until:Date.now()+OFFLINE_MS};
+      return fail(503,'Analysis is offline right now. You can still add notes.');
+    }
+    if (provider === 429 || provider >= 500) return fail(503,'Analysis is busy right now. Try again in a few minutes.');
     return fail(502,'We couldn’t match the audio to the screen. Check that the clip has sound and try again.');
   } finally {busy=false;}
 }
