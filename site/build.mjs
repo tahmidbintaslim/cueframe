@@ -5,7 +5,7 @@ const clarityId=process.env.VERCEL_ENV==='production' && /^[a-z0-9]+$/i.test(pro
 const clarity=clarityId ? '\n  <script defer src="/clarity.js" data-id="'+clarityId+'"></script>' : '';
 const files=['features','examples','docs','github','help','privacy','terms','404'];
 const titles={
- workspace:['Talk through your screen. Get a checklist and a Git patch.','Record your screen and say what should change. Cueframe lists each request with its timestamp and the frame you pointed at, and can prepare a Git patch for a wording change. Free, no account, clips up to 60 seconds.'],
+ workspace:['Screen reviews with timestamped feedback','Record a design review and replay each request at the moment it was made. Copy the checklist, draft a GitHub issue or prepare a text patch.'],
  features:['Features','See how Cueframe links spoken feedback to screen controls, checklists and Git patches.'],
  examples:['Examples','Try two narrated checkout reviews. Test a shipping total or locate a button in HTML.'],
  docs:['Documentation','Record a useful clip, analyze feedback, edit a revision and export your checklist.'],
@@ -35,7 +35,7 @@ for(const key of ['workspace',...files]){
   ${key==='404'?'<meta name="robots" content="noindex">':'<link rel="canonical" href="https://cueframe.tahmid.space/'+(app?'':key)+'">'}
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Cueframe">
-  <meta property="og:title" content="${app?'Cueframe · Talk through your screen. Get a checklist and a Git patch.':title+' · Cueframe'}">
+  <meta property="og:title" content="${app?'Cueframe · '+title:title+' · Cueframe'}">
   <meta property="og:description" content="${description}">
   <meta property="og:image" content="https://cueframe.tahmid.space/social-preview.png">
   <meta property="og:image:width" content="1200">
@@ -45,8 +45,8 @@ for(const key of ['workspace',...files]){
   <meta name="theme-color" content="#07070b">
   <link rel="icon" href="/mark.svg">
   <link rel="stylesheet" href="/style.css">
-  ${app?'<link rel="stylesheet" href="/review.css"><link rel="stylesheet" href="/home.css"><script defer src="/wave.js"></script><script defer src="/home.js"></script><script type="module" src="/app.js"></script>':''}
-  <link rel="stylesheet" href="/site.css">
+  ${app?'<link rel="stylesheet" href="/review.css"><script defer src="/wave.js"></script><script defer src="/home.js"></script><script type="module" src="/app.js"></script>':''}
+  <link rel="stylesheet" href="/site.css">${app?'\n  <link rel="stylesheet" href="/home.css">':''}
   <script defer src="/site.js"></script>${clarity}${app?ld:''}
 </head>
 <body class="${app?'workspace-page':'reading-page'}">
@@ -54,7 +54,7 @@ for(const key of ['workspace',...files]){
 <header class="site-header">
   <nav class="wrap" aria-label="Main navigation">
     ${brand}
-    <div class="site-pages" id="pages">${nav.map(([u,t])=>link(u,t,key)).join('')}<a class="mobile-only" href="/#demo">Watch demo · 47s</a><a class="mobile-only" href="/features">Features</a><a class="mobile-only" href="/help">Help</a></div>
+    <div class="site-pages" id="pages">${nav.filter(([u])=>!app||u!=='/').map(([u,t])=>link(u,t,key)).join('')}<a class="mobile-only" href="/#demo">Watch demo · 47s</a><a class="mobile-only" href="/features">Features</a><a class="mobile-only" href="/help">Help</a></div>
     ${app?`<button id="watch">${film}</button>
     <button id="help" title="How it works" aria-label="How it works"><svg><use href="/icons.svg#circle-help"/></svg></button>
     <button id="open" class="outlined"><svg><use href="/icons.svg#file-video"/></svg>Open recording</button>
@@ -67,7 +67,7 @@ for(const key of ['workspace',...files]){
 ${body}
 <footer class="end">
   <div class="wrap footer-grid">
-    <div>${brand}<p>Spoken feedback, turned into a checklist you can act on.</p><p>Made by Tahmid Rafi.</p></div>
+    <div>${brand}${app?'<p><a href="https://www.producthunt.com/products/cueframe-2">Cueframe on Product Hunt</a></p>':'<p>Spoken feedback, turned into a checklist you can act on.</p>'}<p>Made by Tahmid Rafi.</p></div>
     <div><h2>Product</h2><a href="/">Workspace</a><a href="/features">Features</a><a href="/examples">Examples</a><a href="https://github.com/tahmidbintaslim/cueframe">Source on GitHub</a></div>
     <div><h2>Guides</h2><a href="/docs">Documentation</a><a href="/github">Patch and pull request guide</a><a href="/#demo">Watch demo</a></div>
     <div><h2>Support</h2><a href="/help">Help &amp; FAQ</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/docs#limits">Usage limits</a><a href="https://github.com/tahmidbintaslim/cueframe/issues">Contact</a></div>

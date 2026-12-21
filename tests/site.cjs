@@ -23,12 +23,27 @@ const site=process.env.CUEFRAME_URL||'http://127.0.0.1:3000';
    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
    assert(await page.locator('#nav-toggle').evaluate(el=>!el.offsetWidth || el.getBoundingClientRect().right<=el.parentElement.getBoundingClientRect().right),'Menu outside header at '+width);
    assert(overflow<=0,name+' '+width+' scrolls '+overflow);
+   if(!name){
+    assert(await page.locator('#video').evaluate(el=>el.getBoundingClientRect().top<innerHeight),'Sample below the fold at '+width);
+   }
    if(width===1440 || width===390) await page.screenshot({path:'/tmp/cs-'+(name||'app')+'-'+width+'.png',fullPage:true});
   }
   await page.locator('#nav-toggle').click();
   assert(await page.locator('#pages').isVisible());
   await page.keyboard.press('Escape');
   assert(await page.locator('#pages').isHidden());
+ }
+ // Export examples stay out of the initial view and remain shareable by URL.
+ await page.goto(site+'/');
+ assert(await page.locator('#p-md').isHidden());
+ await page.goto(site+'/#outputs');
+ await page.locator('#c1').check();
+ assert.match(await page.innerText('#hmd'),/^- \[x\]/);
+ await page.locator('#t-md').focus();
+ for(const panel of ['#p-is','#p-pa','#p-pr','#p-md']){
+  await page.keyboard.press('ArrowRight');
+  assert(await page.locator(panel).isVisible());
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Overflow in '+panel);
  }
  await page.goto(site+'/examples');
  const file=page.waitForEvent('download');

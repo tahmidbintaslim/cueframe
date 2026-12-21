@@ -9,13 +9,13 @@ if(ceramics) {
   video.removeAttribute('poster');
   video.setAttribute('aria-label','Ceramics walkthrough');
   $('title').textContent='Ceramics walkthrough';
-  $('intro').textContent='At 00:15, the reviewer asks for a new button label. Check the change in HTML.';
+  $('jumpTime').textContent='00:15';
   $('switch').textContent='Previous sample';
   $('switch').href='/';
-  $('preview').textContent='Preview patch →';
+  $('preview').firstChild.textContent='Preview patch ';
   $('duration').textContent='00:20';
 }
-if ($('jump')) $('jump').onclick=()=>play(10.2);
+$('jump').onclick=()=>play(ceramics?15:10.2);
 function inspect(card) {
   const demo=!currentFile && !ceramics;
   const list=revisions.filter(c=>!c.manual && (!demo || c.target));
@@ -171,10 +171,12 @@ function render() {
     };
     meta.append(seek,node('span',card.label,'kind'),edit,done);
     row.append(meta,node('h3',card.title));
-    if (card.quote) row.append(node('p','“' + card.quote + '”'));
+    if (card.quote && (currentFile || !card.detail)) row.append(node('p','“' + card.quote + '”'));
     if (card.detail && card.quote) {
       const evidence = node('details');
-      evidence.append(node('summary','Screen details'),node('p',card.detail));
+      evidence.append(node('summary',currentFile?'Screen details':'Details'));
+      if (!currentFile) evidence.append(node('p','“'+card.quote+'”'));
+      evidence.append(node('p',card.detail));
       row.append(evidence);
     } else if (card.detail) row.append(node('p',card.detail));
     if (!card.manual) {
@@ -287,6 +289,7 @@ function openFile(file,recorded=false,auto=false) {
     history.replaceState(null,'',location.pathname+location.search);
     return location.reload();
   }
+  $('welcome').hidden=true;
   localUrl = URL.createObjectURL(file);
   video.removeAttribute('poster');
   video.replaceChildren();
@@ -300,7 +303,7 @@ function openFile(file,recorded=false,auto=false) {
   $('progress').textContent='';
   $('progress').removeAttribute('data-error');
   $('preview').parentElement.hidden=true;
-  $('intro').textContent='Play the clip and add notes, or analyze it to find the requested changes.';
+  $('intro').hidden=true;
   $('sample').hidden = $('captions').hidden = true;
   $('player').removeAttribute('aria-busy');
   $('source').textContent = auto?'Preparing your review…':'This clip stays on your device until you confirm the upload.';
@@ -492,7 +495,6 @@ async function analyze() {
     changed = true;
     selectFilter('all');
     $('progress').textContent=result.cards.length?'':'No clear requests found. Add notes or try speaking closer to the microphone.';
-    $('intro').textContent=result.cards.length?'Replay a request, check the frame or export your checklist.':'Play the clip and add your own notes.';
     $('source').textContent = result.cards.length ? 'Select a timestamp to check the request against the recording.' : 'No clear requests found. Pause the recording to add a note.';
   } catch (error) {
     $('source').textContent='The clip is still open. Add notes or retry analysis.';
@@ -537,7 +539,7 @@ async function loadSample() {
 function sampleAvailability() {
   if (currentFile || video.error || !sampleLoaded) return;
   $('source').textContent=available===false?'You can replay this sample. Analysis of new recordings is temporarily unavailable.':
-    ceramics?'This sample includes the HTML for the checkout button.':'Your recording stays on this device until you approve the upload. Approved clips are sent to OpenAI for analysis.';
+    ceramics?'This sample includes the HTML for the checkout button.':'';
 }
 async function checkAvailability(){
   available=undefined;
@@ -635,6 +637,3 @@ document.addEventListener('click',event=>{
 
 // Phones and browsers without screen capture: lead with opening a file instead.
 if(!navigator.mediaDevices?.getDisplayMedia){$('open').className='primary';$('record').className='outlined';}
-// Hero buttons reuse the header recorder and the sample player.
-$('heroRecord').addEventListener('click',()=>$('record').click());
-$('heroPlay').addEventListener('click',()=>{if($('video').paused)$('play').click();});
