@@ -8,12 +8,13 @@ const icons={Mic, ShieldCheck, Timer, CodeXml};
 // Clarity only on production builds with a valid id; otherwise no tag at all.
 const clarityId=process.env.VERCEL_ENV==='production' && /^[a-z0-9]+$/i.test(process.env.CLARITY_PROJECT_ID||'') ? process.env.CLARITY_PROJECT_ID : '';
 const clarity=clarityId ? '\n  <script defer src="/clarity.js" data-id="'+clarityId+'"></script>' : '';
-const files=['features','examples','docs','github','help','privacy','terms','404'];
+const files=['features','examples','docs','github','help','privacy','terms','press','404'];
 const titles={
- workspace:['Screen reviews with timestamped feedback','Record a design review and replay each request at the moment it was made. Copy the checklist, draft a GitHub issue or prepare a text patch.'],
+ workspace:['Screen reviews with timestamped feedback','Record your screen and voice, add timestamped notes and export a checklist. Try a checkout review or draft a GitHub issue without signing up.'],
+ press:['Press kit','Download Cueframe logos, product screenshots and a social preview card.'],
  features:['Features','See how Cueframe links spoken feedback to screen controls, checklists and Git patches.'],
  examples:['Examples','Try two narrated checkout reviews. Test a shipping total or locate a button in HTML.'],
- docs:['Documentation','Record a useful clip, analyze feedback, edit a revision and export your checklist.'],
+ docs:['Documentation','Record a clip, add a revision, review the frame and export your checklist.'],
  github:['Patch and pull request guide','Review a proposed change in your code and open an issue or a pull request.'],
  help:['Help','Troubleshoot uploads, playback, matching source files and exporting a review.'],
  terms:['Terms','The short rules for using the free Cueframe demo.'],
@@ -40,15 +41,16 @@ for(const key of ['workspace',...files]){
   <meta name="description" content="${description}">
   ${key==='404'?'<meta name="robots" content="noindex">':'<link rel="canonical" href="https://cueframe.tahmid.space/'+(app?'':key)+'">'}
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cueframe.tahmid.space/${app?'':key}">
   <meta property="og:site_name" content="Cueframe">
   <meta property="og:title" content="${app?'Cueframe · Every edit has a timestamp.':title+' · Cueframe'}">
   <meta property="og:description" content="${description}">
-  <meta property="og:image" content="https://cueframe.tahmid.space/social-preview.png">
+  <meta property="og:image" content="https://cueframe.tahmid.space/social-preview.png?v=2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Cueframe: spoken feedback, turned into a checklist you can act on.">
+  <meta property="og:image:alt" content="Cueframe button review with a playable example and a timestamped edit.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#07070b">
+  <meta name="theme-color" content="#101019">
   <link rel="icon" href="/mark.svg">
   <link rel="stylesheet" href="/style.css">${app?'\n  <link rel="preload" as="font" href="/inter.woff2" type="font/woff2" crossorigin><link rel="preload" as="image" href="/feedback.webp">':''}
   ${app?'<link rel="stylesheet" href="/review.css"><script defer src="/wave.js"></script><script defer src="/home.js"></script><script type="module" src="/app.js"></script><script type="module" src="/showcase.js"></script>':''}
@@ -72,8 +74,8 @@ for(const key of ['workspace',...files]){
 ${body}
 <footer class="end">
   <div class="wrap footer-grid">
-    <div>${brand}${app?'<p><a href="https://www.producthunt.com/products/cueframe-2">Cueframe on Product Hunt</a></p>':'<p>Spoken feedback, turned into a checklist you can act on.</p>'}<p>Made by Tahmid Rafi.</p></div>
-    <div><h2>Product</h2><a href="/">Workspace</a><a href="/features">Features</a><a href="/examples">Examples</a><a href="https://github.com/tahmidbintaslim/cueframe">Source on GitHub</a></div>
+    <div>${brand}${app?'<p><a href="https://www.producthunt.com/products/cueframe-2">Cueframe on Product Hunt</a></p>':'<p>Screen reviews with timestamped notes.</p>'}<p>Made by Tahmid Rafi.</p></div>
+    <div><h2>Product</h2><a href="/">Workspace</a><a href="/features">Features</a><a href="/examples">Examples</a><a href="/press">Press kit</a><a href="https://github.com/tahmidbintaslim/cueframe">Source on GitHub</a></div>
     <div><h2>Guides</h2><a href="/docs">Documentation</a><a href="/github">Patch and pull request guide</a><a href="/#demo">Watch demo</a></div>
     <div><h2>Support</h2><a href="/help">Help &amp; FAQ</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/docs#limits">Usage limits</a><a href="https://github.com/tahmidbintaslim/cueframe/issues">Contact</a></div>
   </div>

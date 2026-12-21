@@ -2,7 +2,7 @@
   <header id="welcome">
     <div class="intro-copy">
       <h1>Every edit has <span>a timestamp.</span></h1>
-      <p>Record a design review. Cueframe turns your spoken feedback into a checklist your team can replay.</p>
+      <p>Record your screen and voice. Add notes your team can replay, then share a checklist or draft a GitHub issue.</p>
       <div class="hero-actions">
         <button id="record" class="primary"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/></svg>Record a review</button>
         <button id="watch"><svg aria-hidden="true"><use href="/icons.svg#play"/></svg>Watch demo</button>
@@ -91,16 +91,16 @@
     <h2 id="faq-t">About screen reviews</h2>
     <details id="how">
       <summary><!-- icon:Mic -->How do I record a review?</summary>
-      <p>In desktop Chrome or Edge, choose <strong>Record a review</strong>. Share a tab or window, allow microphone access and point to each change as you describe it.</p>
+      <p>In desktop Chrome or Edge, choose <strong>Record a review</strong>. Choose <strong>Record only</strong>, share a tab or window, and allow microphone access. Stop sharing, then pause the replay to add a revision.</p>
       <p>On a phone, open an existing recording. <a href="/device">Check your microphone</a></p>
     </details>
     <details id="privacy">
       <summary><!-- icon:ShieldCheck -->Where does my recording go?</summary>
-      <p><strong>Record only</strong> keeps the clip in this tab. <strong>Record &amp; analyze</strong> sends it to OpenAI through Cueframe when you stop. <a href="/privacy">Privacy details</a></p>
+      <p><strong>Record only</strong> keeps the clip in this tab. Save it before leaving. When available, <strong>Record &amp; analyze</strong> sends it to OpenAI when you stop. <a href="/privacy">Privacy details</a></p>
     </details>
     <details>
       <summary><!-- icon:Timer -->How much can I record for free?</summary>
-      <p>Record for up to 55 seconds or open an MP4 with audio up to 60 seconds and 4 MB. Analysis is limited to 3 clips per network and 24 across the site each day. <a href="/docs#limits">All limits</a></p>
+      <p>Record up to 55 seconds at a time. You can also open an MP4, WebM or MOV your browser can play. Local notes are free. <a href="/docs#limits">All limits</a></p>
     </details>
     <details id="outputs">
       <summary><!-- icon:CodeXml -->What can I send to a developer?</summary>
@@ -218,6 +218,7 @@
     <p id="recordHint">Share a tab, window or screen and allow your microphone. Point to what needs changing and say it out loud.</p>
     <div id="choices">
       <label class="mix"><input type="checkbox" id="tabAudio"> Include shared audio if available</label>
+      <p id="localInfo" class="terms" hidden>Up to 55 seconds. Your video stays in this tab. Add notes during playback and save before closing. Automatic analysis is paused.</p>
       <p class="terms" id="terms">With <b>Record &amp; analyze</b>, stopping or reaching the limit sends your screen and sound to OpenAI for review. Record only what you have permission to share. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></p>
       <div class="record-actions"><button class="primary" id="recordAI" aria-describedby="terms">Record &amp; analyze</button><button class="outlined" id="recordLocal">Record only</button></div>
       <small id="recLimits">Up to 55 seconds. Free analysis is limited to 3 a day for your network and 24 a day for everyone.</small>
@@ -251,7 +252,7 @@
   <p>Choose a timestamp to hear the original request. Use View frame to see the part of the screen the reviewer meant. Check the highlight before you make a change.</p>
   <p><a href="/cueframe-demo.mp4">Watch the 47-second demo</a> · <a href="/docs" target="_blank" rel="noopener">Read the docs</a></p>
   <p>Pause and type a note below the player to capture another change. Check off finished work, then copy the list to share it.</p>
-  <p>Choose Record a review to talk through a change. Record &amp; analyze sends the clip when you stop. Record only keeps it on this device. You can also open a narrated MP4. For a text change, select source files to find the original label. Check the proposed edit and download a Git patch. You can also try the interactive checkout in the first sample.</p>
+  <p>Record your screen or open a video. Pause at a change, type a note and choose Add revision. Select its timestamp to replay it, or open the frame to draft an issue or prepare a patch. Save the video and Markdown checklist separately before closing this tab.</p>
 </dialog>
 <dialog data-clarity-mask="true" id="editor" aria-labelledby="editor-title">
   <form id="edit-form">

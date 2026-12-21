@@ -2,8 +2,8 @@
   <a href="https://cueframe.tahmid.space/"><img src="dist/mark.svg" width="64" height="64" alt="Cueframe"></a>
 </p>
 <h1 align="center">Cueframe</h1>
-<p align="center"><strong>Turn a narrated screen recording into a checklist.</strong><br>
-Record your screen and say what should change. Cueframe lists each request with its timestamp and the frame you pointed at, and can prepare a Git patch for a wording change.</p>
+<p align="center"><strong>Every edit has a timestamp.</strong><br>
+Record your screen and voice, then add notes at the exact moments that need work. Replay each note, draft a GitHub issue or download a patch for a wording change.</p>
 <p align="center">
   <a href="https://cueframe.tahmid.space/"><img src="https://img.shields.io/badge/live-cueframe.tahmid.space-5b3fd6" alt="Live site"></a>
   <img src="https://img.shields.io/badge/node-%E2%89%A522-339933?logo=node.js&logoColor=white" alt="Node 22 or newer">
@@ -15,7 +15,7 @@ Record your screen and say what should change. Cueframe lists each request with 
 
 ## Try it
 
-- [Open the live review](https://cueframe.tahmid.space/): no sign-in, plays a sample request straight away.
+- [Open the live review](https://cueframe.tahmid.space/): select a timestamp to replay a request without signing in.
 - [Test the total](https://cueframe.tahmid.space/#preview): the checkout example from the clip above.
 - [Find a button in source](https://cueframe.tahmid.space/?sample=ceramics#preview): match “change this” to a line of HTML and download a Git patch.
 
@@ -35,7 +35,7 @@ npm ci
 npm start          # http://localhost:3000
 ```
 
-The examples work offline. For live analysis, set `OPENAI_API_KEY` in the server environment (see `.env.example`).
+Set `CUEFRAME_LOCAL_ONLY=1` to pause automatic analysis on a deployment. The recorder, local notes, issue drafts, patches and saved samples stay available. The server rejects analysis uploads before reserving quota. Remove the flag and redeploy to re-enable processing once the service is ready. For live analysis, set `OPENAI_API_KEY` in the server environment (see `.env.example`).
 
 ## Public guides
 

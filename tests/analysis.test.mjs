@@ -92,3 +92,10 @@ test('provider rate limits and outages ask for a retry and keep analysis online'
     assert.equal((await send({options:{env:keyEnv}})).payload.duration,26);
   }
 });
+
+test('local-only releases reject uploads before quota or processing',async()=>{
+  let calls=0;
+  const failure=await send({options:{env:{...env,CUEFRAME_LOCAL_ONLY:'1'},quota:async()=>{calls++;return true},run:async()=>{calls++}}});
+  assert.equal(failure.code,503);
+  assert.equal(calls,0);
+});

@@ -27,6 +27,31 @@ const data=JSON.parse(fs.readFileSync('dist/ceramics-analysis.json','utf8'));
  async function analyze(p){await p.click('#analyze');await p.click('#sendClip')}
  const visible=(p,selector)=>p.waitForSelector(selector,{timeout:2400});
  try{
+   await check('local review to frame, draft issue and patch without sending video',async p=>{
+     await p.route('**/api/astra/status',r=>r.fulfill({json:{available:false,localOnly:true}}));
+     const posts=[];
+     p.on('request',r=>{if(r.method()==='POST')posts.push(r.url())});
+     await ready(p);
+     await p.click('#record');
+     assert(await p.isHidden('#recordAI'));
+     assert(await p.isHidden('#retryRecorder'));
+     await p.click('#dismissRecord');
+     await p.setInputFiles('#file',clip);
+     await visible(p,'#note:enabled');
+     assert(await p.isHidden('#analyze'));
+     assert(await p.isHidden('#retryStatus'));
+     await p.fill('#note','Change the checkout button');await p.click('#add button');
+     await p.click('#cards .viewFrame');
+     await visible(p,'#studio[open]');
+     assert(await p.isHidden('#mark'));
+     await p.setInputFiles('#files','dist/ceramics.html');
+     await p.fill('#target','Continue to payment');await p.fill('#replacement','Review order');
+     await visible(p,'#savePatch:enabled');
+     await p.click('#issue');
+     assert.equal(await p.inputValue('#issueTitle'),'Change the checkout button');
+     assert.match(await p.inputValue('#issueBody'),/Recording 00:00/);
+     assert.deepEqual(posts,[]);
+   });
    await check('same-page demo link',async p=>{
      await ready(p);await p.goto(url+'/#demo');await visible(p,'#film[open]');
      await p.keyboard.press('Escape');await p.waitForSelector('#film',{state:'hidden'});

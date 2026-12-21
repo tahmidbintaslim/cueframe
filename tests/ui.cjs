@@ -31,7 +31,7 @@ fs.mkdirSync(out,{recursive:true});
     if(data.violations.length||data.overflow){issues.push({name,width,...data});console.log(name,width,JSON.stringify(data));}
     else console.log(name,width,'OK');
   };
-  for(const route of ['features','docs','examples','github','help','privacy','no-such-review','']){
+  for(const route of ['features','docs','examples','github','help','privacy','press','no-such-review','']){
     await page.goto(url+'/'+route,{waitUntil:'domcontentloaded'});
     if(!route)await page.waitForSelector('#preview:enabled');
     if(route==='help')await interact('#size summary');

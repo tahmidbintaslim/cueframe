@@ -4,18 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Screen reviews with timestamped feedback · Cueframe</title>
-  <meta name="description" content="Record a design review and replay each request at the moment it was made. Copy the checklist, draft a GitHub issue or prepare a text patch.">
+  <meta name="description" content="Record your screen and voice, add timestamped notes and export a checklist. Try a checkout review or draft a GitHub issue without signing up.">
   <link rel="canonical" href="https://cueframe.tahmid.space/">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cueframe.tahmid.space/">
   <meta property="og:site_name" content="Cueframe">
   <meta property="og:title" content="Cueframe · Every edit has a timestamp.">
-  <meta property="og:description" content="Record a design review and replay each request at the moment it was made. Copy the checklist, draft a GitHub issue or prepare a text patch.">
-  <meta property="og:image" content="https://cueframe.tahmid.space/social-preview.png">
+  <meta property="og:description" content="Record your screen and voice, add timestamped notes and export a checklist. Try a checkout review or draft a GitHub issue without signing up.">
+  <meta property="og:image" content="https://cueframe.tahmid.space/social-preview.png?v=2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Cueframe: spoken feedback, turned into a checklist you can act on.">
+  <meta property="og:image:alt" content="Cueframe button review with a playable example and a timestamped edit.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#07070b">
+  <meta name="theme-color" content="#101019">
   <link rel="icon" href="/mark.svg">
   <link rel="stylesheet" href="/style.css">
   <link rel="preload" as="font" href="/inter.woff2" type="font/woff2" crossorigin><link rel="preload" as="image" href="/feedback.webp">
@@ -23,7 +24,7 @@
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/home.css">
   <script defer src="/site.js"></script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Cueframe","url":"https://cueframe.tahmid.space/","applicationCategory":"DeveloperApplication","operatingSystem":"Web browser","description":"Record a design review and replay each request at the moment it was made. Copy the checklist, draft a GitHub issue or prepare a text patch.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Tahmid Rafi","url":"https://tahmid.space"},"codeRepository":"https://github.com/tahmidbintaslim/cueframe"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Cueframe","url":"https://cueframe.tahmid.space/","applicationCategory":"DeveloperApplication","operatingSystem":"Web browser","description":"Record your screen and voice, add timestamped notes and export a checklist. Try a checkout review or draft a GitHub issue without signing up.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Tahmid Rafi","url":"https://tahmid.space"},"codeRepository":"https://github.com/tahmidbintaslim/cueframe"}</script>
 </head>
 <body class="workspace-page">
 <a class="skip" href="#review">Skip to content</a>
@@ -42,7 +43,7 @@
   <header id="welcome">
     <div class="intro-copy">
       <h1>Every edit has <span>a timestamp.</span></h1>
-      <p>Record a design review. Cueframe turns your spoken feedback into a checklist your team can replay.</p>
+      <p>Record your screen and voice. Add notes your team can replay, then share a checklist or draft a GitHub issue.</p>
       <div class="hero-actions">
         <button id="record" class="primary"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/></svg>Record a review</button>
         <button id="watch"><svg aria-hidden="true"><use href="/icons.svg#play"/></svg>Watch demo</button>
@@ -131,16 +132,16 @@
     <h2 id="faq-t">About screen reviews</h2>
     <details id="how">
       <summary><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-mic" aria-hidden="true"><path d="M12 19v3"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><rect x="9" y="2" width="6" height="13" rx="3"></rect></svg>How do I record a review?</summary>
-      <p>In desktop Chrome or Edge, choose <strong>Record a review</strong>. Share a tab or window, allow microphone access and point to each change as you describe it.</p>
+      <p>In desktop Chrome or Edge, choose <strong>Record a review</strong>. Choose <strong>Record only</strong>, share a tab or window, and allow microphone access. Stop sharing, then pause the replay to add a revision.</p>
       <p>On a phone, open an existing recording. <a href="/device">Check your microphone</a></p>
     </details>
     <details id="privacy">
       <summary><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shield-check" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>Where does my recording go?</summary>
-      <p><strong>Record only</strong> keeps the clip in this tab. <strong>Record &amp; analyze</strong> sends it to OpenAI through Cueframe when you stop. <a href="/privacy">Privacy details</a></p>
+      <p><strong>Record only</strong> keeps the clip in this tab. Save it before leaving. When available, <strong>Record &amp; analyze</strong> sends it to OpenAI when you stop. <a href="/privacy">Privacy details</a></p>
     </details>
     <details>
       <summary><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-timer" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"></line><line x1="12" x2="15" y1="14" y2="11"></line><circle cx="12" cy="14" r="8"></circle></svg>How much can I record for free?</summary>
-      <p>Record for up to 55 seconds or open an MP4 with audio up to 60 seconds and 4 MB. Analysis is limited to 3 clips per network and 24 across the site each day. <a href="/docs#limits">All limits</a></p>
+      <p>Record up to 55 seconds at a time. You can also open an MP4, WebM or MOV your browser can play. Local notes are free. <a href="/docs#limits">All limits</a></p>
     </details>
     <details id="outputs">
       <summary><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-code-xml lucide-code-2" aria-hidden="true"><path d="m18 16 4-4-4-4"></path><path d="m6 8-4 4 4 4"></path><path d="m14.5 4-5 16"></path></svg>What can I send to a developer?</summary>
@@ -258,6 +259,7 @@
     <p id="recordHint">Share a tab, window or screen and allow your microphone. Point to what needs changing and say it out loud.</p>
     <div id="choices">
       <label class="mix"><input type="checkbox" id="tabAudio"> Include shared audio if available</label>
+      <p id="localInfo" class="terms" hidden>Up to 55 seconds. Your video stays in this tab. Add notes during playback and save before closing. Automatic analysis is paused.</p>
       <p class="terms" id="terms">With <b>Record &amp; analyze</b>, stopping or reaching the limit sends your screen and sound to OpenAI for review. Record only what you have permission to share. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></p>
       <div class="record-actions"><button class="primary" id="recordAI" aria-describedby="terms">Record &amp; analyze</button><button class="outlined" id="recordLocal">Record only</button></div>
       <small id="recLimits">Up to 55 seconds. Free analysis is limited to 3 a day for your network and 24 a day for everyone.</small>
@@ -291,7 +293,7 @@
   <p>Choose a timestamp to hear the original request. Use View frame to see the part of the screen the reviewer meant. Check the highlight before you make a change.</p>
   <p><a href="/cueframe-demo.mp4">Watch the 47-second demo</a> · <a href="/docs" target="_blank" rel="noopener">Read the docs</a></p>
   <p>Pause and type a note below the player to capture another change. Check off finished work, then copy the list to share it.</p>
-  <p>Choose Record a review to talk through a change. Record &amp; analyze sends the clip when you stop. Record only keeps it on this device. You can also open a narrated MP4. For a text change, select source files to find the original label. Check the proposed edit and download a Git patch. You can also try the interactive checkout in the first sample.</p>
+  <p>Record your screen or open a video. Pause at a change, type a note and choose Add revision. Select its timestamp to replay it, or open the frame to draft an issue or prepare a patch. Save the video and Markdown checklist separately before closing this tab.</p>
 </dialog>
 <dialog data-clarity-mask="true" id="editor" aria-labelledby="editor-title">
   <form id="edit-form">
@@ -312,7 +314,7 @@
 <footer class="end">
   <div class="wrap footer-grid">
     <div><a href="/" class="brand" aria-label="Cueframe"><picture><source media="(max-width:359px)" srcset="/mark.svg"><img src="/cueframe-reverse.svg" width="139" height="32" alt="Cueframe"></picture></a><p><a href="https://www.producthunt.com/products/cueframe-2">Cueframe on Product Hunt</a></p><p>Made by Tahmid Rafi.</p></div>
-    <div><h2>Product</h2><a href="/">Workspace</a><a href="/features">Features</a><a href="/examples">Examples</a><a href="https://github.com/tahmidbintaslim/cueframe">Source on GitHub</a></div>
+    <div><h2>Product</h2><a href="/">Workspace</a><a href="/features">Features</a><a href="/examples">Examples</a><a href="/press">Press kit</a><a href="https://github.com/tahmidbintaslim/cueframe">Source on GitHub</a></div>
     <div><h2>Guides</h2><a href="/docs">Documentation</a><a href="/github">Patch and pull request guide</a><a href="/#demo">Watch demo</a></div>
     <div><h2>Support</h2><a href="/help">Help &amp; FAQ</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/docs#limits">Usage limits</a><a href="https://github.com/tahmidbintaslim/cueframe/issues">Contact</a></div>
   </div>

@@ -9,7 +9,7 @@ const site=process.env.CUEFRAME_URL||'http://127.0.0.1:3000';
  page.setDefaultTimeout(20000);
  page.on('pageerror',e=>errors.push(e.message));
  const links=new Set();
- for(const name of ['','docs','features','examples','help','github','privacy','terms','no-such-review']){
+ for(const name of ['','docs','features','examples','help','github','privacy','terms','press','no-such-review']){
   const route=site+'/'+name;
   await page.setViewportSize({width:1440,height:960});
   const r=await page.goto(route,{waitUntil:'domcontentloaded'});
