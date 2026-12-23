@@ -55,6 +55,7 @@ fs.mkdirSync(out,{recursive:true});
   await page.fill('#note','Update the button label');
   await interact('#add button');
   await scan('manual-note');
+  await interact('#saveReview');await scan('save-review');await page.keyboard.press('Escape');
   await interact('#cards .viewFrame');
   await page.waitForSelector('#studio[open]');
   await scan('manual-frame');

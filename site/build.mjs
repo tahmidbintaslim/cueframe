@@ -64,9 +64,9 @@ for(const key of ['workspace',...files]){
     ${brand}
     <div class="site-pages" id="pages">${nav.filter(([u])=>!app||u!=='/').map(([u,t])=>link(u,t,key)).join('')}<a class="mobile-only" href="/#demo">Watch demo · 47s</a><a class="mobile-only" href="/features">Features</a><a class="mobile-only" href="/help">Help</a></div>
     ${app?`<button id="help" title="How it works" aria-label="How it works"><svg><use href="/icons.svg#circle-help"/></svg></button>
-    <button id="open" class="outlined"><svg><use href="/icons.svg#file-video"/></svg>Open recording</button>
+    <button id="open" title="Open a video or .cueframe review" class="outlined"><svg><use href="/icons.svg#file-video"/></svg>Open recording</button>
     <a id="trySample" href="#review">Try sample <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M6 19h13V6"/></svg></a>
-    <input type="file" hidden id="file" accept="video/mp4,video/webm,video/quicktime">`:
+    <input type="file" hidden id="file" accept="video/mp4,video/webm,video/quicktime,.cueframe">`:
     `<a class="film-link" href="/#demo">${film}</a><a class="cta" href="/">Open workspace</a>`}
     <button id="nav-toggle" aria-controls="pages" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
   </nav>

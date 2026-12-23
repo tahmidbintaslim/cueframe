@@ -293,3 +293,15 @@ body.workspace-page > .site-header{
 }
 @keyframes reveal-example{from{opacity:.45;transform:translateY(7px)}}
 @keyframes confirm-change{50%{transform:scale(1.12)}}
+
+#openReview{margin-top:14px;padding:0 2px;min-height:40px;color:var(--muted);font-size:14px;gap:8px}
+#openReview svg{width:17px;height:17px;color:var(--cue)}
+#openReview:hover{color:white}
+#reviewExport p{line-height:1.55;color:var(--muted)}
+#reviewSummary{display:flex;align-items:center;padding:14px 16px;background:var(--deck);border-radius:10px;border:1px solid var(--line);font:600 14px/1.6 var(--mono);color:var(--cue)}
+#myClip{max-width:100%}
+@media(max-width:600px){
+  #openReview{margin-top:7px;font-size:13px}
+  #myClip{gap:6px}
+  #myClip :is(a,button){padding-inline:8px;font-size:13px}
+}

@@ -2,11 +2,12 @@
   <header id="welcome">
     <div class="intro-copy">
       <h1>Every edit has <span>a timestamp.</span></h1>
-      <p>Record your screen and voice. Add timestamped notes, then export a checklist or draft a GitHub issue.</p>
+      <p>Record your screen and voice. Send one file with the video and notes your team can replay.</p>
       <div class="hero-actions">
         <button id="record" class="primary"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/></svg>Record a review</button>
         <button id="watch"><svg aria-hidden="true"><use href="/icons.svg#play"/></svg>Watch demo</button>
       </div>
+      <button id="openReview"><svg aria-hidden="true"><use href="/icons.svg#file-video"/></svg>Open a video or saved review</button>
     </div>
     <div id="showcase">
       <a href="/#demo" aria-label="Watch the Cueframe demo"><img width="1344" height="810" src="/feedback.webp" alt="Reviewing the Continue button on Wavefold"></a>
@@ -26,7 +27,7 @@
       <a href="/?sample=ceramics#review" id="switch">Next sample</a>
       <button id="preview" class="primary" disabled>Preview fix <span aria-hidden="true">→</span></button>
     </div>
-    <div id="myClip" hidden><a id="saveClip" download>Save video</a>
+    <div id="myClip" hidden><button class="primary" id="saveReview" disabled><svg aria-hidden="true"><use href="/icons.svg#download"/></svg>Save review</button><a id="saveClip" download>Save video</a>
     <button id="reset" class="outlined" hidden><svg><use href="/icons.svg#rotate-ccw"/></svg>Back to sample</button></div>
   </div>
   <div class="workspace">
@@ -96,7 +97,7 @@
     </details>
     <details id="privacy">
       <summary><!-- icon:ShieldCheck -->Where does my recording go?</summary>
-      <p><strong>Record only</strong> keeps the clip in this tab. Save the video and checklist separately before leaving. When available, <strong>Record &amp; analyze</strong> sends it to OpenAI when you stop. <a href="/privacy">Privacy details</a></p>
+      <p><strong>Record only</strong> keeps the clip in this tab. Save review keeps the video and notes together. When available, <strong>Record &amp; analyze</strong> sends it to OpenAI when you stop. <a href="/privacy">Privacy details</a></p>
     </details>
     <details>
       <summary><!-- icon:Timer -->How much can I record for free?</summary>
@@ -104,7 +105,7 @@
     </details>
     <details id="outputs">
       <summary><!-- icon:CodeXml -->What can I send to a developer?</summary>
-      <p>Share the checklist or draft a GitHub issue. Include the recording separately for playback. For a wording change, Cueframe can prepare a patch when the original text appears once in the files you select. <a href="/github">GitHub guide</a></p>
+      <p>Share the checklist or draft a GitHub issue. For playback, send a saved .cueframe review. For a wording change, Cueframe can prepare a patch when the original text appears once in the files you select. <a href="/github">GitHub guide</a></p>
     <div class="tabs">
       <div role="tablist" aria-label="Outputs" id="tl">
         <button role="tab" id="t-md" aria-controls="p-md" aria-selected="true"><b>Markdown checklist</b></button>
@@ -246,13 +247,20 @@
   <div class="bar"><h2 id="filmTitle">Cueframe in 47 seconds</h2><button id="stop" aria-label="Close demo"><svg><use href="/icons.svg#x"/></svg></button></div>
   <video id="movie" controls playsinline preload="none" src="/cueframe-demo.mp4"><track kind="captions" src="/demo.vtt" srclang="en" label="English"></video>
 </dialog>
+<dialog id="reviewExport" data-clarity-mask="true" aria-labelledby="exportTitle">
+  <h2 id="exportTitle">Save review</h2>
+  <p id="reviewSummary"></p>
+  <p>Anyone with this file can replay the full video and audio, read your notes and see proposed wording. Source files stay out.</p>
+  <p>Open it in Cueframe to continue editing.</p>
+  <div class="editor-actions"><button id="closeExport">Cancel</button><button class="primary" id="exportReview">Download .cueframe</button></div>
+</dialog>
 <dialog data-clarity-mask="true" id="guide" aria-labelledby="guideTitle">
   <button id="close" aria-label="Close"><svg><use href="/icons.svg#x"/></svg></button>
   <h2 id="guideTitle">How Cueframe works</h2>
   <p>Choose a timestamp to hear the original request. Use View frame to see the part of the screen the reviewer meant. Check the highlight before you make a change.</p>
   <p><a href="/cueframe-demo.mp4">Watch the 47-second demo</a> · <a href="/docs" target="_blank" rel="noopener">Read the docs</a></p>
   <p>Pause and type a note below the player to capture another change. Check off finished work, then copy the list to share it.</p>
-  <p>Record your screen or open a video. Pause at a change, type a note and choose Add revision. Select its timestamp to replay it, or open the frame to draft an issue or prepare a patch. Save the video and Markdown checklist separately before closing this tab.</p>
+  <p>Record your screen or open a video. Pause at a change, type a note and choose Add revision. Select its timestamp to replay it, or open the frame to draft an issue or prepare a patch. Choose Save review to reopen your video and notes together.</p>
 </dialog>
 <dialog data-clarity-mask="true" id="editor" aria-labelledby="editor-title">
   <form id="edit-form">

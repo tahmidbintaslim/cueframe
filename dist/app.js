@@ -1,5 +1,6 @@
 import {setupRecording} from './record.js';
-import {studio,clearFiles,hasUnsavedDraft} from './studio.js';
+import {bundle,unpack} from './review-file.mjs';
+import {studio,clearFiles,hasUnsavedDraft,reviewCard,markDraftSaved} from './studio.js';
 const ceramics=new URLSearchParams(location.search).get('sample')==='ceramics';
 const $ = id => document.getElementById(id);
 const video = $('video');
@@ -229,6 +230,7 @@ $('remove-card').onclick = () => {
   message('Revision deleted.');
 };
 function updateAnalysis() {
+  $('saveReview').disabled=!currentFile || analyzing || $('seek').disabled || !!video.error;
   $('uploadInfo').hidden=!currentFile;
   if (!currentFile) return;
   const requests=revisions.filter(c=>!c.manual);
@@ -244,7 +246,7 @@ function updateAnalysis() {
   $('uploadTitle').textContent=video.error?'Recording could not be played':analyzing?'Finding the requested changes…':reviewed?requests.length+(requests.length===1?' requested change':' requested changes'):localOnly?'Local recording':'Find requested changes';
   $('analysisInfo').textContent=video.error?'Choose a playable MP4 with audio to continue.':
     available===undefined?'Checking availability…':
-    localOnly?'Pause at a change and add a revision below. Save your video and checklist before leaving.':
+    localOnly?'Pause at a change and add a revision below. Choose Save review to keep the video and notes together.':
     !available?'Live analysis unavailable. You can still add manual notes.':
     !supported?'Use an MP4 with audio, up to 4 MB and 60 seconds.':
     analyzing?'Stopping here may still count toward the daily limit. Your notes will be kept.':
@@ -279,7 +281,9 @@ function warnBeforeLeaving(e) {
 window.addEventListener('beforeunload',warnBeforeLeaving);
 $('saveClip').onclick=()=>{unsavedCapture=false};
 let autoAnalyze=false;
-function openFile(file,recorded=false,auto=false) {
+let opening=0;
+function openFile(file,recorded=false,auto=false,cards=[]) {
+  opening++;
   if (analyzing || (!recorded && !noteChangeAllowed())) return;
   autoAnalyze=auto;
   unsavedCapture=recorded;
@@ -287,7 +291,7 @@ function openFile(file,recorded=false,auto=false) {
   sampleRequest.abort();
   video.pause();
   if (localUrl) URL.revokeObjectURL(localUrl);
-  revisions = [];
+  revisions = cards;
   currentFile = file;
   changed = false;
   $('note').value = '';
@@ -306,9 +310,9 @@ function openFile(file,recorded=false,auto=false) {
   video.setAttribute('aria-label', file.name);
   $('title').textContent = recorded?'Screen review':file.name;
   $('reset').hidden = $('myClip').hidden = false;
-  $('saveClip').hidden=!recorded;
+  $('saveClip').hidden=!recorded && !cards.length;
   $('saveClip').href=localUrl;
-  $('saveClip').download=file.name;
+  $('saveClip').download='recording.'+({'video/webm':'webm','video/quicktime':'mov'}[file.type]||'mp4');
   $('progress').textContent='';
   $('progress').removeAttribute('data-error');
   $('preview').parentElement.hidden=true;
@@ -327,10 +331,67 @@ function openFile(file,recorded=false,auto=false) {
   updateAnalysis();
 }
 $('open').onclick = () => $('file').click();
-$('file').onchange = event => {
+$('openReview').onclick=()=>$('file').click();
+$('file').onchange = async event => {
   const file = event.target.files[0];
   event.target.value = '';
-  if (file) openFile(file);
+  if (!file) return;
+  if (!/\.cueframe$/i.test(file.name)) return openFile(file);
+  const ticket=++opening;
+  try {
+    const review=await unpack(file);
+    // Validate before discarding the current session, even for a truncated clip.
+    const duration=await probeDuration(review.file);
+    if(review.cards.some(c=>c.at>duration+0.1)) throw Error('Invalid timestamp');
+    if(ticket===opening && !document.querySelector('dialog[open]')) openFile(review.file,false,false,review.cards);
+  } catch {
+    if(ticket===opening) message('Cannot open this review. Check the file and video format. Your current review is unchanged.');
+  }
+};
+function probeDuration(file) {
+  const probe=document.createElement('video');
+  const url=URL.createObjectURL(file);
+  let timer;
+  return new Promise((resolve,reject)=>{
+    timer=setTimeout(reject,12000);
+    probe.onloadedmetadata=()=>Number.isFinite(probe.duration) && probe.videoWidth ? resolve(probe.duration) : reject();
+    probe.onerror=reject;
+    probe.preload='metadata';
+    probe.src=url;
+    probe.load();
+  }).finally(()=>{
+    clearTimeout(timer);
+    probe.onerror=probe.onloadedmetadata=null;
+    probe.removeAttribute('src');
+    probe.load();
+    URL.revokeObjectURL(url);
+  });
+}
+$('saveReview').onclick=()=>{
+  if($('note').value.trim()){
+    $('note').focus();
+    return message('Add your unfinished revision before saving.');
+  }
+  video.pause();
+  $('reviewSummary').textContent=time(video.duration)+' · '+revisions.length+' revision'+(revisions.length===1?'':'s')+' · '+revisions.filter(c=>c.done).length+' done';
+  $('reviewExport').showModal();
+};
+$('closeExport').onclick=()=>$('reviewExport').close();
+$('exportReview').onclick=()=>{
+  $('reviewExport').close();
+  try {
+    const data=bundle(currentFile,revisions.map(reviewCard));
+    const link=node('a');
+    link.href=URL.createObjectURL(data);
+    link.download='review.cueframe';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+    revisions.forEach(markDraftSaved);
+    changed=unsavedCapture=false;
+    message('Review downloaded. Reopen the .cueframe file here to continue.');
+  } catch {
+    message('Could not save this review. Save the video and Markdown checklist separately.');
+  }
 };
 $('reset').onclick = () => openFile(null);
 $('help').setAttribute('aria-label','How it works');

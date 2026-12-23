@@ -186,7 +186,7 @@ $('savePatch').onclick=()=>{
   a.href=URL.createObjectURL(new Blob([diff],{type:'text/plain'}));
   a.download='cueframe.patch';
   a.click();
-  if(!wavefold && drafts.has(current)) savedDrafts.set(current,drafts.get(current));
+  if(!wavefold) markDraftSaved(current);
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 $('issue').onclick=()=>{
@@ -282,4 +282,12 @@ export async function studio(list,chosen,isDemo,play,ceramics=false) {
   if(version!==view) return;
   show();
   $('studio').showModal();
+}
+
+// A review stores only the edited label pair, never selected source files or paths.
+export function reviewCard(card) {
+  return {...card,...drafts.get(card)};
+}
+export function markDraftSaved(card) {
+  if(drafts.has(card))savedDrafts.set(card,drafts.get(card));
 }
