@@ -17,7 +17,7 @@ fs.mkdirSync(out,{recursive:true});
   page.on('pageerror',e=>errors.push(e.message));
   const interact=async selector=>mobile?page.tap(selector):page.click(selector);
   const scan=async name=>{
-    if(name==='preview'||name==='patch') {
+    if(['preview','patch','manual-frame'].includes(name)) {
       await page.waitForFunction(()=>document.querySelector('#shot').getContext('2d').getImageData(10,10,1,1).data[3]===255);
     }
     await page.screenshot({path:out+'/'+name+'-'+width+'.png',fullPage:!(await page.locator('dialog[open]').count())});
@@ -31,7 +31,7 @@ fs.mkdirSync(out,{recursive:true});
     if(data.violations.length||data.overflow){issues.push({name,width,...data});console.log(name,width,JSON.stringify(data));}
     else console.log(name,width,'OK');
   };
-  for(const route of ['features','docs','examples','github','help','privacy','press','no-such-review','']){
+  for(const route of ['features','docs','examples','github','help','privacy','terms','press','no-such-review','']){
     await page.goto(url+'/'+route,{waitUntil:'domcontentloaded'});
     if(!route)await page.waitForSelector('#preview:enabled');
     if(route==='help')await interact('#size summary');
@@ -49,6 +49,15 @@ fs.mkdirSync(out,{recursive:true});
   await interact('.edit');await scan('edit');await page.keyboard.press('Escape');
   await page.goto(url+'/?sample=ceramics#preview');
   await page.waitForSelector('#mark');await scan('patch');
+  await page.goto(url);
+  await page.setInputFiles('#file','dist/ceramics.mp4');
+  await page.waitForSelector('#note:enabled');
+  await page.fill('#note','Update the button label');
+  await interact('#add button');
+  await scan('manual-note');
+  await interact('#cards .viewFrame');
+  await page.waitForSelector('#studio[open]');
+  await scan('manual-frame');
   await page.close();
  }
  }finally{await browser.close();fs.writeFileSync(out+'/scan.json',JSON.stringify({checks,issues,errors},null,2));}

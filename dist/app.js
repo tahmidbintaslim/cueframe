@@ -271,7 +271,7 @@ function noteChangeAllowed() {
   return !(changed || $('note').value.trim()) || confirm('Switch recordings and discard your changes? Copy the list first if you want to keep it.');
 }
 function warnBeforeLeaving(e) {
-  if (!unsavedCapture) return;
+  if (!unsavedCapture && !changed && !$('note').value.trim()) return;
   e.preventDefault();
   e.returnValue=true;
 }
@@ -313,7 +313,7 @@ function openFile(file,recorded=false,auto=false) {
   $('intro').hidden=true;
   $('sample').hidden = $('captions').hidden = true;
   $('player').removeAttribute('aria-busy');
-  $('source').textContent = auto?'Preparing your review…':'This clip stays on your device until you confirm the upload.';
+  $('source').textContent = auto?'Preparing your review…':'This clip stays on your device.';
   $('duration').textContent = '–:––';
   video.muted=false;
   icon($('sound'),'volume-2','Mute');
@@ -448,15 +448,18 @@ function downloadChecklist(list) {
 }
 $('download').onclick = () => {
   downloadChecklist(checklist());
+  changed=false;
   message('Checklist downloaded as Markdown.');
 };
 $('copy').onclick = async () => {
   const list = checklist();
   try {
     await navigator.clipboard.writeText(list);
+    if (list===checklist()) changed=false;
     message('Full revision checklist copied.');
   } catch {
     downloadChecklist(list);
+    if (list===checklist()) changed=false;
     message('Clipboard unavailable. Downloaded the checklist as Markdown.');
   }
 };
@@ -551,20 +554,21 @@ function sampleAvailability() {
 async function checkAvailability(){
   available=undefined;
   $('recordAI').disabled=true;
+  $('recordAI').hidden=true;
   $('retryRecorder').hidden=true;
   updateAnalysis();
   try{
     const res=await fetch('/api/astra/status',{signal:AbortSignal.timeout(8000),cache:'no-store'});
     const status=res.ok && await res.json();
     localOnly=!!status.localOnly;
-    available=!localOnly && !!status.available;
+    available=!localOnly && status.available===true;
   }catch{available=false}
   $('recordAI').disabled=!available;
   $('retryRecorder').hidden=localOnly || available || $('choices').hidden;
-  $('recordAI').hidden=localOnly;
-  $('recordLocal').className=localOnly?'primary':'outlined';
-  $('terms').hidden=localOnly;
-  $('recLimits').hidden=localOnly;
+  $('recordAI').hidden=!available;
+  $('recordLocal').className=!available?'primary':'outlined';
+  $('terms').hidden=!available;
+  $('recLimits').hidden=!available;
   $('localInfo').hidden=!localOnly;
   if($('recorder').open && !$('setup').hidden && !$('choices').hidden){
     const error=$('recordError');

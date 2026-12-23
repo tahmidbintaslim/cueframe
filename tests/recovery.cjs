@@ -47,10 +47,27 @@ const data=JSON.parse(fs.readFileSync('dist/ceramics-analysis.json','utf8'));
      await p.setInputFiles('#files','dist/ceramics.html');
      await p.fill('#target','Continue to payment');await p.fill('#replacement','Review order');
      await visible(p,'#savePatch:enabled');
+     await p.click('#exit');
+     await p.click('#cards .viewFrame');
+     assert.equal(await p.inputValue('#replacement'),'Review order');
+     await visible(p,'#savePatch:enabled');
      await p.click('#issue');
+     assert.match(await p.inputValue('#issueBody'),/Proposed text — Review order/);
      assert.equal(await p.inputValue('#issueTitle'),'Change the checkout button');
      assert.match(await p.inputValue('#issueBody'),/Recording 00:00/);
      assert.deepEqual(posts,[]);
+   });
+   await check('unsaved note guard clears after Markdown export',async p=>{
+     await ready(p);
+     const guarded=()=>p.evaluate(()=>!window.dispatchEvent(new Event('beforeunload',{cancelable:true})));
+     assert.equal(await guarded(),false);
+     await p.fill('#note','Move this up');
+     assert.equal(await guarded(),true);
+     await p.click('#add button');
+     assert.equal(await guarded(),true);
+     const file=p.waitForEvent('download');
+     await p.click('#download');await file;
+     assert.equal(await guarded(),false);
    });
    await check('same-page demo link',async p=>{
      await ready(p);await p.goto(url+'/#demo');await visible(p,'#film[open]');

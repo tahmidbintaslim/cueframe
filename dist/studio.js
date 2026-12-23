@@ -2,6 +2,7 @@ import {delivery,propose} from './checkout.mjs';
 import {patch} from './patch.mjs';
 
 const $ = id => document.getElementById(id);
+const drafts=new WeakMap();
 let cards=[], position=0, current, wavefold, settings, proposed, base, replay;
 let fileSelection=0,previewProblem='';
 let sourceFiles=[], selectedFile, diff, priceMode, express, excluded, view, frameVersion=0;
@@ -37,9 +38,9 @@ async function frame(card) {
   const clip=$('video');
   if (!clip.videoWidth) return;
   canvas.height=Math.round(800*clip.videoHeight/clip.videoWidth);
-  const at=Math.min(clip.duration-0.05,card.frameAt??card.at);
+  const at=Math.max(0,Math.min(clip.duration-0.05,card.frameAt??card.at));
   const draw=()=>{
-    if(version!==frameVersion) return;
+    if(version!==frameVersion || player.readyState<2 || player.seeking) return;
     canvas.getContext('2d').drawImage(player,0,0,canvas.width,canvas.height);
     if ([card.x,card.y,card.w,card.h].every(Number.isFinite) && card.x>=0 && card.y>=0 &&
         card.w>0 && card.h>0 && card.x+card.w<=101 && card.y+card.h<=101) {
@@ -52,6 +53,8 @@ async function frame(card) {
     if (Math.abs(player.currentTime-at)<0.001 && player.readyState>=2 && !player.seeking) draw();
     else player.currentTime=Math.max(0,at);
   };
+  // A note at the first frame may not trigger a seek when the playhead is already at zero.
+  player.onloadeddata=()=>{if (Math.abs(player.currentTime-at)<0.001) draw()};
   player.onseeked=draw;
   player.onloadedmetadata=seek;
   player.onerror=()=>{
@@ -152,7 +155,10 @@ $('files').onchange=async()=>{
     if (version===view && selection===fileSelection) $('found').textContent='Could not read these files. Choose them again.';
   }
 };
-for(const id of ['target','replacement']) $(id).oninput=()=>match();
+for(const id of ['target','replacement']) $(id).oninput=()=>{
+  drafts.set(current,{target:$('target').value,replacement:$('replacement').value});
+  match();
+};
 $('path').oninput=()=>{
   if(selectedFile)selectedFile.path=$('path').value;
   match();
@@ -166,11 +172,13 @@ $('savePatch').onclick=()=>{
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 $('issue').onclick=()=>{
+  const label=wavefold?current.target:$('target').value;
   $('issueTitle').value=current.title.slice(0,200);
   $('issueBody').value=[
     'Recording '+$('moment').textContent.split(' · ')[0],
     current.quote?'“'+current.quote+'”':'',current.detail,
-    current.target?'Visible text — '+current.target:'',
+    label?'Visible text — '+label:'',
+    !wavefold && $('replacement').value?'Proposed text — '+$('replacement').value:'',
     diff?'File — '+(wavefold?'dist/checkout.json':$('path').value):''
   ].filter(Boolean).join('\n\n').slice(0,1200);
   $('github').showModal();
@@ -206,8 +214,9 @@ function show(){
   if(wavefold && !settings) displayPatch('','Close and reopen the preview to retry.');
   else if(wavefold) checkout();
   else {
-    $('target').value=current.target||'';
-    $('replacement').value=current.replacement||'';
+    const draft=drafts.get(current) ?? current;
+    $('target').value=draft.target||'';
+    $('replacement').value=draft.replacement||'';
     match(true);
   }
 }

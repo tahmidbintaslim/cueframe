@@ -13,6 +13,10 @@ Record your screen and voice, then add notes at the exact moments that need work
   <a href="https://cueframe.tahmid.space/"><img src="docs/demo.gif" width="720" alt="A reviewer points at the order total and says to add the shipping fee. Cueframe turns it into a timestamped request."></a>
 </p>
 
+## Private review
+
+Run `npm ci --ignore-scripts` and `npm run build`, then `npm run preview:private`. Open http://127.0.0.1:3000. This loopback preview blocks analysis uploads. Use the saved examples or record locally and add notes during playback.
+
 ## Try it
 
 - [Open the live review](https://cueframe.tahmid.space/): select a timestamp to replay a request without signing in.
