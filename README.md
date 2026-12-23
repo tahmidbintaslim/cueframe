@@ -23,11 +23,17 @@ Run `npm ci --ignore-scripts` and `npm run build`, then `npm run preview:private
 - [Test the total](https://cueframe.tahmid.space/#preview): the checkout example from the clip above.
 - [Find a button in source](https://cueframe.tahmid.space/?sample=ceramics#preview): match “change this” to a line of HTML and download a Git patch.
 
+## Reopen a review
+
+[Download the Cedar and Clay sample](https://raw.githubusercontent.com/tahmidbintaslim/cueframe/main/docs/cedar-and-clay.cueframe). On the homepage, choose **Open a video or saved review** and select the downloaded file. Replay the last note at 00:15, mark it done and choose **Save review** to download your edited copy.
+
+A `.cueframe` file contains the complete recording including audio, saved notes, completion states and proposed wording. Anyone who receives the file can see all of it. Source files and repository paths stay out. For a text-only handoff, choose **Markdown**.
+
 ## What it does
 
-- **Record or open a clip.** Capture screen and microphone in the browser, or open a narrated MP4 (up to 60 seconds and 4 MB).
+- **Record or open a clip.** Record up to 55 seconds with your microphone or open a compatible MP4, MOV or WebM. The 60-second, 4 MB limit applies to automatic analysis.
 - **Nothing uploads until you say so.** **Record & analyze** uploads the capture when sharing stops. **Record only** and opened files stay on your device until you choose **Send and analyze**.
-- **Spoken feedback becomes a checklist.** Each request gets a timestamp, the visible target and a suggested edit you can reword.
+- **Make a checklist.** Pause playback and add a note. The saved examples show how automatic analysis can link spoken requests to visible targets when the service is available.
 - **Hand it to a developer.** Draft a GitHub issue, or match a wording change to local source files and download a patch. Cueframe never posts, commits or merges on its own.
 
 ## Quickstart
@@ -86,7 +92,7 @@ Run `npm test`. Run `npm run qa` for the complete test suite. The usual tests us
 
 ## Production
 
-Vercel serves dist and api/astra. The configured production origin is https://cueframe.tahmid.space with Cloudflare DNS. Production requires OPENAI_API_KEY and a private Vercel Blob store with BLOB_READ_WRITE_TOKEN. Server checks cover media type, tracks, size, duration and origin. The demo limits usage to three requests per network address and 24 total each UTC day. This is an application limit, not a billing guarantee. The private counter contains daily HMAC identifiers and counts, with a two-day TTL. Clips are forwarded to OpenAI with one-hour file expiry, deletion requested at the end and response storage off. OpenAI retention policies still apply. The app never saves recordings to Blob. Keep private recordings out of the public examples.
+Vercel serves dist and api/astra. The configured production origin is https://cueframe.tahmid.space with Cloudflare DNS. Set `CUEFRAME_LOCAL_ONLY=1` to disable analysis uploads. Automatic analysis requires OPENAI_API_KEY and a private Vercel Blob store with BLOB_READ_WRITE_TOKEN. Server checks cover media type, tracks, size, duration and origin. The demo limits usage to three requests per network address and 24 total each UTC day. This is an application limit, not a billing guarantee. The private counter contains daily HMAC identifiers and counts, with a two-day TTL. Clips are forwarded to OpenAI with one-hour file expiry, deletion requested at the end and response storage off. OpenAI retention policies still apply. The app never saves recordings to Blob. Keep private recordings out of the public examples.
 
 ## Optional pull requests
 
@@ -100,7 +106,7 @@ Each npm browser test command starts a dedicated server on a free loopback port 
 
 - `npm test` runs Node tests and verifies a saved analysis. HTTP tests use loopback sockets, real MP4s and a simulated provider. Failure-path tests intentionally log a sanitized error.
 - `npm run test:e2e` checks the workspace, both examples, navigation, mobile layouts, consent and recovery. The retry test intercepts its own analysis request.
-- `npm run test:ui` scans 27 states with axe and checks for overflow. After `npx playwright install firefox`, run `QA_BROWSER=firefox npm run test:e2e` and `QA_BROWSER=firefox npm run test:ui` to run the journeys, recovery and UI checks in that engine. The review, checkout, navigation and recording scripts always use Chromium. Use the same commands with `webkit` in place of `firefox` to test WebKit.
+- `npm run test:ui` scans 37 states with axe and checks for overflow. After `npx playwright install firefox`, run `QA_BROWSER=firefox npm run test:e2e` and `QA_BROWSER=firefox npm run test:ui` to run the journeys, recovery and UI checks in that engine. The review, checkout, navigation and recording scripts always use Chromium. Use the same commands with `webkit` in place of `firefox` to test WebKit.
 - Only run `LIVE=1 CUEFRAME_URL=https://cueframe.tahmid.space node tests/flow.cjs` when a real, billable upload of the public ceramics clip is intended. It verifies consent, the response, the visible target and a downloaded patch. No issue or pull request is posted.
 
 ## Screen and microphone capture
