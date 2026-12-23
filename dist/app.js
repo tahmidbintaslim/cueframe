@@ -1,5 +1,5 @@
 import {setupRecording} from './record.js';
-import {studio,clearFiles} from './studio.js';
+import {studio,clearFiles,hasUnsavedDraft} from './studio.js';
 const ceramics=new URLSearchParams(location.search).get('sample')==='ceramics';
 const $ = id => document.getElementById(id);
 const video = $('video');
@@ -267,11 +267,12 @@ function showWave() {
   }
 }
 function noteChangeAllowed() {
+  if (revisions.some(hasUnsavedDraft)) return confirm('Switch recordings and discard unsaved patch edits, notes and any unsaved video? Checklists do not include patch edits.');
   if (unsavedCapture) return confirm('This recording is only in this tab. Discard the video and its notes? Cancel to save them first.');
   return !(changed || $('note').value.trim()) || confirm('Switch recordings and discard your changes? Copy the list first if you want to keep it.');
 }
 function warnBeforeLeaving(e) {
-  if (!unsavedCapture && !changed && !$('note').value.trim()) return;
+  if (!unsavedCapture && !changed && !revisions.some(hasUnsavedDraft) && !$('note').value.trim()) return;
   e.preventDefault();
   e.returnValue=true;
 }
@@ -286,6 +287,7 @@ function openFile(file,recorded=false,auto=false) {
   sampleRequest.abort();
   video.pause();
   if (localUrl) URL.revokeObjectURL(localUrl);
+  revisions = [];
   currentFile = file;
   changed = false;
   $('note').value = '';
@@ -320,7 +322,6 @@ function openFile(file,recorded=false,auto=false) {
   video.playbackRate=1;
   setSpeedLabel();
   playbackReady(false);
-  revisions = [];
   selectFilter('all');
   showWave();
   updateAnalysis();
@@ -481,7 +482,7 @@ function validReview(cards) {
 }
 async function analyze() {
   if (analyzing) return;
-  if (changed && revisions.some(card=>!card.manual) && !confirm('Replace the current generated or sample revisions? Your manual notes will be kept.')) return;
+  if (revisions.some(card=>!card.manual && (changed || hasUnsavedDraft(card))) && !confirm('Replace the current generated or sample revisions? Your manual notes will be kept.')) return;
   analyzing = true;
   request=new AbortController();
   const timeout=setTimeout(()=>request.abort(new DOMException('Analysis timed out','TimeoutError')),160000);
@@ -569,7 +570,7 @@ async function checkAvailability(){
   $('recordLocal').className=!available?'primary':'outlined';
   $('terms').hidden=!available;
   $('recLimits').hidden=!available;
-  $('localInfo').hidden=!localOnly;
+  $('localInfo').hidden=available;
   if($('recorder').open && !$('setup').hidden && !$('choices').hidden){
     const error=$('recordError');
     if(!error.textContent || error.textContent.startsWith('Automatic analysis')) {

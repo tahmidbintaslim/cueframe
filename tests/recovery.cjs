@@ -69,6 +69,46 @@ const data=JSON.parse(fs.readFileSync('dist/ceramics-analysis.json','utf8'));
      await p.click('#download');await file;
      assert.equal(await guarded(),false);
    });
+   await check('checklist exports preserve patch warnings until the patch is saved',async p=>{
+     await upload(p);
+     const guarded=()=>p.evaluate(()=>!window.dispatchEvent(new Event('beforeunload',{cancelable:true})));
+     await p.fill('#note','Update CTA');await p.click('#add button');
+     await p.click('#cards .viewFrame');
+     await p.setInputFiles('#files','dist/ceramics.html');
+     await p.fill('#target','Continue to payment');await p.fill('#replacement','Review order');
+     await visible(p,'#savePatch:enabled');await p.click('#exit');
+     await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text}}}));
+     await p.click('#copy');
+     assert.match(await p.evaluate(()=>window.copied),/Update CTA/);
+     assert(await guarded(),'copy cleared the patch warning');
+     await Promise.all([p.waitForEvent('download'),p.click('#download')]);
+     assert(await guarded(),'download cleared the patch warning');
+     let warning;
+     p.once('dialog',async d=>{warning=d.message();await d.dismiss()});
+     await p.click('#reset');assert.match(warning,/patch/i);
+     await p.click('#cards .viewFrame');
+     assert.equal(await p.inputValue('#replacement'),'Review order');
+     await Promise.all([p.waitForEvent('download'),p.click('#savePatch')]);
+     assert.equal(await guarded(),false);
+     await p.fill('#replacement','Confirm order');
+     assert(await guarded(),'editing a saved patch must restore the warning');
+     await p.fill('#replacement','Review order');assert.equal(await guarded(),false);
+   });
+   for(const mode of ['offline','unavailable'])await check(mode+' shows the local recording limit',async p=>{
+     await p.addInitScript(()=>{
+       Object.defineProperty(navigator,'mediaDevices',{value:{getDisplayMedia(){},getUserMedia(){}}});
+       window.MediaRecorder={isTypeSupported:()=>true};
+     });
+     await p.route('**/api/astra/status',r=>mode==='offline'?r.abort():r.fulfill({json:{available:false}}));
+     await ready(p);await p.click('#record');
+     await visible(p,'#retryRecorder');await visible(p,'#recordLocal:enabled');
+     assert(await p.isHidden('#recordAI'));assert(await p.isHidden('#recLimits'));
+     assert(await p.isVisible('#localInfo'),'local limit missing');
+     assert.match(await p.innerText('#localInfo'),/55 seconds/);
+     await p.route('**/api/astra/status',r=>r.fulfill({json:{available:true}}));
+     await p.click('#retryRecorder');await visible(p,'#recLimits');
+     assert(await p.isHidden('#localInfo'));
+   });
    await check('same-page demo link',async p=>{
      await ready(p);await p.goto(url+'/#demo');await visible(p,'#film[open]');
      await p.keyboard.press('Escape');await p.waitForSelector('#film',{state:'hidden'});

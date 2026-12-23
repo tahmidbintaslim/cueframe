@@ -3,6 +3,12 @@ import {patch} from './patch.mjs';
 
 const $ = id => document.getElementById(id);
 const drafts=new WeakMap();
+const savedDrafts=new WeakMap();
+export function hasUnsavedDraft(card) {
+  const draft=drafts.get(card);
+  const saved=savedDrafts.get(card) ?? card;
+  return !!draft && (draft.target!==(saved.target??'') || draft.replacement!==(saved.replacement??''));
+}
 let cards=[], position=0, current, wavefold, settings, proposed, base, replay;
 let fileSelection=0,previewProblem='';
 let sourceFiles=[], selectedFile, diff, priceMode, express, excluded, view, frameVersion=0;
@@ -180,6 +186,7 @@ $('savePatch').onclick=()=>{
   a.href=URL.createObjectURL(new Blob([diff],{type:'text/plain'}));
   a.download='cueframe.patch';
   a.click();
+  if(!wavefold && drafts.has(current)) savedDrafts.set(current,drafts.get(current));
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 $('issue').onclick=()=>{
