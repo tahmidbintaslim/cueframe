@@ -36,18 +36,28 @@ async function frame(card) {
   const marker=$('mark');
   marker.hidden=true;
   const clip=$('video');
-  if (!clip.videoWidth) return;
+  if (!clip.videoWidth) {
+    clip.addEventListener('loadeddata',()=>{if(version===frameVersion)frame(card)},{once:true});
+    return;
+  }
   canvas.height=Math.round(800*clip.videoHeight/clip.videoWidth);
   const at=Math.max(0,Math.min(clip.duration-0.05,card.frameAt??card.at));
-  const draw=()=>{
-    if(version!==frameVersion || player.readyState<2 || player.seeking) return;
-    canvas.getContext('2d').drawImage(player,0,0,canvas.width,canvas.height);
+  let painted=false;
+  const draw=(source=player)=>{
+    if(version!==frameVersion || painted || source.readyState<2 || source.seeking) return;
+    const ctx=canvas.getContext('2d');
+    ctx.drawImage(source,0,0,canvas.width,canvas.height);
+    if(!ctx.getImageData(10,10,1,1).data[3]) return;
+    painted=true;
     if ([card.x,card.y,card.w,card.h].every(Number.isFinite) && card.x>=0 && card.y>=0 &&
         card.w>0 && card.h>0 && card.x+card.w<=101 && card.y+card.h<=101) {
       Object.assign(marker.style,{left:card.x+'%',top:card.y+'%',width:card.w+'%',height:card.h+'%'});
       marker.hidden=false;
     }
   };
+  // Prefer the already-decoded frame when the review is paused on its own note.
+  if (card.manual && Math.abs(clip.currentTime-at)<0.001) draw(clip);
+  if (painted) return;
   const seek=()=>{
     if(version!==frameVersion)return;
     if (Math.abs(player.currentTime-at)<0.001 && player.readyState>=2 && !player.seeking) draw();
@@ -55,7 +65,8 @@ async function frame(card) {
   };
   // A note at the first frame may not trigger a seek when the playhead is already at zero.
   player.onloadeddata=()=>{if (Math.abs(player.currentTime-at)<0.001) draw()};
-  player.onseeked=draw;
+  player.oncanplay=player.onloadeddata;
+  player.onseeked=()=>draw();
   player.onloadedmetadata=seek;
   player.onerror=()=>{
     if(version!==frameVersion)return;
