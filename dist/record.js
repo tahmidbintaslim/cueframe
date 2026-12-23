@@ -43,6 +43,7 @@ export function setupRecording({canReplace,load,online,localOnly}) {
   $('record').onclick=()=>{
     $('video').pause();
     if(download)URL.revokeObjectURL(download);
+    download=null;
     $('rawClip').hidden=true;
     $('tabAudio').checked=false;
     report();
@@ -58,12 +59,18 @@ export function setupRecording({canReplace,load,online,localOnly}) {
   async function finish(s) {
     if(session!==s)return;
     release(s);
-    if(s.failed || !s.parts.length){
+    if(!s.parts.length){
       session=null;
       report('Capture was interrupted. Check your microphone and share a window again. Nothing was sent.');
       return;
     }
     const blob=new Blob(s.parts,{type:s.rec.mimeType});
+    if(s.failed){
+      session=null;
+      report('Capture stopped unexpectedly. Save the partial recording before trying again. Nothing was sent.');
+      offerOriginal(blob);
+      return;
+    }
     $('preparing').textContent='Preparing your recording on this device…';
     stage('preparing');
     try {
@@ -77,14 +84,19 @@ export function setupRecording({canReplace,load,online,localOnly}) {
       if(session!==s)return;
       session=null;
       report('Could not prepare this clip for review. Save it here or try a longer recording in desktop Chrome. Nothing was sent.');
-      download=URL.createObjectURL(blob);
-      $('rawClip').href=download;
-      $('rawClip').download=blob.type.includes('webm')?'review.webm':'review.mp4';
-      $('rawClip').hidden=false;
+      offerOriginal(blob);
     }
+  }
+  function offerOriginal(blob) {
+    download=URL.createObjectURL(blob);
+    $('rawClip').href=download;
+    $('rawClip').download=blob.type.includes('webm')?'review.webm':'review.mp4';
+    $('rawClip').hidden=false;
   }
   async function start(auto) {
     if(session || !canReplace())return;
+    if(download)URL.revokeObjectURL(download);
+    download=null;
     const s=session={auto,parts:[],bytes:0};
     $('rawClip').hidden=true;
     stage('preparing');

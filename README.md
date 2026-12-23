@@ -94,6 +94,12 @@ Run `npm test`. Run `npm run qa` for the complete test suite. The usual tests us
 
 Vercel serves dist and api/astra. The configured production origin is https://cueframe.tahmid.space with Cloudflare DNS. Set `CUEFRAME_LOCAL_ONLY=1` to disable analysis uploads. Automatic analysis requires OPENAI_API_KEY and a private Vercel Blob store with BLOB_READ_WRITE_TOKEN. Server checks cover media type, tracks, size, duration and origin. The demo limits usage to three requests per network address and 24 total each UTC day. This is an application limit, not a billing guarantee. The private counter contains daily HMAC identifiers and counts, with a two-day TTL. Clips are forwarded to OpenAI with one-hour file expiry, deletion requested at the end and response storage off. OpenAI retention policies still apply. The app never saves recordings to Blob. Keep private recordings out of the public examples.
 
+### Verify a deployment
+
+Wait for Vercel to mark the intended main commit ready, then run `EXPECT_LOCAL_ONLY=1 npm run test:release` for a local-only release. For a release with automatic analysis enabled, omit the environment flag. The check uses the production domain by default. Set `CUEFRAME_URL` to test a different deployment.
+
+At both mobile and desktop widths, Chromium opens the public sample, plays a revision, changes its completion state, downloads and reopens the review, then matches a source label. The check blocks uploads and third-party requests. It does not verify provider access or physical recording devices.
+
 ## Optional pull requests
 
 Download the patch. From a compatible Git checkout, run `node dist/cueframe-pr.mjs /path/to/cueframe.patch` to validate and print the diff locally. The optional `--publish` mode checks the synced GitHub origin and asks you to type the target repository before committing the reviewed diff on a separate branch, pushing it, and opening a pull request through your local GitHub CLI. It never merges. Only use this in trusted repositories. The browser has no GitHub credentials.

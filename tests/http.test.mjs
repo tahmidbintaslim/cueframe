@@ -72,3 +72,13 @@ test('provider error cleans up the upload and returns a safe HTTP error',async t
  assert.equal(res.status,503);assert(deleted);
  const text=await res.text();assert.doesNotMatch(text,/private detail|file-qa/);assert.match(text,/try again in a few minutes/i);
 });
+
+test('provider status survives non-standard error codes without exposing details',async t=>{
+ const send=await setup(t,opts=>analyzeRecording({...opts,fetcher:async()=>
+   Response.json({error:{code:'upstream-503',message:'private'}},{status:503})}));
+ const res=await send();
+ assert.equal(res.status,503);
+ const text=await res.text();
+ assert.match(text,/try again/i);
+ assert.doesNotMatch(text,/private|upstream|sound/i);
+});

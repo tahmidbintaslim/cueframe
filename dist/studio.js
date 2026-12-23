@@ -1,3 +1,4 @@
+import {time} from './time.mjs';
 import {delivery,propose} from './checkout.mjs';
 import {patch} from './patch.mjs';
 
@@ -213,7 +214,7 @@ $('issueForm').onsubmit=e=>{
 
 function show(){
   current=cards[position];
-  $('moment').textContent=new Date(current.at*1000).toISOString().slice(14,19)+' · '+(position+1)+' of '+cards.length;
+  $('moment').textContent=time(current.at)+' · '+(position+1)+' of '+cards.length;
   $('prev').disabled=position===0;
   $('next').disabled=position===cards.length-1;
   $('shot').setAttribute('aria-label',current.manual?'Recording at the selected note':'Recording at the selected request');

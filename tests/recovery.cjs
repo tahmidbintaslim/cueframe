@@ -179,6 +179,21 @@ const data=JSON.parse(fs.readFileSync('dist/ceramics-analysis.json','utf8'));
        assert.match(await p.innerText('#cards'),/Keep local/);
      } finally {finish()}
    });
+   await check('repeat analysis protects existing revisions while manual notes stay editable',async p=>{
+     await upload(p);await analyze(p);await visible(p,'#reviewRequests');
+     let finish;
+     const hold=new Promise(resolve=>finish=resolve);
+     await p.route('**/api/astra/analyze',async r=>{await hold;await r.fulfill({json:data}).catch(()=>{})});
+     try {
+       p.once('dialog',d=>d.accept());await analyze(p);await visible(p,'#cancelAnalysis');
+       for(const id of ['.edit','.done','.viewFrame'])assert(await p.locator('#cards '+id).first().isDisabled(),id);
+       assert(await p.isDisabled('#reviewRequests'));
+       await p.fill('#note','Keep me');await p.click('#add button');
+       assert(await p.locator('#cards li').filter({hasText:'Keep me'}).locator('.edit').isEnabled());
+       await p.click('#cancelAnalysis');await visible(p,'#reviewRequests:enabled');
+       assert(await p.locator('#cards .edit:enabled').count()===4);
+     } finally {finish()}
+   });
    await check('invalid analysis cannot replace an existing review',async p=>{
      await upload(p);await analyze(p);await visible(p,'#reviewRequests');
      await p.route('**/api/astra/analyze',r=>r.fulfill({json:{cards:[{at:2}]}}));

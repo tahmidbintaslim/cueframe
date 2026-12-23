@@ -50,6 +50,12 @@ jobs:
       - name: UI and accessibility tests
         if: ${{ !cancelled() }}
         run: node tests/run.mjs ui
+      - name: Portable review handoff on loopback
+        if: ${{ !cancelled() }}
+        env:
+          CUEFRAME_LOCAL_ONLY: '1'
+          EXPECT_LOCAL_ONLY: '1'
+        run: node tests/run.mjs release
       - name: Recording test
         if: ${{ !cancelled() }}
         run: node tests/run.mjs record

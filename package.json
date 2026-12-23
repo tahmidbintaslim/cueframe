@@ -13,7 +13,8 @@
     "test:ui": "node tests/run.mjs ui",
     "test:e2e": "node tests/run.mjs e2e",
     "test:integration": "node --test tests/http.test.mjs tests/pr.test.mjs",
-    "qa": "npm run build && npm test && node tests/run.mjs e2e ui record",
+    "qa": "npm run build && npm test && node tests/run.mjs e2e ui release record",
+    "test:release": "node tests/release.cjs",
     "test:record": "node tests/run.mjs record"
   },
   "dependencies": {

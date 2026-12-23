@@ -1,3 +1,4 @@
+import {time} from './time.mjs';
 import {setupRecording} from './record.js';
 import {bundle,unpack} from './review-file.mjs';
 import {studio,clearFiles,hasUnsavedDraft,reviewCard,markDraftSaved} from './studio.js';
@@ -48,10 +49,6 @@ const visible = card => filter === 'all' || (filter === 'done' ? !!card.done : !
 const cardRows = new Map();
 const cardMarkers = new Map();
 
-function time(value) {
-  const seconds = Math.floor(value || 0);
-  return [Math.floor(seconds / 60),seconds % 60].map(n => String(n).padStart(2,'0')).join(':');
-}
 function message(text) {
   const toast=$('toast');
   toast.textContent = text;
@@ -239,6 +236,14 @@ function updateAnalysis() {
   $('retryStatus').hidden=localOnly || available!==false || analyzing;
   $('analyze').hidden=analyzing || available===false;
   $('reviewRequests').hidden=!reviewed;
+  $('reviewRequests').disabled=analyzing;
+  // Only generated revisions are replaced by a successful repeat analysis.
+  for(const [card,row] of cardRows) {
+    if(card.manual)continue;
+    for(const action of row.querySelectorAll('.edit,.done,.viewFrame')){
+      action.disabled=analyzing || (action.classList.contains('viewFrame') && $('seek').disabled);
+    }
+  }
   $('analyze').className=reviewed?'outlined':'primary';
   const supported=currentFile.type==='video/mp4' && currentFile.size<=4000000 && video.duration<=60 && !video.error;
   $('analyze').disabled=analyzing || !available || !supported;
@@ -549,7 +554,9 @@ async function analyze() {
   const timeout=setTimeout(()=>request.abort(new DOMException('Analysis timed out','TimeoutError')),160000);
   $('source').textContent='Reviewing your screen and voice together…';
   $('progress').removeAttribute('data-error');
-  $('progress').textContent='Checking the recording for requested changes…';
+  $('progress').textContent=revisions.some(c=>!c.manual)
+    ?'Checking again. You can add notes while existing requests are locked.'
+    :'Checking the recording for requested changes…';
   $('record').disabled = $('open').disabled = $('reset').disabled = true;
   updateAnalysis();
   try {

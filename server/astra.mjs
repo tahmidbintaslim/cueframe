@@ -32,7 +32,10 @@ export async function analyzeRecording({key, recording, duration=recording ? 60 
     });
     if (!response.ok) {
       const failure = await response.json().catch(() => ({}));
-      throw new Error(`OpenAI ${path} returned HTTP ${response.status} (${failure.error?.code ?? 'request failed'}).`);
+      // Never forward arbitrary provider strings to logs or telemetry.
+      const code=failure?.error?.code;
+      const known=['insufficient_quota','invalid_api_key','expired_secret_key','rate_limit_exceeded','server_error'];
+      throw new Error(`OpenAI ${path} returned HTTP ${response.status} (${known.includes(code)?code:'request failed'}).`);
     }
     return response.json();
   }

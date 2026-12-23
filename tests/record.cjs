@@ -97,6 +97,22 @@ execFileSync('ffmpeg',['-y','-loglevel','error','-i','dist/ceramics.mp4','-ar','
   if(!live){
     await start('recordAI');await page.waitForTimeout(800);await page.click('#discard');
     assert.equal(await page.locator('#monitor').evaluate(v=>v.srcObject),null);
+    await page.evaluate(()=>{
+      const getMic=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+      navigator.mediaDevices.getUserMedia=async opts=>{
+        const stream=await getMic(opts);
+        window.testMic=stream.getAudioTracks()[0];
+        return stream;
+      };
+    });
+    await start('recordAI');await page.waitForTimeout(1300);
+    await page.evaluate(()=>{window.testMic.stop();window.testMic.dispatchEvent(new Event('ended'))});
+    await page.waitForSelector('#recordError:visible');
+    assert(await page.isVisible('#rawClip'),'interrupted recording must be recoverable');
+    const [partial]=await Promise.all([page.waitForEvent('download'),page.click('#rawClip')]);
+    assert(fs.statSync(await partial.path()).size>0);
+    assert.deepEqual(posts,[]);await page.click('#dismissRecord');
+    console.log('PASS interrupted capture offers a local partial download without analysis');
     await start('recordLocal');await page.waitForTimeout(2200);await page.click('#finishRecord');
     await page.waitForSelector('#saveClip:visible');assert.equal(posts.length,0);
     const prompt=page.waitForEvent('dialog').then(async dialog=>{
