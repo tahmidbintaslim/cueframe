@@ -139,7 +139,7 @@ a:hover {text-decoration-thickness:2px}
 #recorder p {font-size:.94rem;color:var(--muted);line-height:1.55;margin:12px 0}
 #recorder .terms {font-size:.84rem;padding:14px;background:#f5f3ff;color:#433960;border-radius:10px}
 #recorder .mix {display:flex;align-items:center;gap:9px;font-size:.88rem;cursor:pointer;margin:17px 0}
-#tabAudio {width:17px;height:17px;accent-color:var(--accent);margin:0}
+#tabAudio,#voiceNotes {width:17px;height:17px;accent-color:var(--accent);margin:0}
 .record-actions,#myClip {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #myClip a {font-size:.88rem;font-weight:600;padding:9px}
 .record-actions {margin:20px 0 10px}

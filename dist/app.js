@@ -1,6 +1,9 @@
 import {time} from './time.mjs';
 import {setupRecording} from './record.js';
 import {bundle,unpack} from './review-file.mjs';
+import {toCards,peaks} from './voice-notes.mjs';
+import {keep,keepNotes,lastReview,forget} from './autosave.mjs';
+import {sharePage} from './share-page.mjs';
 import {studio,clearFiles,hasUnsavedDraft,reviewCard,markDraftSaved} from './studio.js';
 const ceramics=new URLSearchParams(location.search).get('sample')==='ceramics';
 const $ = id => document.getElementById(id);
@@ -103,7 +106,10 @@ function updateTime() {
   }
 }
 function updateCount() {
-  if(currentFile)updateAnalysis();
+  if(currentFile){
+    updateAnalysis();
+    keepNotes(revisions.map(reviewCard));
+  }
   const done = revisions.filter(card=>card.done).length;
   $('count').textContent = done + ' of ' + revisions.length + ' done';
   $('preview').disabled=!revisions.some(c=>c.target) || $('seek').disabled || !!video.error;
@@ -228,7 +234,9 @@ $('remove-card').onclick = () => {
 };
 function updateAnalysis() {
   $('saveReview').disabled=!currentFile || analyzing || $('seek').disabled || !!video.error;
-  $('uploadInfo').hidden=!currentFile;
+  // Without the analysis service this panel only has something to say about a broken file.
+  $('uploadInfo').hidden=!currentFile || (localOnly && !video.error);
+  updateVoice();
   if (!currentFile) return;
   const requests=revisions.filter(c=>!c.manual);
   const reviewed=requests.length>0 && !analyzing;
@@ -248,34 +256,106 @@ function updateAnalysis() {
   const supported=currentFile.type==='video/mp4' && currentFile.size<=4000000 && video.duration<=60 && !video.error;
   $('analyze').disabled=analyzing || !available || !supported;
   $('analyze').textContent=analyzing?'Analyzing…':reviewed?'Analyze again':'Analyze recording';
-  $('uploadTitle').textContent=video.error?'Recording could not be played':analyzing?'Finding the requested changes…':reviewed?requests.length+(requests.length===1?' requested change':' requested changes'):localOnly?'Local recording':'Find requested changes';
+  $('uploadTitle').textContent=video.error?'Recording could not be played':analyzing?'Finding the requested changes…':reviewed?requests.length+(requests.length===1?' requested change':' requested changes'):'Find requested changes';
   $('analysisInfo').textContent=video.error?'Choose a playable MP4 with audio to continue.':
     available===undefined?'Checking availability…':
-    localOnly?'Pause at a change and add a revision below. Choose Save review to keep the video and notes together.':
     !available?'Live analysis unavailable. You can still add manual notes.':
     !supported?'Use an MP4 with audio, up to 4 MB and 60 seconds.':
     analyzing?'Stopping here may still count toward the daily limit. Your notes will be kept.':
     reviewed?'Check each highlighted frame against the spoken request.':
     'MP4 with audio · Up to 4 MB and 60 seconds · 3 reviews per network per day';
 }
-function showWave() {
+function showWave(levels=!currentFile && !ceramics && sampleWave) {
   const wave = $('wave');
   wave.replaceChildren();
-  if (currentFile || ceramics) {
+  if (!levels) {
     const line = node('i');
     line.style.height = '4px';
     wave.append(line);
     return;
   }
-  for (const level of sampleWave) {
+  for (const level of levels) {
     const bar = node('i');
     bar.style.height = level+'px';
     wave.append(bar);
   }
 }
+// Spoken notes. The audio is decoded and transcribed on this device.
+let sound,voiceWorker,voiceStep='',voiceResult='';
+function listenTo(file) {
+  return sound??=(async()=>{
+    const decoded=await new OfflineAudioContext(1,16000,16000).decodeAudioData(await file.arrayBuffer());
+    const mono=decoded.getChannelData(0);
+    for(let c=1;c<decoded.numberOfChannels;c++){
+      const other=decoded.getChannelData(c);
+      for(let i=0;i<mono.length;i++)mono[i]+=other[i];
+    }
+    return mono;
+  })();
+}
+function stopVoice() {
+  voiceWorker?.terminate();
+  voiceWorker=null;
+  voiceStep='';
+}
+function updateVoice() {
+  const spoken=revisions.filter(card=>card.label==='Voice').length;
+  $('voicePanel').hidden=!currentFile || !!video.error || analyzing || revisions.some(card=>!card.manual);
+  $('voiceStart').hidden=!!voiceStep || spoken>0;
+  $('voiceStop').hidden=$('voiceProgress').hidden=!voiceStep;
+  const title=voiceStep || (spoken?spoken+(spoken===1?' note':' notes')+' from your voice':voiceResult?'No notes yet':'Turn what you said into notes');
+  if($('voiceTitle').textContent!==title)$('voiceTitle').textContent=title;
+  if(!voiceStep)$('voiceInfo').textContent=spoken?'Play each one to check it, then edit the wording if you need to.':
+    voiceResult || 'Works on this device, in English. The first time, your browser downloads a 77 MB speech model.';
+}
+function voiceProgress(step,info,value) {
+  voiceStep=step;
+  $('voiceInfo').textContent=info;
+  if(value===undefined)$('voiceProgress').removeAttribute('value');
+  else $('voiceProgress').value=value;
+  updateVoice();
+}
+function voiceEnded(result='') {
+  stopVoice();
+  voiceResult=result;
+  updateVoice();
+}
+async function writeNotes() {
+  const file=currentFile;
+  if(!file || voiceStep)return;
+  // shortcut: whole clip decoded in memory, split the file if longer recordings are needed.
+  if(file.size>300000000 || video.duration>1800)return voiceEnded('This recording is too long for voice notes. The limit is 30 minutes and 300 MB.');
+  voiceProgress('Listening to your recording…','Your voice stays on this device.');
+  const worker=voiceWorker=new Worker('/transcribe.js',{type:'module'});
+  const active=()=>voiceWorker===worker;
+  worker.onerror=()=>active() && voiceEnded('Voice notes could not start in this browser. Try Chrome or Edge, or type your notes below.');
+  worker.onmessage=({data})=>{
+    if(!active())return;
+    if(data.total){
+      const size=Math.max(data.total,77000000);
+      voiceProgress('Getting the speech model…',Math.round(data.loaded/1e6)+' of '+Math.round(size/1e6)+' MB. Only needed the first time.',data.loaded/size);
+    } else if(data.heard!==undefined)voiceProgress('Writing your notes…','You can play the recording while you wait.',data.heard);
+    else if(data.failed)voiceEnded(data.failed==='model'?'The speech model could not be downloaded. Check your connection, wait a minute and try again.':'This recording could not be turned into notes. Try again, or type your notes below.');
+    else {
+      const cards=toCards(data.words);
+      voiceEnded(cards.length?'':'No speech was found. Check that your microphone was on, or type your notes below.');
+      if(!cards.length)return;
+      revisions.push(...cards);
+      changed=true;
+      if(filter==='done')selectFilter('all');
+      else render();
+    }
+  };
+  try {
+    const audio=await listenTo(file);
+    if(active())worker.postMessage(audio);
+  } catch {if(active())voiceEnded('No sound was found in this recording. Type your notes below.')}
+}
+$('voiceStart').onclick=writeNotes;
+$('voiceStop').onclick=()=>voiceEnded();
 function noteChangeAllowed() {
   if (revisions.some(hasUnsavedDraft)) return confirm('Switch recordings and discard unsaved patch edits, notes and any unsaved video? Checklists do not include patch edits.');
-  if (unsavedCapture) return confirm('This recording is only in this tab. Discard the video and its notes? Cancel to save them first.');
+  if (unsavedCapture) return confirm('You have not saved this recording as a file. Discard the video and its notes? Cancel to save them first.');
   return !(changed || $('note').value.trim()) || confirm('Switch recordings and discard your changes? Copy the list first if you want to keep it.');
 }
 function warnBeforeLeaving(e) {
@@ -294,6 +374,9 @@ function openFile(file,recorded=false,auto=false,cards=[]) {
   unsavedCapture=recorded;
   clearFiles();
   sampleRequest.abort();
+  stopVoice();
+  voiceResult='';
+  sound=null;
   video.pause();
   if (localUrl) URL.revokeObjectURL(localUrl);
   revisions = cards;
@@ -302,7 +385,7 @@ function openFile(file,recorded=false,auto=false,cards=[]) {
   $('note').value = '';
   if (!file) {
     history.replaceState(null,'',location.pathname+location.search);
-    return location.reload();
+    return forget().finally(()=>location.reload());
   }
   $('feedbackClip')?.pause();
   $('trySample')?.replaceWith($('record'));
@@ -325,6 +408,9 @@ function openFile(file,recorded=false,auto=false,cards=[]) {
   $('sample').hidden = $('captions').hidden = true;
   $('player').removeAttribute('aria-busy');
   $('source').textContent = auto?'Preparing your review…':'This clip stays on your device.';
+  keep(file,recorded,cards).then(kept=>{
+    if(kept && !auto && currentFile===file && !video.error)$('source').textContent='This clip stays on your device. It will still be here if you refresh.';
+  });
   $('duration').textContent = '–:––';
   video.muted=false;
   icon($('sound'),'volume-2','Mute');
@@ -333,6 +419,7 @@ function openFile(file,recorded=false,auto=false,cards=[]) {
   playbackReady(false);
   selectFilter('all');
   showWave();
+  if(file.size<=100000000)listenTo(file).then(audio=>{if(currentFile===file)showWave(peaks(audio))},()=>{});
   updateAnalysis();
 }
 $('open').onclick = () => $('file').click();
@@ -382,17 +469,36 @@ $('saveReview').onclick=()=>{
   $('reviewExport').showModal();
 };
 $('closeExport').onclick=()=>$('reviewExport').close();
+function saveFile(data,name) {
+  const link=node('a');
+  link.href=URL.createObjectURL(data);
+  link.download=name;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+  revisions.forEach(markDraftSaved);
+  changed=unsavedCapture=false;
+}
+$('exportPage').onclick=async()=>{
+  const button=$('exportPage'),file=currentFile;
+  button.disabled=true;
+  button.textContent='Preparing…';
+  try {
+    const page=await sharePage($('title').textContent,file,revisions.map(reviewCard));
+    if(currentFile!==file)return;
+    saveFile(page,'cueframe-review.html');
+    message('Page downloaded. Send the file, or open it in any browser.');
+  } catch {
+    message('This recording is too large for a web page. Download the .cueframe file instead.');
+  } finally {
+    button.disabled=false;
+    button.textContent='Download page';
+    $('reviewExport').close();
+  }
+};
 $('exportReview').onclick=()=>{
   $('reviewExport').close();
   try {
-    const data=bundle(currentFile,revisions.map(reviewCard));
-    const link=node('a');
-    link.href=URL.createObjectURL(data);
-    link.download='review.cueframe';
-    link.click();
-    setTimeout(()=>URL.revokeObjectURL(link.href),30000);
-    revisions.forEach(markDraftSaved);
-    changed=unsavedCapture=false;
+    saveFile(bundle(currentFile,revisions.map(reviewCard)),'review.cueframe');
     message('Review downloaded. Reopen the .cueframe file here to continue.');
   } catch {
     message('Could not save this review. Save the video and Markdown checklist separately.');
@@ -443,7 +549,7 @@ video.onloadedmetadata = ()=>{
   if (!autoAnalyze)return;
   autoAnalyze=false;
   if (!$('analyze').disabled) analyze();
-  else $('source').textContent='Recording saved in this tab. Analysis unavailable for this clip. Save the video or add notes below.';
+  else $('source').textContent='Recording ready. Analysis unavailable for this clip. Save the video or add notes below.';
 };
 $('seek').oninput = event => {
   video.currentTime = Number(event.target.value);
@@ -636,6 +742,7 @@ async function checkAvailability(){
   $('retryRecorder').hidden=localOnly || available || $('choices').hidden;
   $('recordAI').hidden=!available;
   $('recordLocal').className=!available?'primary':'outlined';
+  $('recordLocal').textContent=localOnly?'Start recording':'Record only';
   $('terms').hidden=!available;
   $('recLimits').hidden=!available;
   $('localInfo').hidden=available;
@@ -656,7 +763,10 @@ function openLinkedPreview(){
 function clearLink(hash){
   if(location.hash===hash)history.replaceState(null,'',location.pathname+location.search);
 }
-$('studio').addEventListener('close',()=>clearLink('#preview'));
+$('studio').addEventListener('close',()=>{
+  clearLink('#preview');
+  if(currentFile)keepNotes(revisions.map(reviewCard));
+});
 $('film').addEventListener('close',()=>clearLink('#demo'));
 window.addEventListener('hashchange',()=>{
   if(location.hash==='#demo' && !$('film').open) $('watch').click();
@@ -698,7 +808,29 @@ setupRecording({
   canReplace:()=>!analyzing && noteChangeAllowed(),
   online:()=>!!available,
   localOnly:()=>localOnly,
-  load:(file,auto)=>openFile(file,true,auto)
+  load:(file,auto)=>{
+    openFile(file,true,auto);
+    if(!auto && $('voiceNotes').checked)writeNotes();
+  }
+});
+lastReview().then(review=>{
+  if(!review || currentFile)return;
+  const count=review.cards.length;
+  $('resumeInfo').textContent=(review.recorded?'Screen review':review.file.name)+' · '+count+(count===1?' note':' notes');
+  $('resume').hidden=false;
+  $('resumeReview').onclick=()=>{
+    if(noteChangeAllowed()){
+      changed=false;
+      $('note').value='';
+      openFile(review.file,review.recorded,false,review.cards);
+    }
+  };
+  $('forgetReview').onclick=()=>{
+    if(!confirm('Delete this review from your browser?'))return;
+    forget();
+    $('resume').hidden=true;
+    $('record').focus();
+  };
 });
 
 $('watch').onclick=()=>{

@@ -5,7 +5,7 @@ import {mkdtempSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 const suites={
-  e2e:['review','flow','site','journeys','recovery'],
+  e2e:['review','flow','site','journeys','recovery','voice'],
   ui:['ui','device'],
   release:['release'],
   record:['record']

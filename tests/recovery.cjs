@@ -104,7 +104,7 @@ const data=JSON.parse(fs.readFileSync('dist/ceramics-analysis.json','utf8'));
      await visible(p,'#retryRecorder');await visible(p,'#recordLocal:enabled');
      assert(await p.isHidden('#recordAI'));assert(await p.isHidden('#recLimits'));
      assert(await p.isVisible('#localInfo'),'local limit missing');
-     assert.match(await p.innerText('#localInfo'),/55 seconds/);
+     assert.match(await p.innerText('#localInfo'),/10 minutes/);
      await p.route('**/api/astra/status',r=>r.fulfill({json:{available:true}}));
      await p.click('#retryRecorder');await visible(p,'#recLimits');
      assert(await p.isHidden('#localInfo'));

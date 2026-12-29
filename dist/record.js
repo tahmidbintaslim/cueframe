@@ -1,7 +1,11 @@
+import {time} from './time.mjs';
 const $=id=>document.getElementById(id);
 const formats=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,opus','video/webm;codecs=vp9,opus'];
-const maxTime=55000;
-const maxSize=3650000;
+// Analysis accepts 60 seconds and 4 MB. A local recording only has to fit in memory.
+const limits={
+  analysis:{seconds:55,bytes:3650000,video:430000,width:1440,height:900},
+  local:{seconds:600,bytes:90000000,video:1000000,width:1920,height:1200}
+};
 
 export function setupRecording({canReplace,load,online,localOnly}) {
   const panel=$('recorder');
@@ -97,6 +101,7 @@ export function setupRecording({canReplace,load,online,localOnly}) {
     if(session || !canReplace())return;
     if(download)URL.revokeObjectURL(download);
     download=null;
+    const limit=auto?limits.analysis:limits.local;
     const s=session={auto,parts:[],bytes:0};
     $('rawClip').hidden=true;
     stage('preparing');
@@ -107,7 +112,7 @@ export function setupRecording({canReplace,load,online,localOnly}) {
       const controller=window.CaptureController?new CaptureController():undefined;
       if(controller?.setFocusBehavior) controller.setFocusBehavior('no-focus-change');
       const sharing=navigator.mediaDevices.getDisplayMedia({
-        video:{width:{ideal:1280,max:1440},height:{ideal:720,max:900},frameRate:{ideal:12,max:15},cursor:'always'},
+        video:{width:{max:limit.width},height:{max:limit.height},frameRate:{ideal:12,max:15},cursor:'always'},
         audio,controller,selfBrowserSurface:'exclude',surfaceSwitching:'exclude'
       });
       s.display=await sharing;
@@ -143,7 +148,7 @@ export function setupRecording({canReplace,load,online,localOnly}) {
       step='recorder';
       s.combined=new MediaStream([screen,track]);
       const mimeType=formats.find(t=>MediaRecorder.isTypeSupported(t));
-      s.rec=new MediaRecorder(s.combined,{mimeType,videoBitsPerSecond:430000,audioBitsPerSecond:48000});
+      s.rec=new MediaRecorder(s.combined,{mimeType,videoBitsPerSecond:limit.video,audioBitsPerSecond:48000});
       const stop=()=>{
         if(session!==s || s.rec.state!=='recording')return;
         s.rec.stop();
@@ -153,7 +158,7 @@ export function setupRecording({canReplace,load,online,localOnly}) {
         if(session!==s || !e.data.size)return;
         s.parts.push(e.data);
         s.bytes+=e.data.size;
-        if(s.bytes>=maxSize)stop();
+        if(s.bytes>=limit.bytes)stop();
       };
       s.rec.onerror=()=>{s.failed=true;stop()};
       s.rec.onstop=()=>finish(s);
@@ -163,8 +168,8 @@ export function setupRecording({canReplace,load,online,localOnly}) {
       $('monitor').srcObject=new MediaStream([screen]);
       $('finishRecord').textContent=auto?'Stop & analyze':'Stop recording';
       $('recStatus').textContent=(shared?'Microphone and shared audio. ':'Microphone only. ')+
-        (auto?'Stop sharing to send for analysis.':'Stop sharing to review locally.')+' Stops at 55 seconds or the file limit.';
-      $('recTime').textContent='00:00 / 00:55';
+        (auto?'Stop sharing to send for analysis.':'Stop sharing to review locally.')+' Stops at '+time(limit.seconds)+' or the file limit.';
+      $('recTime').textContent='00:00 / '+time(limit.seconds);
       $('level').value=0;
       stage('capturing');
       $('finishRecord').focus();
@@ -172,12 +177,11 @@ export function setupRecording({canReplace,load,online,localOnly}) {
       const started=performance.now();
       document.title='● Recording · Cueframe';
       s.tick=setInterval(()=>{
-        const seconds=Math.floor((performance.now()-started)/1000);
-        $('recTime').textContent='00:'+String(seconds).padStart(2,'0')+' / 00:55';
+        $('recTime').textContent=time((performance.now()-started)/1000)+' / '+time(limit.seconds);
         meter.getFloatTimeDomainData(samples);
         $('level').value=Math.min(1,Math.max(...samples.map(Math.abs))*4);
       },120);
-      s.limit=setTimeout(stop,maxTime);
+      s.limit=setTimeout(stop,limit.seconds*1000);
     } catch (error) {
       if(session!==s)return;
       session=null;
