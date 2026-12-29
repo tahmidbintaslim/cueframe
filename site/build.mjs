@@ -92,6 +92,11 @@ const {build}=await import('esbuild');
 await build({entryPoints:['site/package-recording.mjs'],outfile:'dist/package-recording.js',bundle:true,
   platform:'browser',format:'esm',minify:true,legalComments:'inline',target:'es2022'});
 
+// The speech worker and its runtime are large, so they are built on deploy and not committed.
+await build({entryPoints:['site/transcribe.mjs'],outfile:'dist/transcribe.js',bundle:true,
+  platform:'browser',format:'esm',minify:true,legalComments:'inline',target:'es2022'});
+for(const ext of ['mjs','wasm'])await copyFile('node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.'+ext,'dist/ort-wasm-simd-threaded.'+ext);
+
 await build({entryPoints:['site/showcase.jsx'],outfile:'dist/showcase.js',bundle:true,
   platform:'browser',format:'esm',minify:true,legalComments:'inline',target:'es2022'});
 for (const [dir,file,name] of [

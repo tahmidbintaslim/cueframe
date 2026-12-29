@@ -15,7 +15,7 @@ Record your screen and voice, then add notes at the exact moments that need work
 
 ## Private review
 
-Run `npm ci --ignore-scripts` and `npm run build`, then `npm run preview:private`. Open http://127.0.0.1:3000. This loopback preview blocks analysis uploads. Use the saved examples or record locally and add notes during playback.
+Run `npm ci --ignore-scripts` and `npm run build`, then `npm run preview:private`. Open http://127.0.0.1:3000. This loopback preview blocks analysis uploads. Use the saved examples, or record locally and turn your speech into notes on your device.
 
 ## Try it
 
@@ -27,11 +27,11 @@ Run `npm ci --ignore-scripts` and `npm run build`, then `npm run preview:private
 
 [Download the Cedar and Clay sample](https://raw.githubusercontent.com/tahmidbintaslim/cueframe/main/docs/cedar-and-clay.cueframe). On the homepage, choose **Open a video or saved review** and select the downloaded file. Replay the last note at 00:15, mark it done and choose **Save review** to download your edited copy.
 
-A `.cueframe` file contains the complete recording including audio, saved notes, completion states and proposed wording. Anyone who receives the file can see all of it. Source files and repository paths stay out. For a text-only handoff, choose **Markdown**.
+A `.cueframe` file contains the complete recording including audio, saved notes, completion states and proposed wording. Anyone who receives the file can see all of it. Source files and repository paths stay out. To send a review to someone without Cueframe, choose **Save review**, then **Download page**: one HTML file with the video and notes. For a text-only handoff, choose **Markdown**.
 
 ## What it does
 
-- **Record or open a clip.** Record up to 55 seconds with your microphone or open a compatible MP4, MOV or WebM. The 60-second, 4 MB limit applies to automatic analysis.
+- **Record or open a clip.** Record up to 10 minutes with your microphone or open a compatible MP4, MOV or WebM. The 60-second, 4 MB limit applies to automatic analysis.
 - **Nothing uploads until you say so.** **Record & analyze** uploads the capture when sharing stops. **Record only** and opened files stay on your device until you choose **Send and analyze**.
 - **Make a checklist.** Pause playback and add a note. The saved examples show how automatic analysis can link spoken requests to visible targets when the service is available.
 - **Hand it to a developer.** Draft a GitHub issue, or match a wording change to local source files and download a patch. Cueframe never posts, commits or merges on its own.
@@ -119,7 +119,7 @@ Each npm browser test command starts a dedicated server on a free loopback port 
 
 Record your own uses the browser picker and a microphone, with optional shared sound.
 Record only stays local. Record & analyze authorizes one upload when capture ends.
-Discard cancels it. The 55-second timer and 3.65 MB soft cutoff leave room for
+Discard cancels it. For analysis, the 55-second timer and 3.65 MB soft cutoff leave room for
 the recorder's last chunk and the MP4 tables. The service still enforces 60 seconds
 and 4 MB. The MediaRecorder output is packaged locally with Mediabunny before
 analysis. Rebuild the lazy-loaded module with npm run build.

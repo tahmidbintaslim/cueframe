@@ -1,12 +1,15 @@
 import { createServer } from 'node:http';
 import { createReadStream } from 'node:fs';
-import { stat } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { basename, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { handle, status } from './handler.mjs';
 
 const root = fileURLToPath(new URL('../dist/', import.meta.url));
-const types = {'.woff2':'font/woff2','.xml':'application/xml','.txt':'text/plain; charset=utf-8','.png':'image/png','.mjs':'text/javascript','.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.webp':'image/webp','.svg':'image/svg+xml','.mp4':'video/mp4','.vtt':'text/vtt','.json':'application/json'};
+const types = {'.wasm':'application/wasm','.woff2':'font/woff2','.xml':'application/xml','.txt':'text/plain; charset=utf-8','.png':'image/png','.mjs':'text/javascript','.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.webp':'image/webp','.svg':'image/svg+xml','.mp4':'video/mp4','.vtt':'text/vtt','.json':'application/json'};
+
+// The same headers as production, so a blocked script or host fails here first.
+const production=Object.fromEntries(JSON.parse(await readFile(new URL('../vercel.json',import.meta.url))).headers[0].headers.map(h=>[h.key,h.value]));
 
 export const server=createServer(async (req, res) => {
   try {
@@ -26,7 +29,7 @@ export const server=createServer(async (req, res) => {
       res.writeHead(416, {'Content-Range': `bytes */${size}`}).end();
       return;
     }
-    const headers = {'Content-Type':types[extname(name)],'Content-Length':end-start+1,'Accept-Ranges':'bytes'};
+    const headers = {...production,'Content-Type':types[extname(name)],'Content-Length':end-start+1,'Accept-Ranges':'bytes'};
     if (range) headers['Content-Range'] = `bytes ${start}-${end}/${size}`;
     res.writeHead(range ? 206 : 200, headers);
     if (req.method === 'HEAD') res.end();
