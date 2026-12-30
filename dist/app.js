@@ -389,7 +389,7 @@ function openFile(file,recorded=false,auto=false,cards=[]) {
   }
   $('feedbackClip')?.pause();
   $('trySample')?.replaceWith($('record'));
-  $('welcome').hidden=true;
+  $('welcome').hidden=$('story').hidden=true;
   $('review').scrollIntoView({block:'start'});
   localUrl = URL.createObjectURL(file);
   video.removeAttribute('poster');

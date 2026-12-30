@@ -29,7 +29,7 @@ const film='<svg aria-hidden="true"><use href="/icons.svg#play"/></svg>Watch dem
 for(const key of ['workspace',...files]){
  const app=key==='workspace';
  const [title,description]=titles[key];
- const nav=[['/','Workspace'],['/examples','Examples'],['/docs','Docs'],['/privacy','Privacy']];
+ const nav=[['/','Workspace'],['/examples','Examples'],['/#compare','Compare'],['/docs','Docs'],['/privacy','Privacy']];
  const body=(await readFile(new URL(key+'.html',import.meta.url),'utf8'))
    .replace(/<!-- icon:(\w+) -->/g,(_,name)=>renderToStaticMarkup(createElement(icons[name],{'aria-hidden':true})));
  const html=`<!doctype html>
